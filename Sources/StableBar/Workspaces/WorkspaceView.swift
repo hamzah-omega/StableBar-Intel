@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 struct WorkspaceView: View {
@@ -27,7 +28,7 @@ struct WorkspaceView: View {
     /// in its group slide aside as the cells come and go, not only the cells.
     @State private var showsDropTargets = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let workspaces = workspaceStore.workspaces(on: monitor,
             showEmpty: configuration?.showEmpty == true || showsDropTargets,
             hideApps: (configuration?.hideApps ?? []) + DockedApps.shared.bundleIDs, hideWorkspaces: configuration?.hideWorkspaces ?? [],
@@ -216,10 +217,10 @@ struct WorkspaceView: View {
         .modifier(OptionalContinuousHover(enabled: !measuring && tracksPointer) { phase in
             if workspaceStore.windowDrag.active == nil { magnifier.track(phase) }
         })
-        .onChange(of: workspaceStore.windowDrag.active != nil) { _, dragging in
+        .onChanged(of: workspaceStore.windowDrag.active != nil) { _, dragging in
             if dragging, tracksPointer { magnifier.track(.ended) }
         }
-        .onChange(of: workspaceStore.source.supportsWindowMoves
+        .onChanged(of: workspaceStore.source.supportsWindowMoves
                   && (workspaceStore.windowDrag.active != nil || workspaceStore.windowDrag.isSettling), initial: true) { _, shows in
             withAnimation(reduceMotion || measuring ? nil : animation.value) { showsDropTargets = shows }
         }
@@ -227,7 +228,7 @@ struct WorkspaceView: View {
                                          workspaces: workspaces))
         .fixedSize(horizontal: true, vertical: false)
         .animation(reduceMotion || measuring ? nil : animation.value, value: workspaces)
-    }
+    } }
 
     private var magnification: CGFloat? { configuration?.magnification.map { CGFloat($0) } }
 
@@ -335,7 +336,7 @@ private struct FocusedWindowHighlight: View {
     let magnifying: Bool
     let cornerRadius: Double
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let shape = RoundedRectangle(cornerRadius: cornerRadius)
         let horizontal = style.paddingHorizontal ?? 3
         shape.fill(style.background?.shapeStyle ?? AnyShapeStyle(color.opacity(0.22)))
@@ -345,7 +346,7 @@ private struct FocusedWindowHighlight: View {
             .padding(.horizontal, -(magnifying ? min(horizontal, 2) : horizontal))
             .padding(.vertical, magnifying ? 0 : -(style.paddingVertical ?? 2))
             .allowsHitTesting(false)
-    }
+    } }
 }
 
 func appGlyph(for app: WorkspaceApp, in glyphs: [String: String]) -> String? {
@@ -364,7 +365,7 @@ private struct OptionalContinuousHover: ViewModifier {
     let action: (HoverPhase) -> Void
 
     @ViewBuilder
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         Group {
             if enabled {
                 content.onContinuousHover(coordinateSpace: .global, perform: action)
@@ -372,10 +373,10 @@ private struct OptionalContinuousHover: ViewModifier {
                 content
             }
         }
-        .onChange(of: enabled) { _, isEnabled in
+        .onChanged(of: enabled) { _, isEnabled in
             if !isEnabled { action(.ended) }
         }
-    }
+    } }
 }
 
 /// Tells the widget's previews when the pointer reaches, crosses or leaves a cell, with the view a preview opens under.
@@ -388,7 +389,7 @@ private struct WorkspacePreviewHover: ViewModifier {
     @State private var inside = false
 
     @ViewBuilder
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         if enabled {
             content
                 .background(MenuAnchor(view: anchor))
@@ -404,13 +405,13 @@ private struct WorkspacePreviewHover: ViewModifier {
                 // A cell that goes away under the pointer, such as a workspace whose last window closed, hears no exit.
                 .onDisappear { hover(false, workspace, anchor) }
                 // A cell shown empty previews only while it has windows, so gaining or losing them under the pointer counts.
-                .onChange(of: workspace.windows.isEmpty) {
+                .onChanged(of: workspace.windows.isEmpty) {
                     if inside { hover(true, workspace, anchor) }
                 }
         } else {
             content
         }
-    }
+    } }
 }
 
 /// Keeps the widget's previews up with its workspaces and with window drags, and closes them when the widget leaves.
@@ -421,21 +422,21 @@ private struct WorkspacePreviewFollow: ViewModifier {
     let workspaces: [Workspace]
 
     @ViewBuilder
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         if enabled {
             content
-                .onChange(of: workspaces, initial: true) { _, workspaces in previews.update(workspaces) }
-                .onChange(of: drag.active) { _, payload in
+                .onChanged(of: workspaces, initial: true) { _, workspaces in previews.update(workspaces) }
+                .onChanged(of: drag.active) { _, payload in
                     if let payload { previews.dragBegan(fromPreview: payload.fromPreview) }
                 }
-                .onChange(of: drag.active != nil || drag.lifted != nil) { _, dragging in
+                .onChanged(of: drag.active != nil || drag.lifted != nil) { _, dragging in
                     if !dragging { previews.dragSettled() }
                 }
                 .onDisappear { previews.removed() }
         } else {
             content
         }
-    }
+    } }
 }
 
 /// Leaf badge overlay that observes only `bundleID`'s badge cell so badge changes don't re-evaluate `WorkspaceView`.
@@ -445,11 +446,11 @@ private struct LiveWorkspaceBadgeOverlay: View {
     let bundleID: String
     let iconHeight: CGFloat
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if let label = badges.label(for: bundleID) {
             DockBadge(style: style, label: label, iconHeight: iconHeight)
         }
-    }
+    } }
 }
 
 /// Leaf accessibility modifier that observes only `bundleID`'s badge cell without invalidating `WorkspaceView`.
@@ -458,8 +459,8 @@ private struct LiveWorkspaceBadgeAccessibility: ViewModifier {
     let enabled: Bool
     let bundleID: String
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         let value = enabled ? (badges.label(for: bundleID).map { "Badge \($0)" } ?? "") : ""
         content.accessibilityValue(value)
-    }
+    } }
 }

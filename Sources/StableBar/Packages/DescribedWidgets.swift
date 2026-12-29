@@ -1,9 +1,9 @@
 import AppKit
-import Observation
+import Perception
 
 /// The widgets described in Labs › Describe a widget: each is a local package that the chosen `WidgetWriter` wrote, with a
 /// version for every change asked for. Installing one runs nothing; adding it to the bar does.
-@MainActor @Observable
+@MainActor @Perceptible
 final class DescribedWidgets {
     struct Version: Sendable {
         let manifest: WidgetPackageManifest
@@ -46,9 +46,9 @@ final class DescribedWidgets {
     private weak var library: PackageLibrary?
     private let client: PackageStoreClient
     private let packages: WidgetPackageStore
-    @ObservationIgnored private let ask: Ask
-    @ObservationIgnored private let idea: Idea
-    @ObservationIgnored private var writing: Task<Void, Never>?
+    @PerceptionIgnored private let ask: Ask
+    @PerceptionIgnored private let idea: Idea
+    @PerceptionIgnored private var writing: Task<Void, Never>?
     private(set) var machine = DescribeWidgetStateMachine()
     private(set) var building = Building(started: .distantPast)
     /// Its text so far. Apart from `building`, since it changes many times a second.
@@ -58,7 +58,7 @@ final class DescribedWidgets {
     private(set) var widgets: [String: [Version]] = [:]
     private(set) var error: String?
     /// Counts the times the widgets were read, so an earlier read that ends later doesn't replace them.
-    @ObservationIgnored private var loads = 0
+    @PerceptionIgnored private var loads = 0
     /// The text typed for a new widget, kept while Settings shows something else.
     var description = ""
 

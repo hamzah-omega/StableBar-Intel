@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -11,7 +12,7 @@ struct SupportView: View {
     @Environment(\.starRequestSample) private var sample
     @State private var starRequest = StarRequest(defaults: nil)
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(spacing: 0) {
             SettingsPageHeader(CustomizationSection.support.rawValue)
             Divider()
@@ -63,7 +64,7 @@ struct SupportView: View {
                 await starRequest.refresh()
             }
         }
-    }
+    } }
 
     private var starButton: some View {
         Button {

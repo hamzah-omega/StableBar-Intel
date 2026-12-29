@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Perception
 import os
 
 /// Where a widget's output comes from: a command, a stream, a native reading or a native listener.
@@ -443,7 +443,7 @@ final class MergeSource: DataSource {
 
     private func send() {
         guard let emit else { return }
-        let outputs = withObservationTracking {
+        let outputs = withPerceptionTracking {
             inputs.compactMap { name in runner(name).map { (name, $0.output, $0.lastTemporary) } }
         } onChange: { [weak self] in
             // Observation reports a change before it's made.

@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 struct PropertyValueSource {
@@ -273,7 +274,7 @@ struct PropertySourceView: View {
     let property: PropertySources
     @State private var error: String?
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 12) {
             Text(title).font(.headline)
             Text(property.scope).font(.callout).foregroundStyle(.secondary)
@@ -343,7 +344,7 @@ struct PropertySourceView: View {
         }
         .padding(20)
         .frame(width: 480)
-    }
+    } }
 
     private func removeOverride(_ source: PropertyValueSource) {
         do {

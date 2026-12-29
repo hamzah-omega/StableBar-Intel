@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// Observe decoration separately from the bar's width measurement and horizontal planning.
@@ -12,7 +13,7 @@ struct BarSurface: ViewModifier {
     @Environment(\.offscreenSnapshot) private var offscreen
     @Environment(\.barPreview) private var preview
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         let style = store.barPresentation.barStyle(on: kind)
         // An image has no Liquid Glass, so there the theme's gradient stands in for the sheet.
         let sheet = settings.flows && !offscreen
@@ -34,7 +35,7 @@ struct BarSurface: ViewModifier {
             }
             .overlay { if !sheet { BarBorder(style: style) } }
             .animation(reduceMotion ? nil : settings.animation.value, value: style)
-    }
+    } }
 
     /// Melt's sheet as its window draws it, for a bar that nothing grows out of: a preview, or the bar being edited.
     private var stillSheet: some View {
@@ -62,7 +63,7 @@ struct GlassBackground<S: Shape>: ViewModifier {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.glassBackdrop) private var backdrop
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         let painted = glass.painted(fill, on: surface, reduceTransparency: reduceTransparency)
         if #available(macOS 26, *), glass.enabled, glass[keyPath: surface], !reduceTransparency {
             // Keep one view structure while the color comes and goes (hover, open, data states): switching
@@ -99,7 +100,7 @@ struct GlassBackground<S: Shape>: ViewModifier {
             }
             content.background { shape.fill(painted?.shapeStyle ?? empty).styledShadow(shadow) }
         }
-    }
+    } }
 }
 
 /// The wallpaper blurred as Liquid Glass blurs it on screen, for glass in an offscreen drawing, where the window server
@@ -193,7 +194,7 @@ extension WidgetAppearance {
 struct BarBorder: View {
     let style: WidgetStyle
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Group {
             if style.borderEdges == .all {
                 RoundedRectangle(cornerRadius: max(0, style.cornerRadius ?? 0))
@@ -207,5 +208,5 @@ struct BarBorder: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-    }
+    } }
 }

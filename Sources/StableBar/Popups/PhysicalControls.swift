@@ -1,4 +1,4 @@
-import Observation
+import Perception
 import SwiftUI
 
 // MARK: - Geometry
@@ -104,7 +104,7 @@ struct SegmentGeometry: Equatable {
 
 /// The knob of a stepped slider: it follows the pointer, carries a flick on to a step, and, while the user moves it,
 /// pops each step's dot as it crosses it.
-@Observable @MainActor
+@Perceptible @MainActor
 final class PhysicalStepModel {
     let motion: SliderMotion
     let lift: Spring
@@ -112,13 +112,13 @@ final class PhysicalStepModel {
     let pop: Spring
     /// The step whose dot popped last.
     private(set) var popIndex: Int?
-    @ObservationIgnored var track = PopupStepTrack(width: 200, steps: SliderSteps(range: 0...1, step: 1))
-    @ObservationIgnored private var index = 0
-    @ObservationIgnored private var placed = false
+    @PerceptionIgnored var track = PopupStepTrack(width: 200, steps: SliderSteps(range: 0...1, step: 1))
+    @PerceptionIgnored private var index = 0
+    @PerceptionIgnored private var placed = false
     /// Whether the user moved the knob last, by a drag, the flight after it or a step, rather than a new value or
     /// track from outside.
-    @ObservationIgnored private var driven = false
-    @ObservationIgnored private let clock: SpringClock
+    @PerceptionIgnored private var driven = false
+    @PerceptionIgnored private let clock: SpringClock
 
     init(clock: SpringClock = .shared) {
         self.clock = clock
@@ -194,7 +194,7 @@ final class PhysicalStepModel {
     }
 }
 
-@Observable @MainActor
+@Perceptible @MainActor
 final class PhysicalCheckboxModel {
     let on: Spring
     let press: Spring
@@ -232,20 +232,20 @@ final class PhysicalCheckboxModel {
 
 /// The pill of a segmented control: its front edge leads and its back edge trails, and a drag carries it across the
 /// segments.
-@Observable @MainActor
+@Perceptible @MainActor
 final class PhysicalSegmentModel {
     let left: Spring
     let right: Spring
     let press: Spring
     private(set) var geometry = SegmentGeometry(frames: [])
-    @ObservationIgnored private(set) var selected: Int
-    @ObservationIgnored private(set) var dragging = false
-    @ObservationIgnored private var down = false
-    @ObservationIgnored private var downIndex: Int?
-    @ObservationIgnored private var grab: Double?
-    @ObservationIgnored private var start = 0.0
-    @ObservationIgnored private var pointer: PointerVelocity
-    @ObservationIgnored private let clock: SpringClock
+    @PerceptionIgnored private(set) var selected: Int
+    @PerceptionIgnored private(set) var dragging = false
+    @PerceptionIgnored private var down = false
+    @PerceptionIgnored private var downIndex: Int?
+    @PerceptionIgnored private var grab: Double?
+    @PerceptionIgnored private var start = 0.0
+    @PerceptionIgnored private var pointer: PointerVelocity
+    @PerceptionIgnored private let clock: SpringClock
 
     init(selected: Int, clock: SpringClock = .shared) {
         self.selected = selected
@@ -363,7 +363,7 @@ private struct PhysicalPress: ViewModifier {
     @State private var last = CGPoint.zero
     @GestureState private var active = false
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         content
             .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
             .gesture(DragGesture(minimumDistance: 0)
@@ -381,11 +381,11 @@ private struct PhysicalPress: ViewModifier {
                 .onEnded { drag in finish(drag.location, cancelled: false) })
             // Whether `onEnded` ran before this change is up to SwiftUI, so decide on the next turn: a press still down
             // by then was cancelled.
-            .onChange(of: active) { _, on in
+            .onChanged(of: active) { _, on in
                 guard !on else { return }
                 Task { @MainActor in finish(last, cancelled: true) }
             }
-    }
+    } }
 
     private func finish(_ point: CGPoint, cancelled: Bool) {
         guard down else { return }
@@ -457,7 +457,7 @@ struct PhysicalSteppedSlider: View {
     private var steps: SliderSteps { SliderSteps(range: range, step: step) }
     private var shown: Double { local ?? steps.stepped(value) }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: Self.spacing) {
             if !hidesLabel {
                 Text(title).onGeometryChange(for: Double.self) { $0.size.width } action: { labelWidth = $0 }
@@ -468,16 +468,16 @@ struct PhysicalSteppedSlider: View {
                     .contentShape(Rectangle())
                     .physicalPress(began: { drag(to: $0.x, track) }, changed: { drag(to: $0.x, track) },
                                    ended: { _, _, cancelled in release(track, cancelled: cancelled) })
-                    .onChange(of: track.x(of: shown), initial: true) { _, rest in
+                    .onChanged(of: track.x(of: shown), initial: true) { _, rest in
                         model.track = track
                         if !editing { model.place(rest) }
                     }
-                    .onChange(of: geometry.size.width) { model.track = track }
+                    .onChanged(of: geometry.size.width) { model.track = track }
             }
             .frame(height: 20)
         }
         .onHover { model.setHovering($0) }
-        .focusable(interactions: .activate)
+        .focusableControl(.activate)
         .modifier(FocusRing {
             GeometryReader { proxy in
                 FocusRingShape(shape: Circle())
@@ -485,7 +485,7 @@ struct PhysicalSteppedSlider: View {
                     .position(x: (hidesLabel ? 0 : labelWidth + Self.spacing) + model.knobX, y: proxy.size.height / 2)
             }
         })
-        .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { press in
+        .onKeyDown(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { press in
             move(forward: press.key == .rightArrow || press.key == .upArrow)
             return .handled
         }
@@ -499,9 +499,9 @@ struct PhysicalSteppedSlider: View {
             @unknown default: break
             }
         }
-        .onChange(of: value) { if !editing { local = nil } }
+        .onChanged(of: value) { if !editing { local = nil } }
         .preference(key: ControlEditingPreference.self, value: editing)
-    }
+    } }
 
     private func trackView(_ track: PopupStepTrack, width: Double) -> some View {
         let x = model.knobX
@@ -606,7 +606,7 @@ struct PhysicalCheckbox: View {
 
     private var shown: Bool { model.shown(isOn) }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let feel = SpringClock.shared.feel
         let look = PhysicalCheckboxModel.look(on: model.on.value, feel: feel)
         let squash = PressSink.look(amount: model.press.value, depth: 0.14, feel: feel)
@@ -637,23 +637,23 @@ struct PhysicalCheckbox: View {
             model.press.to(0)
             if inside, !cancelled { toggle() }
         })
-        .focusable(interactions: .activate)
+        .focusableControl(.activate)
         .modifier(FocusRing {
             // The box is a square as tall as the row at its leading edge.
             FocusRingShape(shape: RoundedRectangle(cornerRadius: 8)).aspectRatio(1, contentMode: .fit).frame(maxWidth: .infinity, alignment: .leading)
         })
-        .onKeyPress(.space) {
+        .onKeyDown(.space) {
             toggle()
             return .handled
         }
-        .onChange(of: shown, initial: true) { _, on in model.on.to(on ? 1 : 0) }
-        .onChange(of: isOn) { model.reset() }
+        .onChanged(of: shown, initial: true) { _, on in model.on.to(on ? 1 : 0) }
+        .onChanged(of: isOn) { model.reset() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
         .accessibilityValue(shown ? "On" : "Off")
         .accessibilityAddTraits(.isToggle)
         .accessibilityAction { toggle() }
-    }
+    } }
 
     private func toggle() { onChange(model.toggle(from: isOn)) }
 }
@@ -687,14 +687,14 @@ struct PhysicalSegmented: View {
     private var index: Int { options.firstIndex { $0.value == shown } ?? 0 }
     private var radius: Double { min(appearance.cornerRadius, 9) }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         LabeledContent {
             control
         } label: {
             Text(title).accessibilityHidden(true)
         }
-        .onChange(of: selection) { local = nil }
-    }
+        .onChanged(of: selection) { local = nil }
+    } }
 
     private var control: some View {
         let press = PressSink.look(amount: model.press.value, depth: 0.05, feel: SpringClock.shared.feel)
@@ -708,13 +708,13 @@ struct PhysicalSegmented: View {
             .physicalPress(began: { model.begin($0.x) }, changed: { model.move($0.x) }, ended: { _, _, cancelled in
                 if cancelled { model.cancel() } else if let i = model.end() { send(i) }
             })
-            .focusable(interactions: .activate)
+            .focusableControl(.activate)
             .modifier(FocusRing { FocusRingShape(shape: RoundedRectangle(cornerRadius: radius + 2)) })
-            .onKeyPress(keys: [.leftArrow, .rightArrow]) { press in
+            .onKeyDown(keys: [.leftArrow, .rightArrow]) { press in
                 choose(index + (press.key == .rightArrow ? 1 : -1))
                 return .handled
             }
-            .onChange(of: index) { _, i in if i != model.selected { model.select(i, haptic: false) } }
+            .onChanged(of: index) { _, i in if i != model.selected { model.select(i, haptic: false) } }
             .accessibilityElement(children: .contain)
             .accessibilityLabel(title)
     }
@@ -771,10 +771,10 @@ struct PhysicalSegmented: View {
 
 /// How far a pressed button has sunk, on a spring that carries on from where it is when the press lets go. It's a
 /// fade, so with motion reduced the press still shows, as a dim.
-@Observable @MainActor
+@Perceptible @MainActor
 final class PressSink {
     let spring: Spring
-    @ObservationIgnored private let clock: SpringClock
+    @PerceptionIgnored private let clock: SpringClock
 
     init(clock: SpringClock = .shared) {
         self.clock = clock
@@ -798,9 +798,9 @@ final class PressSink {
 struct PressButtonStyle: ButtonStyle {
     var depth = 0.04
 
-    func makeBody(configuration: ButtonStyleConfiguration) -> some View {
+    func makeBody(configuration: ButtonStyleConfiguration) -> some View { WithPerceptionTracking {
         PressSinking(configuration: configuration, depth: depth)
-    }
+    } }
 }
 
 private struct PressSinking: View {
@@ -809,13 +809,13 @@ private struct PressSinking: View {
     @State private var sink = PressSink()
     @Environment(\.isEnabled) private var isEnabled
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let look = sink.look(depth: depth)
         configuration.label
             .opacity((isEnabled ? 1 : 0.5) * look.opacity)
             .scaleEffect(look.scale)
-            .onChange(of: configuration.isPressed) { _, down in sink.set(pressed: down && isEnabled) }
-    }
+            .onChanged(of: configuration.isPressed) { _, down in sink.set(pressed: down && isEnabled) }
+    } }
 }
 
 /// The fade of a hover fill: quick in, slower out. A fade, so it stays under Reduce Motion.
@@ -829,12 +829,12 @@ private struct HoverFill<Fill: ShapeStyle, FillShape: Shape>: ViewModifier {
     let enabled: Bool
     @State private var hovering = false
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         let shown = hovering && enabled
         content
             .background { shape.fill(fill).opacity(shown ? 1 : 0).animation(.easeOut(duration: HoverFillFade.duration(hovering: shown)), value: shown) }
             .onHover { hovering = $0 }
-    }
+    } }
 }
 
 /// A row that sinks while pressed and runs `action` when the pointer lets go on it.
@@ -844,7 +844,7 @@ private struct PressRow: ViewModifier {
     @State private var sink = PressSink()
     @Environment(\.isEnabled) private var isEnabled
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         let look = sink.look(depth: depth)
         content
             .scaleEffect(look.scale)
@@ -855,22 +855,22 @@ private struct PressRow: ViewModifier {
             })
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { action() }
-    }
+    } }
 }
 
 // MARK: - Hover lens
 
 /// A single hover highlight that glides between rows of a list on a spring, stretching vertically with its speed,
 /// and appears in place when the pointer first enters.
-@Observable @MainActor
+@Perceptible @MainActor
 final class HoverLensModel {
     let x: Spring
     let y: Spring
     let width: Spring
     let height: Spring
     let opacity: Spring
-    @ObservationIgnored private var activeRow: UUID?
-    @ObservationIgnored private let clock: SpringClock
+    @PerceptionIgnored private var activeRow: UUID?
+    @PerceptionIgnored private let clock: SpringClock
 
     init(clock: SpringClock = .shared) {
         self.clock = clock
@@ -945,7 +945,7 @@ private struct HoverLensContainer<Fill: ShapeStyle>: ViewModifier {
     @State private var model = HoverLensModel()
     @State private var space = UUID()
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         let frame = model.frame
         let scale = model.scale
         let alpha = min(1, max(0, model.opacity.value))
@@ -962,7 +962,7 @@ private struct HoverLensContainer<Fill: ShapeStyle>: ViewModifier {
             .coordinateSpace(.named(space))
             .environment(\.hoverLensContext, HoverLensContext(model: model, space: space))
             .onHover { if !$0 { model.leave() } }
-    }
+    } }
 }
 
 private struct HoverLensRow<Fill: ShapeStyle, FillShape: Shape>: ViewModifier {
@@ -974,7 +974,7 @@ private struct HoverLensRow<Fill: ShapeStyle, FillShape: Shape>: ViewModifier {
     @State private var frame = CGRect.zero
     @State private var hovering = false
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         if let lens {
             let space = lens.space
             content
@@ -985,7 +985,7 @@ private struct HoverLensRow<Fill: ShapeStyle, FillShape: Shape>: ViewModifier {
                     hovering = inside
                     if inside { lens.model.hover(frame, row: rowID, enabled: enabled) }
                 }
-                .onChange(of: enabled) { _, enabled in
+                .onChanged(of: enabled) { _, enabled in
                     if !enabled {
                         lens.model.leave(row: rowID)
                     } else if hovering {
@@ -996,7 +996,7 @@ private struct HoverLensRow<Fill: ShapeStyle, FillShape: Shape>: ViewModifier {
         } else {
             content.hoverFill(fallbackFill, in: fallbackShape, enabled: enabled)
         }
-    }
+    } }
 }
 
 /// A checkmark that draws itself along its stroke on a spring when selected, and fades whole under Reduce Motion.
@@ -1015,14 +1015,14 @@ struct DrawnCheckmark<Style: ShapeStyle>: View {
         _drawn = State(initialValue: Spring(selected ? 1 : 0, role: .draw, epsilon: 0.002, fades: true))
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let look = DrawnCheckmarkLook.look(value: drawn.value, feel: SpringClock.shared.feel)
         CheckShape().trim(from: 0, to: look.trim)
             .stroke(style, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
             .opacity(look.opacity)
             .frame(width: size, height: size)
-            .onChange(of: selected) { _, on in drawn.to(on ? 1 : 0) }
-    }
+            .onChanged(of: selected) { _, on in drawn.to(on ? 1 : 0) }
+    } }
 }
 
 enum DrawnCheckmarkLook {
@@ -1036,18 +1036,18 @@ enum DrawnCheckmarkLook {
 // MARK: - Switch
 
 /// A switch whose thumb widens while held, follows a drag, stretches with speed and squashes into either end.
-@Observable @MainActor
+@Perceptible @MainActor
 final class PhysicalSwitchModel {
     let pos: Spring
     /// Track accent opacity, kept fading under Reduce Motion while `pos` jumps cleanly.
     let fill: Spring
     let press: Spring
-    @ObservationIgnored private var down = false
-    @ObservationIgnored private var moved = false
-    @ObservationIgnored private var startX = 0.0
-    @ObservationIgnored private var startPos = 0.0
-    @ObservationIgnored private var pointer: PointerVelocity
-    @ObservationIgnored private let clock: SpringClock
+    @PerceptionIgnored private var down = false
+    @PerceptionIgnored private var moved = false
+    @PerceptionIgnored private var startX = 0.0
+    @PerceptionIgnored private var startPos = 0.0
+    @PerceptionIgnored private var pointer: PointerVelocity
+    @PerceptionIgnored private let clock: SpringClock
 
     init(isOn: Bool, clock: SpringClock = .shared) {
         self.clock = clock
@@ -1160,7 +1160,7 @@ struct PhysicalSwitch: View {
         _model = State(initialValue: PhysicalSwitchModel(isOn: isOn))
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let feel = SpringClock.shared.feel
         let look = PhysicalSwitchModel.look(pos: model.pos.value, velocity: model.pos.velocity, press: model.press.value,
                                             width: width, height: height, feel: feel)
@@ -1186,16 +1186,16 @@ struct PhysicalSwitch: View {
                 if next != isOn { onChange(next) }
             }
         })
-        .focusable(interactions: .activate)
+        .focusableControl(.activate)
         .modifier(FocusRing { FocusRingShape(shape: Capsule()) })
-        .onKeyPress(.space) {
+        .onKeyDown(.space) {
             let next = !isOn
             model.external(next)
             Haptic.detent()
             onChange(next)
             return .handled
         }
-        .onChange(of: isOn) { _, on in model.external(on) }
+        .onChanged(of: isOn) { _, on in model.external(on) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
         .accessibilityValue(isOn ? "On" : "Off")
@@ -1206,7 +1206,7 @@ struct PhysicalSwitch: View {
             Haptic.detent()
             onChange(next)
         }
-    }
+    } }
 }
 
 extension View {

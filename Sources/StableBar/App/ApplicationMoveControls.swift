@@ -1,15 +1,16 @@
+import Perception
 import AppKit
 import SwiftUI
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class ApplicationMoveController {
     var isInApplications: Bool
     private(set) var isBusy = false
     private(set) var offer: ApplicationMoveOffer?
     private(set) var error: String?
-    @ObservationIgnored private let mover: ApplicationMover
-    @ObservationIgnored private let relaunch: @Sendable (ApplicationMoveTransaction, ApplicationMoveResume) async throws -> Void
-    @ObservationIgnored private let quit: () -> Void
+    @PerceptionIgnored private let mover: ApplicationMover
+    @PerceptionIgnored private let relaunch: @Sendable (ApplicationMoveTransaction, ApplicationMoveResume) async throws -> Void
+    @PerceptionIgnored private let quit: () -> Void
 
     init(isInApplications: Bool = appIsInApplications(), mover: ApplicationMover = ApplicationMover(),
          error: String? = nil,
@@ -111,7 +112,7 @@ struct ApplicationMoveControls: View {
     let controller: ApplicationMoveController
     let resume: () -> ApplicationMoveResume?
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .trailing, spacing: 8) {
             if let confirmation = controller.confirmation {
                 Text(confirmation).fixedSize(horizontal: false, vertical: true)
@@ -135,5 +136,5 @@ struct ApplicationMoveControls: View {
         }
         .font(.system(size: 13))
         .frame(maxWidth: 360, alignment: .trailing)
-    }
+    } }
 }

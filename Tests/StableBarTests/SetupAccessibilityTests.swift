@@ -1,5 +1,5 @@
 import AppKit
-import Observation
+import Perception
 import SwiftUI
 import Testing
 @testable import StableBar
@@ -71,7 +71,7 @@ import Testing
     }
 }
 
-@MainActor @Observable private final class TileKeyboardProbe {
+@MainActor @Perceptible private final class TileKeyboardProbe {
     var ready = false
     var focus: Int?
     var activated: [Int] = []
@@ -81,7 +81,7 @@ import Testing
 private struct TileKeyboardHarness: View {
     let probe: TileKeyboardProbe
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack {
             ForEach(0..<2) { index in
                 SetupTile(selected: index == 0, focusChanged: { focused in
@@ -92,7 +92,7 @@ private struct TileKeyboardHarness: View {
             Button("Continue") { probe.continued += 1 }.keyboardShortcut(.defaultAction)
         }
         .task { probe.ready = true }
-    }
+    } }
 }
 
 /// An offscreen host without opening setup or starting a bar.

@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// The same controls edit global defaults or an individual workspace widget through shared edits.
@@ -10,7 +11,7 @@ struct WorkspacePresentationFields: View {
     let set: ([String: ConfigurationValue]) -> Void
     let unset: ([String: ConfigurationValue]) -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let root = StyleFields(store: store, path: path, defaultsPath: defaultsPath, widgetID: widgetID,
                                values: values, set: set, unset: unset)
         let indicator = fields("indicatorStyle")
@@ -31,7 +32,7 @@ struct WorkspacePresentationFields: View {
         app.color("App glyphs", "foreground")
         app.font(NSFontManager.shared.availableFontFamilies)
         app.number("App glyph size", "fontSize", default: 14)
-    }
+    } }
 
     private func fields(_ key: String) -> StyleFields {
         StyleFields(store: store, path: "\(path).\(key)", defaultsPath: defaultsPath.map { "\($0).\(key)" }, widgetID: widgetID,

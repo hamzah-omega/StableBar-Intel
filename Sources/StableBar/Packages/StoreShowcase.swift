@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// An item of the wall in front of it, at real size: its picture comes forward from its place as the wall dims, and goes back
@@ -25,7 +26,7 @@ struct StoreShowcase<Status: View, Actions: View>: View {
     @FocusState private var focused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         GeometryReader { proxy in
             ZStack {
                 // The wall is gone before there's something to read over it, and stays in sight only around the edges.
@@ -56,10 +57,10 @@ struct StoreShowcase<Status: View, Actions: View>: View {
         }
         .focusable()
         .focused($focused)
-        .focusEffectDisabled()
-        .onKeyPress(.leftArrow) { step(-1); return .handled }
-        .onKeyPress(.rightArrow) { step(1); return .handled }
-        .onKeyPress(.space) { close(); return .handled }
+        .hidesFocusEffect()
+        .onKeyDown(.leftArrow) { step(-1); return .handled }
+        .onKeyDown(.rightArrow) { step(1); return .handled }
+        .onKeyDown(.space) { close(); return .handled }
         .background { Button("", action: close).keyboardShortcut(.cancelAction).hidden() }
         // A click goes to the wall as soon as the item is on its way back.
         .allowsHitTesting(!returning)
@@ -70,18 +71,18 @@ struct StoreShowcase<Status: View, Actions: View>: View {
             focused = true
             move()
         }
-        .onChange(of: returning) { move() }
-        .onChange(of: entry.id) { AccessibilityNotification.Announcement(entry.item.name).post() }
+        .onChanged(of: returning) { move() }
+        .onChanged(of: entry.id) { AccessibilityNotification.Announcement(entry.item.name).post() }
         .task(id: entry.id) {
             // Building the live widget takes a few frames, which the item's way here can't spare.
             try? await Task.sleep(for: .milliseconds(450))
             if !Task.isCancelled { arrived = entry.id }
         }
-    }
+    } }
 
     /// Springs towards the front or the wall, from wherever the item is.
     private func move() {
-        withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .spring(duration: 0.42, bounce: 0.14)) {
+        withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .spring(duration: 0.42, bounce: 0.14), settles: reduceMotion ? 0.15 : 0.42) {
             progress = returning ? 0 : 1
         } completion: {
             if returning { settled() }
@@ -141,7 +142,7 @@ private struct StoreShowcaseItem<Status: View, Actions: View>: View, Animatable 
     /// The state of the package's sample shown. An update can leave it fewer than there were.
     private var state: Int { min(chosenState, max(0, states.count - 1)) }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let drawn = entry.picture.size!
         // A tile alone is shown larger than it is, where only its picture is sharp.
         let isLive = arrived && entry.isDrawable && (state != 0 || drawn.popup != nil)
@@ -196,7 +197,7 @@ private struct StoreShowcaseItem<Status: View, Actions: View>: View, Animatable 
                 .accessibilityHidden(true)
         }
         .frame(width: room.width, height: room.height, alignment: .topLeading)
-    }
+    } }
 
     private func info(isTheme: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -233,7 +234,7 @@ private struct StoreLiveWidget: View, Equatable {
         one.id == other.id && one.version == other.version && one.state == other.state && one.style == other.style
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         switch content {
         case let .widgets(data, symbol):
             let scene = StoreWidgetScene(data: data, symbol: symbol, state: state, look: look, scheme: style.scheme)
@@ -243,7 +244,7 @@ private struct StoreLiveWidget: View, Equatable {
                     popup.onGeometryChange(for: CGSize.self) { $0.size } action: { popup in animated { size.popup = popup } }
                 }
             }
-            .onChange(of: scene.popup == nil) { _, isGone in if isGone { animated { size.popup = nil } } }
+            .onChanged(of: scene.popup == nil) { _, isGone in if isGone { animated { size.popup = nil } } }
         case let .theme(theme):
             StoreThemeScene(theme: theme, scheme: style.scheme)
                 .background { StageBackdrop() }
@@ -251,7 +252,7 @@ private struct StoreLiveWidget: View, Equatable {
         case .loading, .unavailable:
             EmptyView()
         }
-    }
+    } }
 
     /// The widget reports the size it's on its way to, so what's around it moves along.
     private func animated(_ change: () -> Void) { withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .snappy, change) }

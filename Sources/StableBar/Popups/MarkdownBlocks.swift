@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// A block of Markdown as an answer from an AI shows it, each with inline Markdown.
@@ -126,7 +127,7 @@ struct MarkdownBlocks: View {
     /// How many blockquotes this text sits in.
     var quoteDepth = 0
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(Array(MarkdownBlock.blocks(markdown, quoteDepth: quoteDepth).enumerated()), id: \.offset) { _, block in
                 switch block {
@@ -168,7 +169,7 @@ struct MarkdownBlocks: View {
                 }
             }
         }
-    }
+    } }
 
     static func inline(_ text: String) -> Text {
         Text((try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(text))

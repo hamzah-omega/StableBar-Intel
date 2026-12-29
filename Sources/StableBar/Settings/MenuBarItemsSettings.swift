@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -11,7 +12,7 @@ struct MenuBarItemsSettings: View {
     @State private var target: String?
     @Environment(\.macOSVersion) private var macOSVersion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let items = store.appMenu.menuBarItems
         let bar = cells(shown, items: items, source: MenuBarItemSource.shown)
         let row = items.filter { item in !(shown + hidden).references.contains { $0.matches(item) } }
@@ -31,7 +32,7 @@ struct MenuBarItemsSettings: View {
         if let cell = all.first(where: { $0.id == selection }) {
             details(cell)
         }
-    }
+    } }
 
     private func cells(_ entries: [MenuBarItemsEntry], items: [MenuBarItem], source: (Int) -> MenuBarItemSource) -> [MenuBarItemSettingsCell] {
         entries.indices.flatMap { index in

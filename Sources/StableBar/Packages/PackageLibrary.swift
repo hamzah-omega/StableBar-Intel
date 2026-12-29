@@ -1,5 +1,5 @@
 import AppKit
-import Observation
+import Perception
 
 struct PackagePreviewData: Sendable {
     var theme: ThemePreview?
@@ -18,7 +18,7 @@ extension PackagePreviewData {
     }
 }
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class PackageDraft {
     var inspection: WidgetPackageInspection
     var settings: [String: ConfigurationValue]
@@ -32,7 +32,7 @@ final class PackageDraft {
     /// The source whose Store card or update opened this draft; nil for a folder or the Installed list.
     /// Adding the draft installs the package for that source, or claims the installed version for it.
     var sourceID: String?
-    @ObservationIgnored var inspectionTask: Task<Void, Never>?
+    @PerceptionIgnored var inspectionTask: Task<Void, Never>?
 
     init(inspection: WidgetPackageInspection, settings: [String: ConfigurationValue]) {
         self.inspection = inspection
@@ -40,7 +40,7 @@ final class PackageDraft {
     }
 }
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class PackageLibrary {
     nonisolated static let updateWidgetID = "stablebar.package-updates"
     /// The update task or a view can keep the library alive after its bar is gone; the library then leaves the bar alone.
@@ -50,8 +50,8 @@ final class PackageLibrary {
     private let reviewing: Bool
     private let preferences: UserDefaults
     private var dismissedUpdates: Set<String>
-    @ObservationIgnored private var updateTimer: Timer?
-    @ObservationIgnored private var updateTask: Task<Void, Never>?
+    @PerceptionIgnored private var updateTimer: Timer?
+    @PerceptionIgnored private var updateTask: Task<Void, Never>?
     var notifiesAboutUpdates: Bool {
         didSet {
             preferences.set(notifiesAboutUpdates, forKey: "notifyPackageUpdates")
@@ -61,7 +61,7 @@ final class PackageLibrary {
     /// Installed and opened drafts by `versionKey`; Store drafts by `"\(sourceID):\(versionKey)"`.
     private var drafts: [String: PackageDraft] = [:]
     /// The private sources the configuration had when it was last read.
-    @ObservationIgnored private var configuredSources: [PackageSource]?
+    @PerceptionIgnored private var configuredSources: [PackageSource]?
     private var selectionRequest = 0
     private(set) var installed: [WidgetPackageManifest] = []
     private(set) var entries: [PackageIndex.Entry] = []
@@ -74,7 +74,7 @@ final class PackageLibrary {
     /// The sources whose index loaded the last time the Store loaded.
     private(set) var loadedSources: Set<String> = []
     /// The last reload started by a change to `packageSources`; tests await it.
-    @ObservationIgnored private(set) var sourceSync: Task<Void, Never>?
+    @PerceptionIgnored private(set) var sourceSync: Task<Void, Never>?
     private(set) var selections: [WidgetPackageSelection] = []
     private(set) var draft: PackageDraft?
     /// What the Store draws for each entry, by `key`, and for each installed version, by `versionKey`, once loaded.
@@ -86,7 +86,7 @@ final class PackageLibrary {
     private(set) var loadingStore = false
     private(set) var updating: Set<String> = []
     var pendingUpdate: PackageDraft?
-    @ObservationIgnored private(set) lazy var described = DescribedWidgets(library: self, client: client, packages: packages)
+    @PerceptionIgnored private(set) lazy var described = DescribedWidgets(library: self, client: client, packages: packages)
     private(set) var updateAdditions: [String] = []
     var storeError: String? { sourceErrors[PackageSource.storeID] }
     var error: String?

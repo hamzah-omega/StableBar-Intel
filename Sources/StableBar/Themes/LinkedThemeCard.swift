@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 struct LinkedThemeCard: View {
@@ -11,7 +12,7 @@ struct LinkedThemeCard: View {
     private var name: String { candidate.choice.manifest.name }
     private var trying: Bool { candidate.state == .trying }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 Image(systemName: "link")
@@ -77,7 +78,7 @@ struct LinkedThemeCard: View {
         .padding(14)
         .modifier(LinkedThemeCardStyle())
         .disabled(using)
-    }
+    } }
 
     private var preview: some View {
         GeometryReader { geometry in
@@ -121,7 +122,7 @@ struct LinkedThemeErrorCard: View {
     let message: String
     let dismiss: () -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: 10) {
             Text(message).font(.callout).foregroundStyle(.red).textSelection(.enabled)
             Spacer(minLength: 10)
@@ -129,13 +130,13 @@ struct LinkedThemeErrorCard: View {
         }
         .padding(14)
         .modifier(LinkedThemeCardStyle())
-    }
+    } }
 }
 
 struct LinkedThemeCardStyle: ViewModifier {
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         content
             .background(SettingsPalette.group, in: RoundedRectangle(cornerRadius: 11))
             .overlay(RoundedRectangle(cornerRadius: 11).pixelBorder(Color.accentColor.opacity(0.45)))
-    }
+    } }
 }

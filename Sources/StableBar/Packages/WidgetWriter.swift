@@ -1,3 +1,4 @@
+import Perception
 import Foundation
 
 /// What writes described widgets: a command-line tool of the user's, with its own sign-in, or any chat app through copy
@@ -27,14 +28,14 @@ enum WidgetWriter: String, CaseIterable, Decodable, Sendable {
 }
 
 /// Which writer, model and effort the person chose for widgets, or the shared default while they chose none.
-@MainActor @Observable
+@MainActor @Perceptible
 final class WidgetWriterChoice {
     let assistants: Assistants
     private var chosen: WidgetWriter?
     /// Writer → the ID of its model, and how long that thinks.
     private var chosenModels: [String: String]
     private var chosenEfforts: [String: String]
-    @ObservationIgnored private let defaults: UserDefaults
+    @PerceptionIgnored private let defaults: UserDefaults
 
     init(assistants: Assistants = .shared, defaults: UserDefaults = .standard) {
         self.assistants = assistants

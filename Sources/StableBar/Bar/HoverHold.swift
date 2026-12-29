@@ -1,16 +1,16 @@
 import AppKit
-import Observation
+import Perception
 
 /// Keeps a widget that expands under the pointer expanded while `HoverHoldState` says so: follows the pointer once it
 /// leaves the widget and runs the grace before the widget folds.
-@MainActor @Observable
+@MainActor @Perceptible
 final class HoverHold {
     private(set) var held = false
-    @ObservationIgnored private var state = HoverHoldState()
-    @ObservationIgnored private var tracking: Task<Void, Never>?
-    @ObservationIgnored private var grace: Task<Void, Never>?
-    @ObservationIgnored private let mouseLocation: () -> CGPoint
-    @ObservationIgnored private let clock: any Clock<Duration>
+    @PerceptionIgnored private var state = HoverHoldState()
+    @PerceptionIgnored private var tracking: Task<Void, Never>?
+    @PerceptionIgnored private var grace: Task<Void, Never>?
+    @PerceptionIgnored private let mouseLocation: () -> CGPoint
+    @PerceptionIgnored private let clock: any Clock<Duration>
 
     static let graceDuration = Duration.milliseconds(100)
     /// Shorter than the grace, so a pointer coming back into the zone is seen before the widget folds.

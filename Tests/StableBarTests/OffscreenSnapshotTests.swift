@@ -1,10 +1,11 @@
+import Perception
 import AppKit
 @testable import StableBar
 import SwiftUI
 import Testing
 
 /// A step that advances each time the drawing checks whether its views are ready, up to the last one.
-@MainActor @Observable private final class Steps {
+@MainActor @Perceptible private final class Steps {
     var step = 0
 }
 
@@ -12,9 +13,9 @@ import Testing
 private struct StepColor: View {
     let steps: Steps
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         steps.step < 3 ? Color(red: 1, green: 0, blue: 0) : Color(red: 0, green: 0, blue: 1)
-    }
+    } }
 }
 
 @Test @MainActor func aStillDrawingKeepsDrawingUntilItsViewsStopChanging() async throws {

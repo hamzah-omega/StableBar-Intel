@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import Observation
+import Perception
 import Testing
 import os
 @testable import StableBar
@@ -34,30 +34,30 @@ private func output(_ json: String) throws -> ScriptOutput {
     let third = try #require(store.barPresentation.presentations["c"])
     try await confirmation("a is restyled", expectedCount: 1) { restyled in
         try await confirmation("b, c and the bar stay valid", expectedCount: 0) { invalidated in
-            withObservationTracking { _ = first.style } onChange: { restyled() }
-            withObservationTracking { _ = second.style; _ = second.hidden; _ = second.display } onChange: { invalidated() }
-            withObservationTracking { _ = third.style } onChange: { invalidated() }
-            withObservationTracking { _ = store.barPresentation.barStyle; _ = store.barPresentation.presentations } onChange: { invalidated() }
+            withPerceptionTracking { _ = first.style } onChange: { restyled() }
+            withPerceptionTracking { _ = second.style; _ = second.hidden; _ = second.display } onChange: { invalidated() }
+            withPerceptionTracking { _ = third.style } onChange: { invalidated() }
+            withPerceptionTracking { _ = store.barPresentation.barStyle; _ = store.barPresentation.presentations } onChange: { invalidated() }
             try a.accept(output(##"{"text":"1","style":{"foreground":"#ff0000"}}"##))
         }
     }
     #expect(first.style.style(hovered: false).foreground == HexColor(0xff0000ff))
     try await confirmation("Output that keeps a's style leaves it valid", expectedCount: 0) { invalidated in
-        withObservationTracking { _ = first.style; _ = first.hidden; _ = first.display } onChange: { invalidated() }
+        withPerceptionTracking { _ = first.style; _ = first.hidden; _ = first.display } onChange: { invalidated() }
         try a.accept(output(##"{"text":"2","style":{"foreground":"#ff0000"}}"##))
     }
     try await confirmation("widgetStyles restyle their target", expectedCount: 1) { restyled in
         try await confirmation("b stays valid", expectedCount: 0) { invalidated in
-            withObservationTracking { _ = third.style } onChange: { restyled() }
-            withObservationTracking { _ = second.style } onChange: { invalidated() }
+            withPerceptionTracking { _ = third.style } onChange: { restyled() }
+            withPerceptionTracking { _ = second.style } onChange: { invalidated() }
             try a.accept(output(##"{"text":"3","style":{"foreground":"#ff0000"},"widgetStyles":{"c":{"background":"#00ff00"}}}"##))
         }
     }
     #expect(third.style.base.background == .color(HexColor(0x00ff00ff)))
     try await confirmation("barStyle restyles the bar", expectedCount: 1) { restyled in
         try await confirmation("widgets stay valid", expectedCount: 0) { invalidated in
-            withObservationTracking { _ = store.barPresentation.barStyle } onChange: { restyled() }
-            withObservationTracking { _ = second.style; _ = third.style } onChange: { invalidated() }
+            withPerceptionTracking { _ = store.barPresentation.barStyle } onChange: { restyled() }
+            withPerceptionTracking { _ = second.style; _ = third.style } onChange: { invalidated() }
             try a.accept(output(##"{"text":"4","style":{"foreground":"#ff0000"},"widgetStyles":{"c":{"background":"#00ff00"}},"barStyle":{"background":"#0000ff"}}"##))
         }
     }
@@ -71,8 +71,8 @@ private func output(_ json: String) throws -> ScriptOutput {
     let second = try #require(store.barPresentation.presentations["b"])
     try await confirmation("a's presence changes", expectedCount: 1) { changed in
         try await confirmation("b stays valid", expectedCount: 0) { invalidated in
-            withObservationTracking { _ = first.hidden; _ = first.display } onChange: { changed() }
-            withObservationTracking { _ = second.hidden; _ = second.display; _ = second.style } onChange: { invalidated() }
+            withPerceptionTracking { _ = first.hidden; _ = first.display } onChange: { changed() }
+            withPerceptionTracking { _ = second.hidden; _ = second.display; _ = second.style } onChange: { invalidated() }
             try a.accept(output(#"{"text":"","hidden":true,"display":"main"}"#))
         }
     }
@@ -87,7 +87,7 @@ private func output(_ json: String) throws -> ScriptOutput {
     let store = try makeStore(threeWidgets)
     let text = try #require(store.configuration?.widgets.first { $0.id == "c" })
     await confirmation("No widget re-reads an action error", expectedCount: 0) { invalidated in
-        withObservationTracking { _ = store.widgetScripts.actionErrors["a"] } onChange: { invalidated() }
+        withPerceptionTracking { _ = store.widgetScripts.actionErrors["a"] } onChange: { invalidated() }
         await store.widgetScripts.runAction("true", widget: text).value
     }
     #expect(store.widgetScripts.actionErrors.isEmpty)
@@ -142,13 +142,13 @@ private func output(_ json: String) throws -> ScriptOutput {
     var updates = 0
     func invalidated(by extra: String) throws -> [String] {
         let views = OSAllocatedUnfairLock(initialState: [String]())
-        withObservationTracking { _ = bar.body } onChange: { views.withLock { $0.append("bar") } }
-        withObservationTracking { _ = store.barPresentation.barStyle } onChange: { views.withLock { $0.append("decoration") } }
+        withPerceptionTracking { _ = bar.body } onChange: { views.withLock { $0.append("bar") } }
+        withPerceptionTracking { _ = store.barPresentation.barStyle } onChange: { views.withLock { $0.append("decoration") } }
         for (id, view) in widgets {
-            withObservationTracking { _ = view.body } onChange: { views.withLock { $0.append(id) } }
+            withPerceptionTracking { _ = view.body } onChange: { views.withLock { $0.append(id) } }
         }
         for (id, view) in blocks {
-            withObservationTracking { _ = view.body } onChange: { views.withLock { $0.append("\(id).blocks") } }
+            withPerceptionTracking { _ = view.body } onChange: { views.withLock { $0.append("\(id).blocks") } }
         }
         updates += 1
         try a.accept(output(#"{"text":"\#(updates)"\#(extra)}"#))
@@ -205,8 +205,8 @@ private func output(_ json: String) throws -> ScriptOutput {
     let elsewhere = NSView()
     await confirmation("a's popup opens", expectedCount: 1) { opened in
         await confirmation("b stays valid", expectedCount: 0) { invalidated in
-            withObservationTracking { _ = first.popupAnchor } onChange: { opened() }
-            withObservationTracking { _ = second.popupAnchor; _ = second.style } onChange: { invalidated() }
+            withPerceptionTracking { _ = first.popupAnchor } onChange: { opened() }
+            withPerceptionTracking { _ = second.popupAnchor; _ = second.style } onChange: { invalidated() }
             store.setPopupVisibleWidget("a", anchor: anchor)
         }
     }
@@ -229,7 +229,7 @@ private func output(_ json: String) throws -> ScriptOutput {
     func invalidated(by change: () -> Void) -> [String] {
         let views = OSAllocatedUnfairLock(initialState: [String]())
         for (id, view) in widgets {
-            withObservationTracking { _ = view.body } onChange: { views.withLock { $0.append(id) } }
+            withPerceptionTracking { _ = view.body } onChange: { views.withLock { $0.append(id) } }
         }
         change()
         return views.withLock { $0 }.sorted()
@@ -252,8 +252,8 @@ private func output(_ json: String) throws -> ScriptOutput {
     let second = try #require(store.barPresentation.presentations["b"])
     try await confirmation("a enters warning", expectedCount: 1) { restyled in
         try await confirmation("b stays valid", expectedCount: 0) { invalidated in
-            withObservationTracking { _ = first.style } onChange: { restyled() }
-            withObservationTracking { _ = second.style } onChange: { invalidated() }
+            withPerceptionTracking { _ = first.style } onChange: { restyled() }
+            withPerceptionTracking { _ = second.style } onChange: { invalidated() }
             try a.accept(output(#"{"text":"12%","state":"warning"}"#))
         }
     }
@@ -308,8 +308,8 @@ private func output(_ json: String) throws -> ScriptOutput {
     #expect(detail.style.state == "muted")
     try await confirmation("compact enters warning", expectedCount: 1) { changed in
         try await confirmation("the others stay valid", expectedCount: 0) { invalidated in
-            withObservationTracking { _ = compact.style } onChange: { changed() }
-            withObservationTracking { _ = detail.style; _ = clock.style } onChange: { invalidated() }
+            withPerceptionTracking { _ = compact.style } onChange: { changed() }
+            withPerceptionTracking { _ = detail.style; _ = clock.style } onChange: { invalidated() }
             try battery.accept(output(#"{"text":"15%","values":{"percent":0.15}}"#))
         }
     }
@@ -327,8 +327,8 @@ private func output(_ json: String) throws -> ScriptOutput {
     let second = try #require(store.barPresentation.presentations["b"])
     try await confirmation("a hides", expectedCount: 1) { hidden in
         try await confirmation("b stays valid", expectedCount: 0) { invalidated in
-            withObservationTracking { _ = first.hidden } onChange: { hidden() }
-            withObservationTracking { _ = second.hidden; _ = second.style; _ = second.display } onChange: { invalidated() }
+            withPerceptionTracking { _ = first.hidden } onChange: { hidden() }
+            withPerceptionTracking { _ = second.hidden; _ = second.style; _ = second.display } onChange: { invalidated() }
             try a.accept(output(#"{"text":"","hidden":true}"#))
         }
     }
@@ -346,8 +346,8 @@ private func output(_ json: String) throws -> ScriptOutput {
     first.clock = clock
     try await confirmation("a shows its temporary fields", expectedCount: 1) { shown in
         try await confirmation("b stays valid", expectedCount: 0) { invalidated in
-            withObservationTracking { _ = first.temporaryFields } onChange: { shown() }
-            withObservationTracking { _ = second.temporaryFields; _ = second.style } onChange: { invalidated() }
+            withPerceptionTracking { _ = first.temporaryFields } onChange: { shown() }
+            withPerceptionTracking { _ = second.temporaryFields; _ = second.style } onChange: { invalidated() }
             try a.accept(output(#"{"text":"","icon":"speaker.wave.2","temporary":{"fields":{"text":"62"},"duration":1}}"#))
         }
     }
@@ -362,7 +362,7 @@ private func output(_ json: String) throws -> ScriptOutput {
     _ = try await expiry(of: first)
     #expect(clock.sleeping == 0)
     try await confirmation("Nothing runs after it expires", expectedCount: 0) { changed in
-        withObservationTracking { _ = first.temporaryFields; _ = first.style; _ = first.hidden } onChange: { changed() }
+        withPerceptionTracking { _ = first.temporaryFields; _ = first.style; _ = first.hidden } onChange: { changed() }
         clock.advance(by: .seconds(1))
         await TestClock.settle()
     }
@@ -382,7 +382,7 @@ private func output(_ json: String) throws -> ScriptOutput {
     await TestClock.settle()
     #expect(first.temporaryFields == ["text": "62"], "The first temporary output's expiry was cancelled")
     try await confirmation("The same temporary output leaves it alone", expectedCount: 0) { changed in
-        withObservationTracking { _ = first.temporaryFields } onChange: { changed() }
+        withPerceptionTracking { _ = first.temporaryFields } onChange: { changed() }
         try a.accept(output(#"{"text":"","temporary":{"fields":{"text":"62"},"duration":30}}"#))
     }
 }

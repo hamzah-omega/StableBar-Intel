@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import Observation
+import Perception
 import SwiftUI
 import Testing
 @testable import StableBar
@@ -99,7 +99,7 @@ private func sliderBlock(_ properties: String = "") throws -> PopupBlock {
     #expect(negative.fittingSize.height == 14, "Negative padding doesn't let the inline slider grow past the widget")
 }
 
-@MainActor @Observable private final class SliderInteraction {
+@MainActor @Perceptible private final class SliderInteraction {
     var value = 0.2
     var sent: [Double] = []
     var editing = false
@@ -112,7 +112,7 @@ func filledSlidersDeliverContinuouslyOnlyWhenRequested(continuous: Bool) async t
     struct Control: View {
         let state: SliderInteraction
         let continuous: Bool
-        var body: some View {
+        var body: some View { WithPerceptionTracking {
             FilledSlider(title: "Volume", value: state.value, minimum: 0, maximum: 1, step: 0.1, endStop: nil, icon: nil,
                          height: 20, drawsTrack: true, appearance: WidgetAppearance(WidgetStyle(), defaults: WidgetStyle()),
                          continuous: continuous) {
@@ -122,7 +122,7 @@ func filledSlidersDeliverContinuouslyOnlyWhenRequested(continuous: Bool) async t
             .disabled(state.disabled)
             .onPreferenceChange(ControlEditingPreference.self) { state.editing = $0 }
             .frame(width: 100, height: 20)
-        }
+        } }
     }
     let host = NSHostingView(rootView: Control(state: state, continuous: continuous))
     _ = NSApplication.shared

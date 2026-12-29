@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -20,12 +21,12 @@ struct TooltipWidth: Layout {
     }
 }
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class PopupBackgrounds {
     var hidden = false
 }
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class PopupPins {
     var ids: Set<String> = []
     /// Popups resized by hand, which keep their size instead of fitting their content.
@@ -58,7 +59,7 @@ private struct PinnedPopup {
 private struct Morph {
     let window: PopupPanel
     let shadow: (window: NSWindow, inset: CGFloat)?
-    let link: CADisplayLink
+    let link: FrameLink
     let from: PopupPanel
     let into: PopupPanel
     let layers: [(layer: CALayer, window: NSWindow)]
@@ -709,8 +710,7 @@ final class WidgetPopup {
                 window.contentView!.layer!.mask = card
             }
         }
-        let link = morph.displayLink(target: morph, selector: #selector(NSWindow.invalidateShadow))
-        link.add(to: .main, forMode: .common)
+        let link = FrameLink(screen: morph.screen) { [weak morph] in morph?.invalidateShadow() }
         morphFade.jump(0)
         self.morph = Morph(window: morph, shadow: cardShadow.map { ($0, inset) }, link: link, from: from.panel, into: panel,
                            layers: layers, boxes: (from.box, toBox), radii: radii, fromOpacity: from.panel.contentView!.alphaValue)
@@ -1037,8 +1037,7 @@ final class WidgetPopup {
         }
         if height > panel.size.height! { fit(panel, shadow: shadow, height: height, inset: inset) }
         withAnimation(animation.value) { panel.size.height = height }
-        let link = panel.displayLink(target: panel, selector: #selector(NSWindow.invalidateShadow))
-        link.add(to: .main, forMode: .common)
+        let link = FrameLink(screen: panel.screen) { [weak panel] in panel?.invalidateShadow() }
         let task = Task { @MainActor [weak self, weak panel, weak shadow] in
             try? await Task.sleep(for: .seconds(animation.duration))
             guard !Task.isCancelled, let self, let panel else { return }

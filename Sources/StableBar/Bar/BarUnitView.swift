@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 enum BarExpansion {
@@ -6,14 +7,14 @@ enum BarExpansion {
 
 /// Marks the bar's hidden copy that measures widget widths and keeps it still: nothing animates there.
 struct MeasuringCopy: ViewModifier {
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         content
             .environment(\.measuringBarWidths, true)
             .transaction { transaction in
                 transaction.animation = nil
                 transaction.disablesAnimations = true
             }
-    }
+    } }
 }
 
 struct BarUnitView: View {
@@ -24,7 +25,7 @@ struct BarUnitView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.measuringBarWidths) private var measuring
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if unit.isSpacer {
             Color.clear.frame(minWidth: unit.widgets[0].style.minWidth ?? 0,
                               idealWidth: unit.widgets[0].style.minWidth ?? 0, maxWidth: .infinity, minHeight: 1)
@@ -38,7 +39,7 @@ struct BarUnitView: View {
                 }
             }
         }
-    }
+    } }
 }
 
 /// The same group spacing and surface wrap normal widgets and their edit decorations.
@@ -52,7 +53,7 @@ struct BarUnitSurface<Content: View>: View {
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let painted = glass.painted(style.background, on: \.groups, reduceTransparency: reduceTransparency)
         let groupHasGlass: Bool = if #available(macOS 26, *), glass.enabled, glass.groups, !reduceTransparency {
             style.background?.isVisible(in: colorScheme) ?? false
@@ -91,7 +92,7 @@ struct BarUnitSurface<Content: View>: View {
                     }
                 }
         }
-    }
+    } }
 }
 
 struct FlaredRectangle: Shape {

@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// Screen points from the bar's edge of the display: down from the bar's top, or up from its bottom at the bottom.
@@ -157,7 +158,7 @@ struct WorkspaceDecorationCanvas: View {
     let underlines: [WorkspaceUnderline]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         ZStack(alignment: .topLeading) {
             Color.clear
             ForEach(underlines) { underline in
@@ -173,7 +174,7 @@ struct WorkspaceDecorationCanvas: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-    }
+    } }
 }
 
 struct BarDecorations: View {
@@ -184,7 +185,7 @@ struct BarDecorations: View {
     @Environment(\.displayScale) private var pixelsPerPoint
     @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         GeometryReader { proxy in
             let visible = geometry.visibleRect(width: proxy.size.width)
             let underlines = anchors.underlines.keys.sorted().compactMap { id -> WorkspaceUnderline? in
@@ -207,7 +208,7 @@ struct BarDecorations: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-    }
+    } }
 }
 
 struct BarDecorationLayer: ViewModifier {
@@ -215,7 +216,7 @@ struct BarDecorationLayer: ViewModifier {
     let scale: CGFloat
     let native: Bool
 
-    @ViewBuilder func body(content: Content) -> some View {
+    @ViewBuilder func body(content: Content) -> some View { WithPerceptionTracking {
         if geometry.outsideExtent > 0 {
             content.overlayPreferenceValue(BarAnchorPreference.self) { anchors in
                 BarDecorations(anchors: anchors, geometry: geometry, scale: scale, native: native)
@@ -223,7 +224,7 @@ struct BarDecorationLayer: ViewModifier {
         } else {
             content
         }
-    }
+    } }
 }
 
 /// The edge a popup opens from: below a top bar's drawing or the anchor, or above a bottom bar's drawing or the anchor.

@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import ApplicationServices
 import os
@@ -50,17 +51,17 @@ private final class DockBadgeCache: Sendable {
 }
 
 /// The Dock's badges for the workspace app icons, by bundle identifier.
-@MainActor @Observable
+@MainActor @Perceptible
 final class DockBadges {
     var labels: [String: String] = [:] {
         didSet { syncCells() }
     }
-    @ObservationIgnored private var currentLabels: [String: String] = [:]
-    @ObservationIgnored private var cells: [String: ObservableCell<String?>] = [:]
-    @ObservationIgnored private let cache = DockBadgeCache()
+    @PerceptionIgnored private var currentLabels: [String: String] = [:]
+    @PerceptionIgnored private var cells: [String: ObservableCell<String?>] = [:]
+    @PerceptionIgnored private let cache = DockBadgeCache()
     /// Whether a bar that someone can see shows badges. The Dock posts nothing when a badge changes, so they're read
     /// again every few seconds.
-    @ObservationIgnored var isWatching = false {
+    @PerceptionIgnored var isWatching = false {
         didSet {
             guard isWatching != oldValue else { return }
             task?.cancel()
@@ -128,7 +129,7 @@ final class DockBadges {
             } : nil
         }
     }
-    @ObservationIgnored private var task: Task<Void, Never>?
+    @PerceptionIgnored private var task: Task<Void, Never>?
 
     /// Observes only `bundleID`'s badge so another app's badge changing doesn't invalidate unrelated icons.
     func label(for bundleID: String) -> String? {
@@ -151,7 +152,7 @@ struct DockBadge: View {
     /// The icon's height, 14 points by default.
     let iconHeight: CGFloat
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let scale = iconHeight / 14
         Group {
             if let text = style.text(for: label) {
@@ -170,5 +171,5 @@ struct DockBadge: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-    }
+    } }
 }

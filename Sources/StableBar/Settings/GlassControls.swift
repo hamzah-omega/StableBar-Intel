@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// The colors of glass in `colorScheme`: white glass and text over a dark image, and dark text on more opaque glass over
@@ -41,12 +42,12 @@ private struct GlassSurface<Shape: InsettableShape>: ViewModifier {
     let shape: Shape
     @Environment(\.colorScheme) private var colorScheme
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         let palette = GlassPalette(colorScheme)
         return content
             .background(palette.fill(0.15), in: shape)
             .overlay(shape.pixelBorder(palette.edge, width: 0.5))
-    }
+    } }
 }
 
 /// A capsule button on glass: a segment, a tool, or the primary action, which is `selected` like the chosen segment.
@@ -62,7 +63,7 @@ struct GlassButtonStyle: ButtonStyle {
 
     private var palette: GlassPalette { GlassPalette(colorScheme) }
 
-    func makeBody(configuration: ButtonStyleConfiguration) -> some View {
+    func makeBody(configuration: ButtonStyleConfiguration) -> some View { WithPerceptionTracking {
         let (font, padding, height): (Double, Double, Double) = switch size {
         case .compact: (11.5, 10, 26)
         case .regular: (12, 12, 36)
@@ -77,7 +78,7 @@ struct GlassButtonStyle: ButtonStyle {
             .opacity(isEnabled ? 1 : 0.4)
             .contentShape(Capsule())
             .linkPointer()
-    }
+    } }
 
     private func fill(pressed: Bool) -> Color {
         if selected { return palette.ink.opacity(pressed ? 0.75 : 0.92) }
@@ -90,7 +91,7 @@ struct GlassCloseButton: View {
     let title: String
     let action: () -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button(action: action) {
             Image(systemName: "xmark")
                 .font(.system(size: 11, weight: .bold))
@@ -103,14 +104,14 @@ struct GlassCloseButton: View {
         .keyboardShortcut(.cancelAction)
         .help(title)
         .accessibilityLabel(title)
-    }
+    } }
 }
 
 /// A pill that opens a menu: its title and a chevron.
 struct GlassPill<Title: View>: View {
     @ViewBuilder let title: Title
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: 6) {
             title
             Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).opacity(0.8)
@@ -120,5 +121,5 @@ struct GlassPill<Title: View>: View {
         .frame(height: 28)
         .glass(Capsule(style: .circular))
         .contentShape(Capsule())
-    }
+    } }
 }

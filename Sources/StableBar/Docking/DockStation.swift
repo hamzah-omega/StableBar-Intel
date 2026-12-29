@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -5,7 +6,7 @@ import SwiftUI
 /// one, as each station shows it, and docking or undocking an app, which edits the widget's `apps`. It watches the
 /// mouse across apps while the bar has docked apps, and its `WindowDockStateMachine` decides when a drag carries a
 /// window. An icon dragged out of its station undocks its app once its `DockedAppDragStateMachine` tears it loose.
-@MainActor @Observable
+@MainActor @Perceptible
 final class DockStation {
     static var shared = DockStation()
 
@@ -32,18 +33,18 @@ final class DockStation {
         var torn: Bool
     }
 
-    @ObservationIgnored weak var store: BarStore?
-    @ObservationIgnored private var machine = WindowDockStateMachine()
-    @ObservationIgnored private var monitor: Any?
-    @ObservationIgnored private var pressLocation: CGPoint?
-    @ObservationIgnored private var lastFrameCheck: ContinuousClock.Instant?
-    @ObservationIgnored private var bays: [String: [WeakView]] = [:]
-    @ObservationIgnored private var greeting: Task<Void, Never>?
-    @ObservationIgnored private var dragMachine = DockedAppDragStateMachine()
-    @ObservationIgnored private var dragged: (settings: DockedAppSettings, station: String)?
-    @ObservationIgnored private weak var dragBar: NSWindow?
-    @ObservationIgnored private var token: DockedAppDragToken?
-    @ObservationIgnored private var leavingTask: Task<Void, Never>?
+    @PerceptionIgnored weak var store: BarStore?
+    @PerceptionIgnored private var machine = WindowDockStateMachine()
+    @PerceptionIgnored private var monitor: Any?
+    @PerceptionIgnored private var pressLocation: CGPoint?
+    @PerceptionIgnored private var lastFrameCheck: ContinuousClock.Instant?
+    @PerceptionIgnored private var bays: [String: [WeakView]] = [:]
+    @PerceptionIgnored private var greeting: Task<Void, Never>?
+    @PerceptionIgnored private var dragMachine = DockedAppDragStateMachine()
+    @PerceptionIgnored private var dragged: (settings: DockedAppSettings, station: String)?
+    @PerceptionIgnored private weak var dragBar: NSWindow?
+    @PerceptionIgnored private var token: DockedAppDragToken?
+    @PerceptionIgnored private var leavingTask: Task<Void, Never>?
 
     private final class WeakView {
         weak var view: NSView?

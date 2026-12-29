@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import Foundation
 import ImageIO
@@ -693,7 +694,7 @@ private let clip = URL(filePath: "/tmp/clip.mp4")
         zone.send(event)
         #expect(zone.machine.bulging == bulging, "\(event)")
         await confirmation("\(event) again changes nothing", expectedCount: 0) { changed in
-            withObservationTracking { _ = zone.machine } onChange: { changed() }
+            withPerceptionTracking { _ = zone.machine } onChange: { changed() }
             zone.send(event)
         }
     }
@@ -780,8 +781,8 @@ private let clip = URL(filePath: "/tmp/clip.mp4")
     let secondTab = DropShelfEdgeTabState()
     await confirmation("First tab hears its own targeting change", expectedCount: 1) { firstChanged in
         await confirmation("Second tab ignores the first tab's targeting change", expectedCount: 0) { secondChanged in
-            withObservationTracking { _ = firstTab.targeted } onChange: { firstChanged() }
-            withObservationTracking { _ = secondTab.targeted } onChange: { secondChanged() }
+            withPerceptionTracking { _ = firstTab.targeted } onChange: { firstChanged() }
+            withPerceptionTracking { _ = secondTab.targeted } onChange: { secondChanged() }
             firstTab.targeted = true
         }
     }

@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// A widget drawn with sample data, its blocks inheriting `inheritedStyle` and styled by `roles` as on the bar.
@@ -11,7 +12,7 @@ struct WidgetSampleContent: View {
     /// The history a sample graph draws.
     static let samples = (0..<60).map { [0.2, 0.35, 0.24, 0.5, 0.38, 0.24][$0 % 6] }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Group {
             switch widget.content {
             case .workspaces:
@@ -51,7 +52,7 @@ struct WidgetSampleContent: View {
                                                      open: { _ in }, runAction: { _, _ in }))
             }
         }
-    }
+    } }
 
     /// A layout of its own, which replaces a docked app station or the HUD on the bar. A package's layout shows before
     /// the package is installed, so it loads no image from the network.

@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 struct WidgetImage: View {
@@ -10,7 +11,7 @@ struct WidgetImage: View {
     @Environment(\.imageFolders) private var imageFolders
     @Environment(\.offscreenSnapshot) private var offscreen
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Group {
             if let image {
                 Image(nsImage: image).renderingMode(tinted ? .template : .original).resizable().aspectRatio(contentMode: fit == .fill ? .fill : .fit)
@@ -55,5 +56,5 @@ struct WidgetImage: View {
                 if !Task.isCancelled { self.error = error.localizedDescription }
             }
         }
-    }
+    } }
 }

@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 @testable import StableBar
@@ -13,7 +14,7 @@ struct BuiltInLabel: View {
     var samples: [Double]?
     let appearance: WidgetAppearance
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         switch content {
         case .activeApp:
             HStack(spacing: appearance.spacing) {
@@ -35,7 +36,7 @@ struct BuiltInLabel: View {
         default:
             text
         }
-    }
+    } }
 
     private var text: some View {
         ZStack {

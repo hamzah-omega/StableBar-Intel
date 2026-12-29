@@ -1,6 +1,6 @@
 import AppKit
 @preconcurrency import ApplicationServices
-import Observation
+import Perception
 import UniformTypeIdentifiers
 
 struct WindowClearanceDisplay: Equatable {
@@ -150,11 +150,11 @@ final class ClearanceHold {
     init(configuration: Configuration?) { self.configuration = configuration }
 }
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class WindowClearance: NSObject {
     /// A configuration to follow instead of the live one while its owner (setup) is open. Weak, so the hold ends
     /// with its owner.
-    @ObservationIgnored weak var hold: ClearanceHold?
+    @PerceptionIgnored weak var hold: ClearanceHold?
     private(set) var isTrusted = AXIsProcessTrusted()
     private var displays: [WindowClearanceDisplay] = []
     private var keepsWindowsClear = false
@@ -174,7 +174,7 @@ final class WindowClearance: NSObject {
 
     /// The gap the running AeroSpace, yabai or OmniWM needs when one of its windows starts under `configuration`'s bar.
     /// Scenes replace it, so drawing never reads this Mac's windows.
-    @ObservationIgnored lazy var checkManagerGap: @MainActor (_ configuration: Configuration) async -> ManagerGap? = { [weak self] configuration in
+    @PerceptionIgnored lazy var checkManagerGap: @MainActor (_ configuration: Configuration) async -> ManagerGap? = { [weak self] configuration in
         guard let self, AXIsProcessTrusted(), let manager = [WorkspaceSource.aerospace, .yabai, .omniwm].first(where: \.isRunning) else { return nil }
         let screens = NSScreen.screens
         let displays = screens.map {

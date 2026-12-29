@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 struct BarView: View {
@@ -56,7 +57,7 @@ struct BarView: View {
 
     private var sampleAppMenus: [String] { preview ? stageAppMenus : store.barEditing.setupAppMenus }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let bar = store.configuration?.bar(on: ScreenKind(display))
         let menuBar = menuBarScheme ?? (offscreen ? nil : MenuBarAppearance.shared.schemes[display.id])
         let scheme = bar?.colorScheme(menuBar: menuBar, system: colorScheme) ?? colorScheme
@@ -107,7 +108,7 @@ struct BarView: View {
         .environment(\.screenKind, ScreenKind(display))
         .environment(\.sampleAppMenus, sampleAppMenus)
         .transformEnvironment(\.barPreview) { if preview { $0 = true } }
-        .focusEffectDisabled(!store.barEditing.isActive)
+        .hidesFocusEffect(!store.barEditing.isActive)
         .frame(maxHeight: .infinity, alignment: store.configuration?.bar(on: ScreenKind(display)).position == .bottom ? .bottom : .top)
         // A bar without a fill still opens its menu between its widgets.
         .contentShape(Rectangle())
@@ -119,19 +120,19 @@ struct BarView: View {
                 BarContextMenu(store: store, display: display.id)
             }
         }
-    }
+    } }
 }
 
 /// The line `bar.divider` draws between two units, once it has a background.
 struct BarDividerLine: View {
     let divider: WidgetStyle
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         RoundedRectangle(cornerRadius: divider.cornerRadius ?? 0)
             .fill(divider.background!.shapeStyle)
             .frame(width: divider.width ?? 1, height: divider.height ?? 16)
             .opacity(divider.opacity ?? 1)
-    }
+    } }
 }
 
 struct PlacedUnits: View {
@@ -173,7 +174,7 @@ struct PlacedUnits: View {
         _focusedWidget = focusedWidget
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         GeometryReader { geometry in
             let growth = Dictionary(uniqueKeysWithValues: units.map { unit in
                 (unit.id, max((measuredWidths[unit.id] ?? 0) - (restingWidths[unit.id] ?? 0), 0))
@@ -239,7 +240,7 @@ struct PlacedUnits: View {
             .onMoveCommand { direction in
                 focusedWidget = BarView.focusTarget(from: focusedWidget, moving: direction, units: units, placements: plan.placements)
             }
-            .onChange(of: focusesWidgets) {
+            .onChanged(of: focusesWidgets) {
                 focusedWidget = focusesWidgets ? BarView.focusTarget(from: nil, moving: .right, units: units, placements: plan.placements) : nil
             }
             .overlay {
@@ -273,11 +274,11 @@ struct PlacedUnits: View {
                     if nextResting != restingWidths { restingWidths = nextResting }
                 }
             }
-            .onChange(of: visible, initial: true) { _, ids in if !preview { store.widgetScripts.setVisibleWidgets(ids: ids, displayID: display.id) } }
+            .onChanged(of: visible, initial: true) { _, ids in if !preview { store.widgetScripts.setVisibleWidgets(ids: ids, displayID: display.id) } }
             .frame(width: geometry.size.width / scale, height: geometry.size.height / scale)
             .scaleEffect(scale, anchor: .topLeading)
         }
-    }
+    } }
 
     @ViewBuilder
     private func unitView(_ unit: BarUnit, width: CGFloat, minimum: CGFloat?) -> some View {
@@ -310,7 +311,7 @@ struct BarMeasuringOverlay: View {
     let store: BarStore
     let displayID: Int
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: 0) {
             ForEach(units + [BarView.moreWidgetsUnit]) { unit in
                 BarUnitView(unit: unit, config: config, store: store, display: displayID)
@@ -338,7 +339,7 @@ struct BarMeasuringOverlay: View {
         .allowsHitTesting(false)
         .accessibilityHidden(true)
         .modifier(MeasuringCopy())
-    }
+    } }
 }
 
 private struct BarEditStart: View {
@@ -346,16 +347,16 @@ private struct BarEditStart: View {
     let display: BarDisplay
     let widths: [String: CGFloat]
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         BarEditView(store: store, display: display, widths: widths)
-    }
+    } }
 }
 
 private struct BarContextMenu: View {
     let store: BarStore
     let display: Int
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Group {
             Label { Text("StableBar") } icon: { if let heading = MenuIcon.heading { Image(nsImage: heading) } }
             if store.barEditing.isAvailable { item(store.barEditing.menuTitle, store.barEditing.menuIcon, action: store.barEditing.toggle) }
@@ -376,7 +377,7 @@ private struct BarContextMenu: View {
             item("Quit StableBar", .quit) { QuitLog.quit(.menu) }
         }
         .labelStyle(.titleAndIcon)
-    }
+    } }
 
     private func item(_ title: String, _ icon: MenuIcon, action: @escaping () -> Void) -> some View {
         Button(action: action) { Label { Text(title) } icon: { icon.menuImage } }
@@ -391,7 +392,7 @@ struct WidgetContextMenu: View {
     /// For a menu that lists other commands first.
     var dividerAbove = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if store.barEditing.allowsWidgetActions, widget.actions?.rightClick == nil,
            store.configuration?.widgets.contains(where: { $0.id == widget.id }) == true {
             if dividerAbove { Divider() }
@@ -399,7 +400,7 @@ struct WidgetContextMenu: View {
             Divider()
             BarContextMenu(store: store, display: display)
         }
-    }
+    } }
 }
 
 private struct MoreWidgetsButton: View {
@@ -410,7 +411,7 @@ private struct MoreWidgetsButton: View {
     let id: String
     @State private var anchor = NSView()
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button {
             store.popup.showWidgets(defaults: config.popupDefaults.popupStyle(over: config.defaults), store: store, anchor: anchor) {
                 HStack(spacing: config.bar.spacing) {
@@ -424,9 +425,9 @@ private struct MoreWidgetsButton: View {
         }
         .buttonStyle(.plain)
         .background(PopupAnchor(view: anchor, popup: store.popup, id: id))
-        .onChange(of: units.map(\.id)) { store.popup.removeAnchor(anchor) }
+        .onChanged(of: units.map(\.id)) { store.popup.removeAnchor(anchor) }
         .accessibilityLabel("More widgets")
-    }
+    } }
 }
 
 private struct BarWidthPreference: PreferenceKey {

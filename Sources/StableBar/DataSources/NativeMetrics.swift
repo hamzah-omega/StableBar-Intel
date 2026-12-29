@@ -429,14 +429,14 @@ func meetingLink(_ texts: [String]) -> String? {
 actor CalendarMetrics {
     private lazy var eventStore: EKEventStore = {
         let store = EKEventStore()
-        store.requestFullAccessToEvents { _, _ in }
+        store.requestCalendarAccess { _, _ in }
         return store
     }()
 
     func read(_ provider: ProviderConfiguration) -> ScriptOutput {
         let store = eventStore
         let access = EKEventStore.authorizationStatus(for: .event)
-        guard access == .fullAccess else {
+        guard access == .allowed else {
             return ScriptOutput(text: "No calendar access", icon: "calendar", fields: ["access": access == .notDetermined ? "notDetermined" : "denied"])
         }
         let now = Date()

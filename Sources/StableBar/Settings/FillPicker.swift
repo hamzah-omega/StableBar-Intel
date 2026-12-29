@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -34,7 +35,7 @@ struct FillButton: View {
     var arrowEdge: Edge = .leading
     let set: (ConfigurationValue) -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         // A theme color that isn't one color, such as Glass's popup gradient, can't be one side of a light and dark pair.
         let isGradientToken = if case .token = FillChoice(value) { drawn?.isGradient == true } else { false }
         HStack(spacing: 6) {
@@ -45,7 +46,7 @@ struct FillButton: View {
                 }
             }
         }
-    }
+    } }
 }
 
 struct TokenColorButton: View {
@@ -55,11 +56,11 @@ struct TokenColorButton: View {
     let reset: (() -> Void)?
     let set: (ConfigurationValue) -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         SettingRow(title: title, property: property, reset: reset) {
             HStack(spacing: 6) { sides }
         }
-    }
+    } }
 
     private var sides: some View {
         ForEach([false, true], id: \.self) { isDark in
@@ -73,7 +74,7 @@ struct TokenColorButton: View {
 
 /// Names the light and dark columns of the color rows below it in a group.
 struct LightDarkHeader: View {
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         LabeledContent {
             HStack(spacing: 6) {
                 Label("Light", systemImage: "sun.max").frame(width: FillButton.sideWidth, alignment: .leading)
@@ -84,7 +85,7 @@ struct LightDarkHeader: View {
         } label: {
             Spacer()
         }
-    }
+    } }
 }
 
 private struct SideButton: View {
@@ -103,7 +104,7 @@ private struct SideButton: View {
     @State private var isPresented = false
     @State private var isHovered = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let fill = FillChoice(value)
         let label = label(fill)
         Button { isPresented.toggle() } label: {
@@ -128,7 +129,7 @@ private struct SideButton: View {
             FillPopover(title: title, value: value, tokens: tokens, allowsGradient: allowsGradient, allowsNone: allowsNone,
                         themeColor: themeColor, dark: dark, set: set)
         }
-    }
+    } }
 
     private func label(_ fill: FillChoice) -> Text {
         let detail = { (text: String) in Text(" \(text)").font(.system(size: 10.5)).foregroundStyle(.secondary) }
@@ -293,7 +294,7 @@ private struct FillPopover: View {
         _written = State(initialValue: fill.configurationValue)
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 9) {
             Text(title).fontWeight(.semibold)
             if themeColor {
@@ -362,10 +363,10 @@ private struct FillPopover: View {
         .font(.callout)
         .frame(width: 310)
         .padding(10)
-        .onChange(of: value) {
+        .onChanged(of: value) {
             if !isDragging, FillChoice(value).configurationValue != written { reload() }
         }
-    }
+    } }
 
     private static func mode(for fill: FillChoice, allowsNone: Bool) -> FillMode {
         switch fill {
@@ -575,7 +576,7 @@ private struct InlineColorPicker: View {
 
     private var hexText: String { String(format: "#%06X", color.rgba >> 8) }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let opaque = Color(hue: color.hue, saturation: color.saturation, brightness: color.brightness)
         VStack(spacing: 9) {
             GeometryReader { proxy in
@@ -617,9 +618,9 @@ private struct InlineColorPicker: View {
             }
         }
         .onAppear { hex = hexText }
-        .onChange(of: color) { hex = hexText }
-        .onChange(of: isHexFocused) { if !isHexFocused { applyHex() } }
-    }
+        .onChanged(of: color) { hex = hexText }
+        .onChanged(of: isHexFocused) { if !isHexFocused { applyHex() } }
+    } }
 
     private func applyHex() {
         guard hex != hexText else { return }
@@ -672,7 +673,7 @@ private struct TokenChoice: View {
     let action: () -> Void
     @State private var isHovered = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button(action: action) {
             HStack(spacing: 7) {
                 FillChip(fill: .token(token.name), tokens: tokens)
@@ -688,7 +689,7 @@ private struct TokenChoice: View {
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
+    } }
 }
 
 private struct ChipButton<Label: View>: View {
@@ -698,7 +699,7 @@ private struct ChipButton<Label: View>: View {
     @ViewBuilder let label: Label
     @State private var isHovered = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button(action: action) {
             label
                 .overlay(RoundedRectangle(cornerRadius: cornerRadius + 2).pixelBorder(Color.accentColor, width: 2).padding(-2).opacity(isHovered ? 1 : 0))
@@ -707,7 +708,7 @@ private struct ChipButton<Label: View>: View {
         .onHover { isHovered = $0 }
         .help(title)
         .accessibilityLabel(title)
-    }
+    } }
 }
 
 private struct FillChip: View {
@@ -718,7 +719,7 @@ private struct FillChip: View {
     var cornerRadius = 5.0
     @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         ZStack {
             Checkerboard()
             switch fill {
@@ -738,7 +739,7 @@ private struct FillChip: View {
         .frame(width: width, height: height)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
         .overlay(RoundedRectangle(cornerRadius: cornerRadius).pixelBorder(Color.gray.opacity(0.4)))
-    }
+    } }
 }
 
 private struct GradientSwatch: View {
@@ -747,7 +748,7 @@ private struct GradientSwatch: View {
     let tokens: [ThemeTokenColor]
     @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let gradient = Gradient(stops: stops.sorted { $0.location < $1.location }.map {
             Gradient.Stop(color: HexColor($0.color.rgba(dark: colorScheme == .dark, tokens: tokens)).color, location: $0.location)
         })
@@ -760,11 +761,11 @@ private struct GradientSwatch: View {
                 startPoint: CGPoint(x: center.x - direction.width * half, y: center.y - direction.height * half),
                 endPoint: CGPoint(x: center.x + direction.width * half, y: center.y + direction.height * half)))
         }
-    }
+    } }
 }
 
 private struct Checkerboard: View {
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Canvas { context, size in
             context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.white))
             var squares = Path()
@@ -775,5 +776,5 @@ private struct Checkerboard: View {
             }
             context.fill(squares, with: .color(Color(white: 0.77)))
         }
-    }
+    } }
 }

@@ -1,7 +1,7 @@
 import AppKit
-import Observation
+import Perception
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class WidgetSetup {
     struct Review: Identifiable {
         let inspection: WidgetPackageInspection
@@ -14,9 +14,9 @@ final class WidgetSetup {
 
     private let store: BarStore
     private let client: PackageStoreClient
-    @ObservationIgnored private let widgetsForInsertion: () throws -> [WidgetConfiguration]
+    @PerceptionIgnored private let widgetsForInsertion: () throws -> [WidgetConfiguration]
     /// The source a new Workspaces widget reads, given the one the configuration names.
-    @ObservationIgnored private let workspaceSource: (WorkspaceSource?) -> WorkspaceSource
+    @PerceptionIgnored private let workspaceSource: (WorkspaceSource?) -> WorkspaceSource
     private(set) var choices = WidgetAddCatalog.compose()
     private(set) var storeUnavailable = false
     private(set) var storeError: String?

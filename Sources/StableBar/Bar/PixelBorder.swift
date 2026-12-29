@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 extension InsettableShape {
@@ -21,7 +22,7 @@ private struct PixelBorder<Outline: InsettableShape, Content: ShapeStyle>: View 
     @Environment(\.pixelLength) private var pixel
     @Environment(\.offscreenSnapshot) private var offscreen
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         var style = style
         if style.lineWidth > 0 {
             if !offscreen {
@@ -34,5 +35,5 @@ private struct PixelBorder<Outline: InsettableShape, Content: ShapeStyle>: View 
             }
         }
         return shape.strokeBorder(content, style: style)
-    }
+    } }
 }

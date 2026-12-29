@@ -1,9 +1,10 @@
+import Perception
 import SwiftUI
 
 struct ProfileEditingBanner: View {
     let editor: ConfigurationEditor
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if let name = editor.editingProfile {
             HStack(spacing: 8) {
                 Image(systemName: "pencil").foregroundStyle(SettingsPalette.profile)
@@ -18,6 +19,6 @@ struct ProfileEditingBanner: View {
             .background(SettingsPalette.profileSoft, in: RoundedRectangle(cornerRadius: 9))
             .overlay(RoundedRectangle(cornerRadius: 9).pixelBorder(SettingsPalette.profile))
         }
-    }
+    } }
 }
 

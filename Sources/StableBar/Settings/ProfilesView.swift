@@ -1,10 +1,11 @@
+import Perception
 import AppKit
 import CoreLocation
 import SwiftUI
 import UniformTypeIdentifiers
 
 struct ProfilesView: View {
-    @Bindable var editor: ConfigurationEditor
+    @Perception.Bindable var editor: ConfigurationEditor
     @State private var naming = false
     @State private var newName = ""
     @State private var editingJSON = false
@@ -26,7 +27,7 @@ struct ProfilesView: View {
         return listed.first { $0.name == editor.selectedProfileName } ?? listed.first
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(spacing: 0) {
             SettingsPageHeader(CustomizationSection.profiles.rawValue)
             Divider()
@@ -67,7 +68,7 @@ struct ProfilesView: View {
                  ? "It comes from your theme, a package or an included file, so it stays with the conditions and changes set there."
                  : "Its conditions and changes are removed from your configuration.")
         }
-        .onChange(of: editor.searchTarget, initial: true) {
+        .onChanged(of: editor.searchTarget, initial: true) {
             if editor.searchTarget == SettingsSearchResult.profiles.id { editor.searchTarget = nil }
         }
         .task {
@@ -88,12 +89,12 @@ struct ProfilesView: View {
             }
             liveWatch?.watch(store.profiles)
         }
-        .onChange(of: store.profiles) { liveWatch?.watch(store.profiles) }
+        .onChanged(of: store.profiles) { liveWatch?.watch(store.profiles) }
         .onDisappear {
             liveWatch?.stop()
             liveWatch = nil
         }
-    }
+    } }
 
     private var list: some View {
         let groups = ProfileGroups(store: store)

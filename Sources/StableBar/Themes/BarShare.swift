@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import CoreImage
 import SwiftUI
@@ -239,7 +240,7 @@ struct BarShareFormat: Equatable {
 
 /// The bar of one screen as it is now, at its place on the desktop over the screen's wallpaper, drawn as an image of
 /// the chosen format, with StableBar's badge in a corner unless it's turned off.
-@MainActor @Observable
+@MainActor @Perceptible
 final class BarShare {
     static let badgeKey = "shareMyBarBadge"
     static let captionKey = "shareMyBarCaption"
@@ -277,16 +278,16 @@ final class BarShare {
     private(set) var badgeFrame: CGRect?
     /// The image blurred, behind the window. Blurred here rather than by SwiftUI, whose blur offscreen drawings leave out.
     private(set) var backdrop: NSImage?
-    @ObservationIgnored private let store: BarStore
-    @ObservationIgnored private let display: BarDisplay
-    @ObservationIgnored private let screen: CGSize
-    @ObservationIgnored private let menuBar: Double
+    @PerceptionIgnored private let store: BarStore
+    @PerceptionIgnored private let display: BarDisplay
+    @PerceptionIgnored private let screen: CGSize
+    @PerceptionIgnored private let menuBar: Double
     /// Nil when the wallpaper has no still image, as a dynamic or aerial one can.
-    @ObservationIgnored private let wallpaper: NSImage?
+    @PerceptionIgnored private let wallpaper: NSImage?
     /// The look of the display's menu bar, which a bar that follows the wallpaper takes. Nil in scenes.
-    @ObservationIgnored private let menuBarScheme: ColorScheme?
+    @PerceptionIgnored private let menuBarScheme: ColorScheme?
     /// Nil where the badge's choice isn't kept, as in scenes.
-    @ObservationIgnored private let defaults: UserDefaults?
+    @PerceptionIgnored private let defaults: UserDefaults?
     /// Whether `format`'s screen has a notch, which the image can leave out.
     var hasNotch: Bool { format.screen.macBook != nil || display.notch != nil }
     /// The bar link and what it carries, or why the bar can't be shared as one.
@@ -498,7 +499,7 @@ struct BarShareBadge: View {
     nonisolated static let padding: CGFloat = 12
     private static let wordmark = Font(shantellSans("shantell-sans-display", size: 22))
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: 10) {
             Image(nsImage: StableBarIcon.image).resizable().frame(width: 44, height: 44)
             VStack(alignment: .leading, spacing: 1) {
@@ -509,7 +510,7 @@ struct BarShareBadge: View {
         .foregroundStyle(.white)
         .shadow(color: .black.opacity(0.5), radius: 5, y: 1)
         .padding(Self.padding)
-    }
+    } }
 
     /// The badge, `scale` pixels to a point.
     static func render(scale: CGFloat) -> CGImage? {
@@ -520,7 +521,7 @@ struct BarShareBadge: View {
 }
 
 struct BarShareView: View {
-    @Bindable var share: BarShare
+    @Perception.Bindable var share: BarShare
     @State var showsLink = false
     @State var showsDetails = false
     @State var showsPost = false
@@ -538,7 +539,7 @@ struct BarShareView: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var anchor = NSView()
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(spacing: 12) {
             HStack(alignment: .top) {
                 screenMenu
@@ -560,13 +561,13 @@ struct BarShareView: View {
         .foregroundStyle(.white)
         .frame(minWidth: 520, minHeight: 360)
         .task(id: share.format) { await share.draw(fixedDate: fixedDate, colorScheme: colorScheme) }
-        .onChange(of: showsLink) { copied = false }
-        .onChange(of: showsPost) { note = nil }
-        .onChange(of: share.format) {
+        .onChanged(of: showsLink) { copied = false }
+        .onChanged(of: showsPost) { note = nil }
+        .onChanged(of: share.format) {
             copied = false
             note = nil
         }
-    }
+    } }
 
     private var backdrop: some View {
         Color(white: 0.14)
@@ -899,14 +900,14 @@ struct BarShareView: View {
 
 /// A card above Share My Bar's toolbar.
 private struct ShareCard: ViewModifier {
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         content
             .padding(14)
             .frame(width: 360, alignment: .leading)
             .background(Color(white: 0.13).opacity(0.97), in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).pixelBorder(.white.opacity(0.14)))
             .shadow(color: .black.opacity(0.4), radius: 18, y: 8)
-    }
+    } }
 }
 
 /// What Share My Bar shrinks into while a post is open in the browser: the image to drag into the post, the networks to
@@ -917,7 +918,7 @@ struct BarShareDock: View {
     var close: () -> Void = {}
     @State private var dropped = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: 14) {
             if let image = share.image, let drawn = share.drawn {
                 let fit = BarShareView.fit(drawn.size, in: CGSize(width: 134, height: 48))
@@ -962,7 +963,7 @@ struct BarShareDock: View {
             try? await Task.sleep(for: .seconds(1))
             close()
         }
-    }
+    } }
 }
 
 /// A network's round button: its logo, or its name where the app's resources aren't bundled, as in tests.
@@ -970,7 +971,7 @@ private struct NetworkButton: View {
     let network: BarShareNetwork
     let action: () -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button(action: action) {
             if let logo = network.logo {
                 Image(nsImage: logo).renderingMode(.template).resizable().frame(width: 16, height: 16).frame(width: 40)
@@ -980,7 +981,7 @@ private struct NetworkButton: View {
         }
         .buttonStyle(GlassButtonStyle(selected: false, round: true))
         .accessibilityLabel("Post on \(network.name)")
-    }
+    } }
 }
 
 /// Drags `share`'s image out as a PNG file, which a web page takes as an upload, and calls `dropped` once it lands.
@@ -1054,7 +1055,7 @@ private struct SharedRow: View {
     var detail: String?
     var dimmed = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: 10) {
             Image(systemName: symbol)
                 .font(.system(size: 12))
@@ -1072,5 +1073,5 @@ private struct SharedRow: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 7)
         .overlay(alignment: .top) { Color.white.opacity(0.08).frame(height: 1) }
-    }
+    } }
 }

@@ -1,16 +1,17 @@
+import Perception
 import AppKit
 import SwiftUI
 
 /// The light or dark look macOS gives each display's menu bar, which follows that display's wallpaper, read from the
 /// window of StableBar's status item: macOS moves it to the display whose menu bar is active and gives it that menu
 /// bar's appearance. A display keeps the look it last had; one not seen yet has none.
-@MainActor @Observable
+@MainActor @Perceptible
 final class MenuBarAppearance: NSObject {
     static let shared = MenuBarAppearance()
     /// By `BarDisplay.id`.
     private(set) var schemes: [Int: ColorScheme] = [:]
-    @ObservationIgnored private weak var window: NSWindow?
-    @ObservationIgnored private var observation: NSKeyValueObservation?
+    @PerceptionIgnored private weak var window: NSWindow?
+    @PerceptionIgnored private var observation: NSKeyValueObservation?
 
     func watch(_ window: NSWindow) {
         self.window = window

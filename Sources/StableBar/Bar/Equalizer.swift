@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -16,7 +17,7 @@ struct Equalizer: View {
     /// Every bar's height, as a fraction of `height`, when not playing.
     static let settled = 0.22
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Group {
             if reduceMotion || measuring {
                 HStack(alignment: .bottom, spacing: height / 6) {
@@ -33,7 +34,7 @@ struct Equalizer: View {
             }
         }
         .accessibilityLabel(playing ? "Playing" : "Paused")
-    }
+    } }
 
     /// Bar `index`'s height at `date`, as a fraction of `height`.
     func fraction(_ index: Int, at date: Date, still: Bool) -> Double {

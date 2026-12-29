@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// A battery like the one in the macOS menu bar: its fill shows the charge, a bolt shows it
@@ -41,12 +42,12 @@ struct BatteryGlyph: View {
     private var nubWidth: Double { max(1.5, height * 0.15) }
     var size: CGSize { CGSize(width: bodyWidth + 0.5 + nubWidth, height: height) }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Canvas { context, _ in draw(in: &context) }
             .frame(width: size.width, height: size.height)
             .accessibilityElement()
             .accessibilityLabel(accessibilityLabel)
-    }
+    } }
 
     var accessibilityLabel: String {
         var label = "Battery \(Int((level * 100).rounded())) percent"

@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 import Testing
@@ -81,7 +82,7 @@ private let minutes = EndStopSliderTrack(width: 104, knobWidth: 10, minimum: 15,
     #expect(EndStopSliderTrack(width: 104, knobWidth: 10, minimum: 0, maximum: 1, step: 0.01).ticks.isEmpty)
 }
 
-@MainActor @Observable private final class HostedSlider {
+@MainActor @Perceptible private final class HostedSlider {
     var value = 60.0
     var disabled = false
     var editing = false
@@ -91,7 +92,7 @@ private let minutes = EndStopSliderTrack(width: 104, knobWidth: 10, minimum: 15,
 private struct HostedSliderView: View {
     let slider: HostedSlider
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         EndStopSlider(title: "Minutes", value: slider.value, minimum: 15, maximum: 240, step: 15,
                       endStop: SliderEndStop(value: 0, label: "∞")) {
             slider.sent.append($0)
@@ -102,7 +103,7 @@ private struct HostedSliderView: View {
         .disabled(slider.disabled)
         .onPreferenceChange(ControlEditingPreference.self) { slider.editing = $0 }
         .frame(width: 104, height: 20)
-    }
+    } }
 }
 
 /// SwiftUI skips `onEnded` for a drag it cancels, as disabling the slider mid-drag does. The slider must then stop

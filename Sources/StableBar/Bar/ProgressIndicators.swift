@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import QuartzCore
 import SwiftUI
@@ -23,7 +24,7 @@ struct ProgressRule: View {
         return abs(next - current) >= threshold
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let clamped = progressFraction(value)
         let clampedTarget = target.map(progressFraction)
         Group {
@@ -45,7 +46,7 @@ struct ProgressRule: View {
         }
         .accessibilityLabel("Progress")
         .accessibilityValue("\(Int(clamped * 100)) percent")
-    }
+    } }
 }
 
 struct ProgressRing: View {
@@ -60,7 +61,7 @@ struct ProgressRing: View {
     @Environment(\.fixedDate) private var fixedDate
     @Environment(\.offscreenSnapshot) private var offscreen
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         // A step of 0.1% stays under a point along rings up to about a hundred points across.
         let fraction = quantizedProgress(value, step: 0.001)
         let arc = 1 - gap / 360
@@ -88,7 +89,7 @@ struct ProgressRing: View {
         .accessibilityElement()
         .accessibilityLabel("Progress")
         .accessibilityValue("\(Int(progressFraction(value) * 100)) percent")
-    }
+    } }
 }
 
 /// Animates `ProgressRule`'s fill width in Core Animation so linear sweeps (meeting countdowns,
@@ -527,7 +528,7 @@ struct ProgressSegments: View {
     let spacing: Double
     let cornerRadius: Double
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let lit = litSegments(value, of: count)
         HStack(spacing: spacing) {
             ForEach(0..<count, id: \.self) { index in
@@ -537,7 +538,7 @@ struct ProgressSegments: View {
         .accessibilityElement()
         .accessibilityLabel("Progress")
         .accessibilityValue("\(Int(progressFraction(value) * 100)) percent")
-    }
+    } }
 }
 
 /// `ceil(value × count)`, compared piece by piece so that 0.3 of 10 lights 3 pieces: 0.3 × 10 is just over 3 in floating point.

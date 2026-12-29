@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 extension View {
@@ -21,7 +22,7 @@ private struct AppIconTint: ViewModifier {
     let color: Color
     @Environment(\.self) private var environment
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         switch appIcons {
         case .color:
             content
@@ -40,5 +41,5 @@ private struct AppIconTint: ViewModifier {
                 // Offscreen snapshots, such as scenes and Share My Bar, leave these effects out unless they're drawn as one image.
                 .drawingGroup()
         }
-    }
+    } }
 }

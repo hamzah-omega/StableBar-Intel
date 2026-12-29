@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// The steps that give StableBar Accessibility access from macOS 27.3, in a card beside System Settings.
@@ -19,11 +20,11 @@ struct AccessibilityStepsView: View {
             .reduce(.zero) { CGSize(width: max($0.width, $1.width), height: max($0.height, $1.height)) }
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         card.padding(Self.shadowMargin)
             .frame(maxHeight: .infinity, alignment: .top)
             .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: mode)
-    }
+    } }
 
     private var card: some View {
         VStack(alignment: .leading, spacing: 12) {

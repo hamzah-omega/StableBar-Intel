@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// What Labs › Describe a widget shows besides the list of widgets.
@@ -27,16 +28,16 @@ struct DescribeWidgetView: View {
         }
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(spacing: 0) {
             if let shownVersions { DescribedWidgetPage(editor: editor, versions: shownVersions) } else { list }
         }
         .animation(.easeOut(duration: 0.12), value: editor.describedPage == nil)
         .task { await described.load() }
         .checksAssistants(described.choice.assistants)
-        .onChange(of: editor.store.effectiveDocument) { library.configurationChanged() }
+        .onChanged(of: editor.store.effectiveDocument) { library.configurationChanged() }
         // Also when it's finished before the page shows again.
-        .onChange(of: described.machine.mode, initial: true) { _, mode in
+        .onChanged(of: described.machine.mode, initial: true) { _, mode in
             guard editor.describedPage == .new else { return }
             switch mode {
             case let .written(_, version): editor.describedPage = .widget(version.id)
@@ -45,7 +46,7 @@ struct DescribeWidgetView: View {
             case .idle, .failed: editor.describedPage = nil
             }
         }
-    }
+    } }
 
     private var list: some View {
         VStack(spacing: 0) {
@@ -74,7 +75,7 @@ struct DescribeWidgetView: View {
     }
 
     private var request: some View {
-        @Bindable var described = described
+        @Perception.Bindable var described = described
         let isWriting = described.machine.request != nil
         return VStack(alignment: .leading, spacing: 10) {
             TextField("What should it show?", text: $described.description,
@@ -168,7 +169,7 @@ private struct DescribedWidgetRow: View {
 
     private var library: PackageLibrary { editor.store.packageLibrary }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let active = versions.first { library.isActive($0.manifest) }?.manifest
         // One that was on the bar comes back as it was there.
         let kept = versions.first { version in library.selections.contains { $0.id == version.manifest.id && $0.version == version.manifest.version } }
@@ -213,7 +214,7 @@ private struct DescribedWidgetRow: View {
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.12), value: hovering)
         .animation(reduceMotion ? .easeOut(duration: 0.15) : .snappy(duration: 0.25), value: active?.version)
-    }
+    } }
 
     private func add(_ manifest: WidgetPackageManifest) {
         Task {
@@ -231,7 +232,7 @@ struct DescribedWidgetStatus: View {
     let isOnBar: Bool
     let error: String?
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if isOnBar, let error {
             Text("Stopped").font(.system(size: 11.5)).foregroundStyle(SettingsPalette.warning).help(error)
         } else if isOnBar {
@@ -239,7 +240,7 @@ struct DescribedWidgetStatus: View {
         } else {
             Label("Kept for later", systemImage: "clock").font(.system(size: 11.5)).foregroundStyle(.secondary)
         }
-    }
+    } }
 }
 
 /// A widget as it looks on the bar, from its sample.
@@ -251,7 +252,7 @@ private struct DescribedWidgetTile: View {
     @State private var size = CGSize(width: 1, height: 1)
     @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let library = editor.store.packageLibrary
         ZStack {
             if let data = library.previews[manifest.versionKey], let look = editor.store.configuration {
@@ -267,7 +268,7 @@ private struct DescribedWidgetTile: View {
         .clipShape(RoundedRectangle(cornerRadius: 8))
         .accessibilityHidden(true)
         .task(id: manifest.versionKey) { await library.loadPreview(manifest) }
-    }
+    } }
 }
 
 extension View {

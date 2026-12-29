@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// The tiles a Quick toggles widget shows, in the panel's cards and order, then the tiles it doesn't: a button adds or
@@ -9,7 +10,7 @@ struct QuickTogglesSettings: View {
     /// The row a tile is dragged over.
     @State private var target: QuickTile?
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 6) {
             heading("Shown", hint: "In the panel’s order. Drag a tile to move it within its card.")
             ForEach(cards, id: \.self) { card in
@@ -25,7 +26,7 @@ struct QuickTogglesSettings: View {
             }
         }
         .groupRow()
-    }
+    } }
 
     /// The cards the panel shows, in its order.
     private var cards: [QuickTile.Group] {

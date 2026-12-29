@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -13,7 +14,7 @@ struct CommandPaletteSettings: View {
     @State private var icons = WorkspaceAppIcons()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let palette = fields("commandPalette", action: .commandPalette)
         let clipboard = StyleFields(store: store, path: "commandPalette.clipboard",
                                     values: (try? palette.values["clipboard"]?.decoded([String: ConfigurationValue].self)) ?? [:],
@@ -33,7 +34,7 @@ struct CommandPaletteSettings: View {
             }
         }
         .animation(reduceMotion ? .easeOut(duration: 0.12) : .snappy(duration: 0.25), value: enabled)
-    }
+    } }
 
     @ViewBuilder
     private func paletteRows(_ palette: StyleFields, _ clipboard: StyleFields) -> some View {

@@ -1,9 +1,10 @@
+import Perception
 import AppKit
 
 /// The Quick toggles' displays: each one's brightness, from its own, through DisplayServices for the built-in display
 /// and DDC/CI for the others, down into software dimming below it, its resolution, and mirroring. Software dimming
 /// lasts until StableBar quits, and a relaunch starts undimmed.
-@MainActor @Observable
+@MainActor @Perceptible
 final class DisplayControls {
     struct Display: Identifiable, Equatable {
         let id: CGDirectDisplayID
@@ -20,17 +21,17 @@ final class DisplayControls {
 
     private(set) var displays: [Display] = []
     private(set) var mirrored = false
-    @ObservationIgnored private let dimmer = DisplayDimmer()
-    @ObservationIgnored private var ddc: [CGDirectDisplayID: DDC] = [:]
+    @PerceptionIgnored private let dimmer = DisplayDimmer()
+    @PerceptionIgnored private var ddc: [CGDirectDisplayID: DDC] = [:]
     /// Each external display's own maximum brightness, as it reported it.
-    @ObservationIgnored private var maxima: [CGDirectDisplayID: UInt16] = [:]
-    @ObservationIgnored private var writes: [CGDirectDisplayID: LatestWrite<UInt16>] = [:]
+    @PerceptionIgnored private var maxima: [CGDirectDisplayID: UInt16] = [:]
+    @PerceptionIgnored private var writes: [CGDirectDisplayID: LatestWrite<UInt16>] = [:]
     /// How many times each display's slider moved, so a brightness read from before the last move doesn't move it back.
-    @ObservationIgnored private var moves: [CGDirectDisplayID: Int] = [:]
-    @ObservationIgnored private var observer: NSObjectProtocol?
-    @ObservationIgnored private var acts = true
+    @PerceptionIgnored private var moves: [CGDirectDisplayID: Int] = [:]
+    @PerceptionIgnored private var observer: NSObjectProtocol?
+    @PerceptionIgnored private var acts = true
     /// The display whose resolutions a scene draws open.
-    @ObservationIgnored private(set) var opensExpanded: CGDirectDisplayID?
+    @PerceptionIgnored private(set) var opensExpanded: CGDirectDisplayID?
 
     init() {
         observer = NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil,

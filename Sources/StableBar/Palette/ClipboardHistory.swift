@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import Carbon.HIToolbox
 import ImageIO
@@ -5,27 +6,27 @@ import ImageIO
 /// Keeps the clipboard history for the palette: it checks the clipboard twice a second while the history is on, has
 /// `ClipboardHistoryStateMachine` decide what to keep, forgets all but the pinned entries when the screen locks or the
 /// Mac sleeps unless `persist` keeps them on disk, and pastes the entry chosen into the app in front.
-@MainActor @Observable
+@MainActor @Perceptible
 final class ClipboardHistory {
     static var shared = ClipboardHistory()
 
     private(set) var machine: ClipboardHistoryStateMachine
-    @ObservationIgnored private var polling: Task<Void, Never>?
-    @ObservationIgnored private var observers: [(NotificationCenter, NSObjectProtocol)] = []
-    @ObservationIgnored private var lastChange = -1
+    @PerceptionIgnored private var polling: Task<Void, Never>?
+    @PerceptionIgnored private var observers: [(NotificationCenter, NSObjectProtocol)] = []
+    @PerceptionIgnored private var lastChange = -1
     /// The apps in front since the clipboard was last checked, any of which may have made a change.
-    @ObservationIgnored private var inFront: Set<String> = []
+    @PerceptionIgnored private var inFront: Set<String> = []
     /// The change StableBar made itself by putting an entry back, which isn't a new copy.
-    @ObservationIgnored private var ownChange: Int?
+    @PerceptionIgnored private var ownChange: Int?
     /// Small copies of the images kept, by entry, for the palette's rows.
-    @ObservationIgnored private var thumbnails: [Int: NSImage] = [:]
-    @ObservationIgnored private(set) var failedThumbnails: Set<Int> = []
+    @PerceptionIgnored private var thumbnails: [Int: NSImage] = [:]
+    @PerceptionIgnored private(set) var failedThumbnails: Set<Int> = []
     /// Saves of the history on disk; nil deletes it.
-    @ObservationIgnored private var saving = LatestWrite<[ClipboardHistoryStateMachine.Entry]?>()
+    @PerceptionIgnored private var saving = LatestWrite<[ClipboardHistoryStateMachine.Entry]?>()
     /// Called once the saves and deletions under way have finished, so StableBar can quit.
-    @ObservationIgnored private var saved: (@MainActor () -> Void)?
+    @PerceptionIgnored private var saved: (@MainActor () -> Void)?
     /// Where the history of the bar's configuration file is saved.
-    @ObservationIgnored private var folder: ClipboardHistoryFolder!
+    @PerceptionIgnored private var folder: ClipboardHistoryFolder!
 
     var entries: [ClipboardHistoryStateMachine.Entry] { machine.entries }
 

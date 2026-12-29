@@ -1,28 +1,28 @@
 import AppKit
 @preconcurrency import ApplicationServices
-import Observation
+import Perception
 @preconcurrency import ScreenCaptureKit
 
 /// Copies of menu bar items as macOS draws them, for the items a bar shows live. MenuBarAgent draws the whole
 /// menu bar in one window per display from macOS 27 on, also while the menu bar is hidden, so one capture of that
 /// window holds every item. Before macOS 27 there is no such window, and live items keep their icons.
-@MainActor @Observable
+@MainActor @Perceptible
 final class MenuBarItemMirror {
     /// The latest copies, by `MenuBarItem.key`. The row's stay while it's closed, so it opens with them.
     private(set) var images: [String: MenuBarItemImage] = [:]
-    @ObservationIgnored var references: [MenuBarItemReference] = [] {
+    @PerceptionIgnored var references: [MenuBarItemReference] = [] {
         didSet { if references != oldValue { itemsChanged() } }
     }
     /// The items of the open row, by `MenuBarItem.key`.
-    @ObservationIgnored var row: Set<String> = [] {
+    @PerceptionIgnored var row: Set<String> = [] {
         didSet { if row != oldValue { itemsChanged() } }
     }
-    @ObservationIgnored var items: () -> [MenuBarItem] = { [] }
-    @ObservationIgnored private let readAttribute: @Sendable (String, AXUIElement) -> CFTypeRef?
-    @ObservationIgnored private var timer: Timer?
-    @ObservationIgnored private var refresh = MenuBarMirrorRefresh()
-    @ObservationIgnored private var windows: [CGWindowID: SCWindow] = [:]
-    @ObservationIgnored private var listing = MenuBarWindowListing()
+    @PerceptionIgnored var items: () -> [MenuBarItem] = { [] }
+    @PerceptionIgnored private let readAttribute: @Sendable (String, AXUIElement) -> CFTypeRef?
+    @PerceptionIgnored private var timer: Timer?
+    @PerceptionIgnored private var refresh = MenuBarMirrorRefresh()
+    @PerceptionIgnored private var windows: [CGWindowID: SCWindow] = [:]
+    @PerceptionIgnored private var listing = MenuBarWindowListing()
 
     init(readAttribute: @escaping @Sendable (String, AXUIElement) -> CFTypeRef?) {
         self.readAttribute = readAttribute

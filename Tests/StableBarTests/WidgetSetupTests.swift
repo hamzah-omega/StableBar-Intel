@@ -579,7 +579,7 @@ final class WidgetSetupTests: XCTestCase {
     store.packageStoreClient = PackageStoreClient(packages: fixture.packages, indexURL: index.url)
     var system = SetupSystem()
     system.isTrusted = { true }
-    system.calendarAccess = { .fullAccess }
+    system.calendarAccess = { .allowed }
     system.menuBarHides = { true }
     system.defaults = try #require(UserDefaults(suiteName: "StableBarTests.\(UUID().uuidString)"))
     system.workspaceSource = { $0 ?? .spaces }
@@ -648,7 +648,7 @@ final class WidgetSetupTests: XCTestCase {
     store.packageStoreClient = PackageStoreClient(packages: fixture.packages, indexURL: index.url)
     var system = SetupSystem()
     system.isTrusted = { true }
-    system.calendarAccess = { .fullAccess }
+    system.calendarAccess = { .allowed }
     system.menuBarHides = { true }
     system.defaults = try #require(UserDefaults(suiteName: "StableBarTests.\(UUID().uuidString)"))
     system.workspaceSource = { $0 ?? .spaces }

@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 extension EnvironmentValues {
@@ -22,7 +23,7 @@ struct DescribedWidgetParts: View {
 
     private var front: Int? { pointed ?? hovered ?? sample.flatMap { name in blocks.firstIndex { $0.name == name } } }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         GeometryReader { proxy in
             let lit = front.flatMap { blocks.indices.contains($0) ? blocks[$0].path : nil }
             ForEach(blocks.indices, id: \.self) { index in
@@ -54,7 +55,7 @@ struct DescribedWidgetParts: View {
             }
             .animation(.easeOut(duration: 0.12), value: lit)
         }
-    }
+    } }
 
     private func tag(_ name: String) -> some View {
         Text(name)
@@ -82,7 +83,7 @@ private struct DescribedWidgetPartEditor: View {
 
     private var request: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 12) {
             Text(edit.name).font(.system(size: 13, weight: .semibold)).lineLimit(1)
             HStack(spacing: 8) {
@@ -130,7 +131,7 @@ private struct DescribedWidgetPartEditor: View {
         .padding(14)
         .frame(width: 280)
         .onDisappear { finish(edit, asks ? request : "") }
-    }
+    } }
 
     private func change(_ change: (inout DescribedWidgetEdit) -> Void) {
         change(&edit)

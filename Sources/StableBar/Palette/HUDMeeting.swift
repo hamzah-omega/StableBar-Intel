@@ -1,10 +1,11 @@
+import Perception
 import AppKit
 import EventKit
 import os
 
 /// The meeting going on, or the next one within the hour, for the contextual HUD's `meeting` countdown. It reads the
 /// calendars the calendar widgets read, and shows nothing without access to them, which those widgets ask for.
-@MainActor @Observable
+@MainActor @Perceptible
 final class HUDMeeting {
     struct Meeting: Equatable, Sendable {
         let title: String
@@ -15,9 +16,9 @@ final class HUDMeeting {
     }
 
     private(set) var meeting: Meeting?
-    @ObservationIgnored private var machine = HUDMeetingStateMachine()
-    @ObservationIgnored private var task: Task<Void, Never>?
-    @ObservationIgnored private let reader = HUDMeetingReader()
+    @PerceptionIgnored private var machine = HUDMeetingStateMachine()
+    @PerceptionIgnored private var task: Task<Void, Never>?
+    @PerceptionIgnored private let reader = HUDMeetingReader()
 
     func watch(_ watches: Bool) {
         perform(machine.handle(.watch(watches)))
@@ -75,7 +76,7 @@ private final class HUDMeetingReader: Sendable {
     }
 
     private static func meeting(in store: EKEventStore, calendars: [String], at now: Date) -> HUDMeeting.Meeting? {
-        guard EKEventStore.authorizationStatus(for: .event) == .fullAccess else { return nil }
+        guard EKEventStore.authorizationStatus(for: .event) == .allowed else { return nil }
         let events = store.events(matching: store.predicateForEvents(withStart: now.addingTimeInterval(-12 * 3600),
                                                                      end: now.addingTimeInterval(3600), calendars: nil))
             .filter { !$0.isAllDay && $0.endDate > now && (calendars.isEmpty || calendars.contains($0.calendar.title)) }

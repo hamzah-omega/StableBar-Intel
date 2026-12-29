@@ -1,7 +1,8 @@
+import Perception
 import AppKit
 import SwiftUI
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class WorkspaceMagnifier {
     private(set) var pointer: CGFloat = 0
     private(set) var isActive = false
@@ -51,7 +52,7 @@ struct WorkspaceMagnification: ViewModifier {
     @State private var frame = CGRect.zero
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    @ViewBuilder func body(content: Content) -> some View {
+    @ViewBuilder func body(content: Content) -> some View { WithPerceptionTracking {
         let stretched = Stretched(part: part, frame: frame, pointer: magnifier.pointer, maximum: maximum,
                                   amount: magnifier.isActive ? 1 : 0)
         let animation: Animation? = reduceMotion ? nil : .smooth(duration: 0.25)
@@ -65,7 +66,7 @@ struct WorkspaceMagnification: ViewModifier {
                 .modifier(stretched)
                 .animation(animation, value: magnifier.isActive)
         }
-    }
+    } }
 }
 
 private struct Stretched: ViewModifier, Animatable {
@@ -80,26 +81,26 @@ private struct Stretched: ViewModifier, Animatable {
         set { amount = newValue }
     }
 
-    @ViewBuilder func body(content: Content) -> some View {
+    @ViewBuilder func body(content: Content) -> some View { WithPerceptionTracking {
         let stretch = WorkspaceStretch(pointer: pointer, maximum: maximum, amount: amount)
         switch part {
         case .icon:
-            content.visualEffect { content, geometry in
-                let midX = geometry.frame(in: .global).midX
+            content.frameEffect { content, frame in
+                let midX = frame.midX
                 return content
                     .scaleEffect(stretch.scale(at: midX), anchor: .top)
                     .offset(x: stretch.shift(at: midX))
             }
         case .label:
-            content.visualEffect { content, geometry in
-                content.offset(x: stretch.shift(at: geometry.frame(in: .global).midX))
+            content.frameEffect { content, frame in
+                content.offset(x: stretch.shift(at: frame.midX))
             }
         case .background:
             content
                 .padding(.leading, stretch.shift(at: frame.minX))
                 .padding(.trailing, -stretch.shift(at: frame.maxX))
         }
-    }
+    } }
 }
 
 struct AppNameTooltip: ViewModifier {
@@ -110,7 +111,7 @@ struct AppNameTooltip: ViewModifier {
     @State private var anchor = NSView()
     @State private var frame = CGRect.zero
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         let over = magnifier.isActive && abs(magnifier.pointer - frame.midX) <= (frame.width + spacing) / 2
         content
             .background(MenuAnchor(view: anchor))
@@ -120,7 +121,7 @@ struct AppNameTooltip: ViewModifier {
                 hover(over, name, anchor)
             }
             .onDisappear { hover(false, name, anchor) }
-    }
+    } }
 }
 
 extension View {

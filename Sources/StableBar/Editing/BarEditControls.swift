@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -138,7 +139,7 @@ struct BarEditControlsView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.displayScale) private var displayScale
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let shape = RoundedRectangle(cornerRadius: 12)
         HStack(spacing: 12) {
             Text("Drag to move · − removes · click a widget to change it")
@@ -167,7 +168,7 @@ struct BarEditControlsView: View {
                 .opacity(colorScheme == .dark ? 0.18 : 0.12), width: 1 / displayScale)
         }
         .clipShape(shape)
-    }
+    } }
 }
 
 private struct BarEditControlsButtonStyle: ButtonStyle {
@@ -175,7 +176,7 @@ private struct BarEditControlsButtonStyle: ButtonStyle {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.isEnabled) private var isEnabled
 
-    func makeBody(configuration: ButtonStyleConfiguration) -> some View {
+    func makeBody(configuration: ButtonStyleConfiguration) -> some View { WithPerceptionTracking {
         let shape = RoundedRectangle(cornerRadius: 5)
         let secondary = colorScheme == .dark ? Color.white : .black
         configuration.label
@@ -191,5 +192,5 @@ private struct BarEditControlsButtonStyle: ButtonStyle {
                     }
             }
             .opacity(isEnabled ? 1 : 0.45)
-    }
+    } }
 }

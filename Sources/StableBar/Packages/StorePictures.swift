@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -30,7 +31,7 @@ final class StorePictures {
         var popup: CGImage?
     }
 
-    @MainActor @Observable
+    @MainActor @Perceptible
     final class Picture {
         /// Known once it's drawn, and kept when its images are let go or drawn again, so the wall keeps its place.
         fileprivate(set) var size: StorePictureSize?
@@ -38,11 +39,11 @@ final class StorePictures {
         /// Whether what it's drawn from has to load: it isn't on disk.
         fileprivate(set) var needsContent = false
         /// Where its item is in the wall's content.
-        @ObservationIgnored var place: CGRect?
+        @PerceptionIgnored var place: CGRect?
         /// Names all that its images were drawn from. They stay until there are some for `wanted`.
-        @ObservationIgnored fileprivate var shown: String?
-        @ObservationIgnored fileprivate var wanted: String?
-        @ObservationIgnored fileprivate var isOnDisk = false
+        @PerceptionIgnored fileprivate var shown: String?
+        @PerceptionIgnored fileprivate var wanted: String?
+        @PerceptionIgnored fileprivate var isOnDisk = false
     }
 
     /// What the wall shows pictures of, in its order.

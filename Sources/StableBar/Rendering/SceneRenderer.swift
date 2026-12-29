@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import Foundation
 import os
@@ -711,7 +712,7 @@ enum SceneRenderer {
         system.setMenuBarHidden = { hides = $0 }
         system.menuBarHides = { hides }
         system.isTrusted = { setup.accessibility }
-        system.calendarAccess = { setup.calendars ? .fullAccess : .notDetermined }
+        system.calendarAccess = { setup.calendars ? .allowed : .notDetermined }
         system.defaults = defaults
         system.workspaceSource = { $0 ?? .spaces }
         system.windowManagerRuns = { false }
@@ -756,11 +757,11 @@ enum SceneRenderer {
     private struct SetupDesktop: View {
         let backdrop: SetupBackdrop
 
-        var body: some View {
+        var body: some View { WithPerceptionTracking {
             if let images = backdrop.images {
                 Image(decorative: images.sharp, scale: 1).resizable()
             }
-        }
+        } }
     }
 
     /// The bar above setup's tour where its configuration puts it, once it has taken the menu bar's place or setup has
@@ -771,7 +772,7 @@ enum SceneRenderer {
         let session: SetupSession
         let store: BarStore
 
-        var body: some View {
+        var body: some View { WithPerceptionTracking {
             let menuBar = session.menuBarHides ? 0 : setupMenuBarHeight
             let settings = store.configuration?.onScreen(ScreenKind(display)).bar
             ZStack(alignment: .top) {
@@ -786,7 +787,7 @@ enum SceneRenderer {
                     Rectangle().fill(.black.opacity(0.5)).frame(height: setupMenuBarHeight)
                 }
             }
-        }
+        } }
     }
 
     /// The bar swelling toward a drag from another app `approach` points away, under the bar's middle.

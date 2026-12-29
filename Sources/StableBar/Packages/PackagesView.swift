@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -76,7 +77,7 @@ struct PackagesView: View {
         }
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Group {
             if reviewing != nil {
                 review
@@ -129,15 +130,15 @@ struct PackagesView: View {
         }
         .sheet(isPresented: $showingSources) { PackageSourcesView(library: library, link: $sourceLink) }
         .onAppear(perform: openPendingSourceLink)
-        .onChange(of: store.pendingLinks.source) { openPendingSourceLink() }
+        .onChanged(of: store.pendingLinks.source) { openPendingSourceLink() }
         .onAppear(perform: openPendingPackageLink)
-        .onChange(of: store.pendingLinks.package) { openPendingPackageLink() }
-        .onChange(of: busy) { openPendingPackageLink() }
-        .onChange(of: store.effectiveDocument) { library.configurationChanged() }
-        .onChange(of: selectedPackageID) { _, id in
+        .onChanged(of: store.pendingLinks.package) { openPendingPackageLink() }
+        .onChanged(of: busy) { openPendingPackageLink() }
+        .onChanged(of: store.effectiveDocument) { library.configurationChanged() }
+        .onChanged(of: selectedPackageID) { _, id in
             if let id, loaded { showPackage(id) }
         }
-    }
+    } }
 
     /// The wall, with the item in front of it or an item's page in its place. The wall keeps its scroll position under them.
     private var browser: some View {
@@ -184,22 +185,22 @@ struct PackagesView: View {
                 }
             }
         }
-        .onChange(of: selection.mode) { old, mode in
+        .onChanged(of: selection.mode) { old, mode in
             pictures.hold(for: .milliseconds(600))
             if case .page = old { library.error = nil }
             if case .forward = old { return }
             if mode == .wall { wallFocused = true }
         }
-        .onChange(of: arrangement.placed.map(\.item.row), initial: true) { _, rows in
+        .onChanged(of: arrangement.placed.map(\.item.row), initial: true) { _, rows in
             perform(.listed(rows))
             if let itemInFront, selection.mode == .wall, let row = rows.first(where: { $0.package == itemInFront || $0.id == "builtIn:\(itemInFront)" }) {
                 perform(.opened(row))
             }
         }
-        .onChange(of: wallPage) { perform(.returned) }
+        .onChanged(of: wallPage) { perform(.returned) }
         // What a search finds shows on the wall.
-        .onChange(of: library.search) { if selection.front != nil { perform(.returned) } }
-        .onChange(of: Drawn(versions: entries.map { "\($0.id)/\($0.version)/\($0.isLoading)" }, loaded: loaded, style: style), initial: true) {
+        .onChanged(of: library.search) { if selection.front != nil { perform(.returned) } }
+        .onChanged(of: Drawn(versions: entries.map { "\($0.id)/\($0.version)/\($0.isLoading)" }, loaded: loaded, style: style), initial: true) {
             guard let look = store.configuration else { return }
             pictures.draw(StorePictures.Job(entries: entries, isLoading: !loaded, look: look, style: style))
         }
@@ -278,7 +279,7 @@ struct PackagesView: View {
             SettingsSearchField(text: $library.search, prompt: "Search")
                 .frame(minWidth: 140, maxWidth: 220)
                 .onSubmit { if let first { perform(.opened(first.item.row)) } }
-                .onKeyPress(.downArrow) {
+                .onKeyDown(.downArrow) {
                     guard let first else { return .ignored }
                     wallFocused = true
                     usesKeyboard = true
@@ -377,10 +378,10 @@ struct PackagesView: View {
         } empty: {
             nothing(among: items)
         }
-        .focusable(interactions: .edit)
+        .focusableControl(.edit)
         .focused($wallFocused)
-        .focusEffectDisabled()
-        .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { press in
+        .hidesFocusEffect()
+        .onKeyDown(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { press in
             usesKeyboard = true
             // The first press shows where the keyboard is.
             if let next = highlighted == nil && last != nil ? last : arrangement.neighbor(of: last, towards: press.key, visible: pictures.visible) {
@@ -388,12 +389,12 @@ struct PackagesView: View {
             }
             return .handled
         }
-        .onKeyPress(keys: [.return, .space]) { _ in
+        .onKeyDown(keys: [.return, .space]) { _ in
             guard let highlighted else { return .ignored }
             perform(.opened(highlighted.item.row))
             return .handled
         }
-        .onChange(of: wallFocused) {
+        .onChanged(of: wallFocused) {
             // Tab came here, so the wall shows where the keyboard is.
             guard wallFocused, let event = NSApplication.shared.currentEvent, event.type == .keyDown,
                   event.specialKey == .tab || event.specialKey == .backTab else { return }
@@ -925,9 +926,9 @@ struct PackagesView: View {
 }
 
 /// What the Store does for its items. Each has a state of its own, so that adding one draws only its place on the wall again.
-@MainActor @Observable
+@MainActor @Perceptible
 private final class StoreWork {
-    @MainActor @Observable
+    @MainActor @Perceptible
     final class Item {
         var isAdding = false
         /// Why its last action didn't work.
@@ -936,7 +937,7 @@ private final class StoreWork {
 
     /// Whether any item is being added, which the others wait for.
     var isAdding = false
-    @ObservationIgnored private var items: [String: Item] = [:]
+    @PerceptionIgnored private var items: [String: Item] = [:]
 
     subscript(id: String) -> Item {
         if let item = items[id] { return item }
@@ -950,7 +951,7 @@ private final class StoreWork {
 struct StatusLabel: View {
     let status: StoreStatus
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Group {
             switch status {
             case .onBar, .inUse: Label(status.text, systemImage: "checkmark").foregroundStyle(SettingsPalette.success)
@@ -958,7 +959,7 @@ struct StatusLabel: View {
             }
         }
         .font(.system(size: 11.5))
-    }
+    } }
 }
 
 /// Whether a Store item is on the bar or in use, and what there's left to do. Another source's install counts as its own state.
@@ -986,7 +987,7 @@ private struct StoreGroupChip: View {
     let choose: () -> Void
     @State private var hovering = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button(action: choose) {
             VStack(spacing: 4) {
                 Image(systemName: group.symbol).font(.system(size: 15)).frame(height: 18)
@@ -1001,7 +1002,7 @@ private struct StoreGroupChip: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .accessibilityAddTraits(selected ? .isSelected : [])
-    }
+    } }
 }
 
 extension PackageLibrary {
@@ -1024,11 +1025,11 @@ extension WidgetPackageManifest {
 }
 
 struct PackageSettingsFields: View {
-    @Bindable var draft: PackageDraft
+    @Perception.Bindable var draft: PackageDraft
     var includesCredentials = true
     let set: (String, ConfigurationValue) -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         ForEach(draft.inspection.manifest.settingNames.filter {
             includesCredentials || draft.inspection.manifest.settings[$0]!.type != "secret"
         }, id: \.self) { name in
@@ -1055,7 +1056,7 @@ struct PackageSettingsFields: View {
                 if let description = setting.description { Text(description).font(.caption).foregroundStyle(.secondary) }
             }
         }
-    }
+    } }
 }
 
 struct WidgetPackageSettings: View {
@@ -1064,7 +1065,7 @@ struct WidgetPackageSettings: View {
     let onManage: () -> Void
     private var library: PackageLibrary { store.packageLibrary }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 8) {
             if let draft = library.draft, draft.inspection.manifest.id == packageID, library.isActive(draft) {
                 let manifest = draft.inspection.manifest
@@ -1096,8 +1097,8 @@ struct WidgetPackageSettings: View {
             await library.loadInstalled()
             await library.selectPackage(packageID)
         }
-        .onChange(of: store.effectiveDocument) { library.configurationChanged() }
-    }
+        .onChanged(of: store.effectiveDocument) { library.configurationChanged() }
+    } }
 }
 
 private struct PackageSettingField: View {
@@ -1105,7 +1106,7 @@ private struct PackageSettingField: View {
     @Binding var value: ConfigurationValue
     @FocusState private var focused: Bool
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         switch value {
         case let .string(text):
             LabeledContent(title) {
@@ -1120,7 +1121,7 @@ private struct PackageSettingField: View {
         default:
             EmptyView()
         }
-    }
+    } }
 
     /// Drawn as Settings' number fields are: a grouped form leaves a text field without a border.
     private func field(_ field: TextField<Text>) -> some View {

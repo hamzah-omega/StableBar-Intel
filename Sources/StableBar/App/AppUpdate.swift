@@ -1,10 +1,11 @@
+import Perception
 import AppKit
 import Sparkle
 import SwiftUI
 
 /// Shows Sparkle's updates in the bar instead of Sparkle's windows: a tile at the bar's right end while
 /// an update is available, whose popup downloads it and then relaunches StableBar to install it.
-@MainActor @Observable
+@MainActor @Perceptible
 final class AppUpdate: NSObject, SPUUserDriver, SPUUpdaterDelegate {
     enum Stage: CaseIterable {
         case available, downloading, extracting, ready, installing
@@ -23,28 +24,28 @@ final class AppUpdate: NSObject, SPUUserDriver, SPUUpdaterDelegate {
         return popup
     }()
 
-    @ObservationIgnored private(set) var updater: SPUUpdater!
+    @PerceptionIgnored private(set) var updater: SPUUpdater!
     /// The version on offer, nil when there is no update.
     private(set) var version: String?
     private(set) var changes: [String] = []
     private(set) var stage = Stage.available
     private(set) var progress = 0.0
     private var downloadCheck: DownloadCheck?
-    @ObservationIgnored private var reply: ((SPUUserUpdateChoice) -> Void)?
-    @ObservationIgnored private var expectedLength: UInt64 = 0
-    @ObservationIgnored private var receivedLength: UInt64 = 0
-    @ObservationIgnored private var checkTimer: Timer?
-    @ObservationIgnored private var foundUpdate = false
+    @PerceptionIgnored private var reply: ((SPUUserUpdateChoice) -> Void)?
+    @PerceptionIgnored private var expectedLength: UInt64 = 0
+    @PerceptionIgnored private var receivedLength: UInt64 = 0
+    @PerceptionIgnored private var checkTimer: Timer?
+    @PerceptionIgnored private var foundUpdate = false
     /// Set while Sparkle ends a session whose dismissal leaves the offer on show: an offer answered at once, or a
     /// check for updates that failed without saying whether an update is left.
-    @ObservationIgnored private var keepingOffer = false
+    @PerceptionIgnored private var keepingOffer = false
     let starRequest: StarRequest
     /// The version the popup lists changes since, and where it reads their release notes.
-    @ObservationIgnored private(set) var installedVersion = AppVersion().version ?? ""
-    @ObservationIgnored private(set) var loadHistory: @Sendable (_ installed: String, _ offered: String) async throws -> [UpdateRelease] = {
+    @PerceptionIgnored private(set) var installedVersion = AppVersion().version ?? ""
+    @PerceptionIgnored private(set) var loadHistory: @Sendable (_ installed: String, _ offered: String) async throws -> [UpdateRelease] = {
         try await UpdateRelease.load(after: $0, through: $1)
     }
-    @ObservationIgnored var presentError: (any Error) -> Void = { error in
+    @PerceptionIgnored var presentError: (any Error) -> Void = { error in
         NSApp.activate(ignoringOtherApps: true)
         NSAlert(error: error).runModal()
     }
@@ -304,7 +305,7 @@ struct UpdateDetails: View {
     @State private var releases: [UpdateRelease] = []
     @State private var notesError = ""
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading, spacing: appearance.spacing) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("StableBar \(version)").fontWeight(.semibold)
@@ -379,14 +380,14 @@ struct UpdateDetails: View {
             }
         }
         .task { await update.starRequest.refresh() }
-    }
+    } }
 }
 
 private struct ReleaseChanges: View {
     let version: String
     let changes: [String]
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 6) {
             Text("Changes in \(version)").fontWeight(.semibold)
             ForEach(Array(changes.enumerated()), id: \.offset) { _, change in
@@ -397,5 +398,5 @@ private struct ReleaseChanges: View {
                 }
             }
         }
-    }
+    } }
 }

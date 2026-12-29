@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -8,7 +9,7 @@ struct CrashesView: View {
     @State private var shownID: String?
     @State private var copiedID: String?
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Form {
             Section {
                 if crashes.reports.isEmpty {
@@ -75,5 +76,5 @@ struct CrashesView: View {
             newIDs = Set(crashes.unseen.map(\.id))
             crashes.markSeen()
         }
-    }
+    } }
 }

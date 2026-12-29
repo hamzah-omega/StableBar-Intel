@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 struct AppMenuList: View {
@@ -8,7 +9,7 @@ struct AppMenuList: View {
     @State private var keyWidth: CGFloat = 0
     @State private var flagsMonitors: [Any] = []
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let rows = menu.rows
         let checks = rows.contains(where: \.isChecked)
         let iconColumns = iconColumns(rows)
@@ -50,7 +51,7 @@ struct AppMenuList: View {
             flagsMonitors.forEach(NSEvent.removeMonitor)
             flagsMonitors = []
         }
-    }
+    } }
 
     /// The entries whose titles line up after an icon column. As in macOS 27 menus, a section, the entries between two
     /// separators, gets the column when more than half of its entries have an icon; otherwise titles without one start
@@ -104,7 +105,7 @@ private struct AppMenuRow: View {
     @FocusState private var focused: Bool
     @State private var anchor = NSView()
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Group {
             // Tab skips a disabled entry. `focusable(true)` would give an enabled one a second stop.
             if entry.isEnabled { button } else { button.focusable(false) }
@@ -113,7 +114,7 @@ private struct AppMenuRow: View {
         .opacity(entry.isEnabled ? 1 : 0.4)
         .onHover(perform: hover)
         .onAppear { shown(anchor) }
-    }
+    } }
 
     private var button: some View {
         Button(action: click) {
@@ -158,7 +159,7 @@ private struct MenuShortcutLabel: View {
     let shortcut: MenuShortcut
     let keyWidth: CGFloat
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: 0) {
             if shortcut.function { Image(systemName: "globe").imageScale(.small) }
             Text(shortcut.modifiers)
@@ -166,7 +167,7 @@ private struct MenuShortcutLabel: View {
                 .background(GeometryReader { Color.clear.preference(key: MenuKeyWidth.self, value: $0.size.width) })
                 .frame(minWidth: keyWidth)
         }
-    }
+    } }
 
     @ViewBuilder private var key: some View {
         if let symbol = shortcut.keySymbol { Image(systemName: symbol) } else { Text(shortcut.key) }

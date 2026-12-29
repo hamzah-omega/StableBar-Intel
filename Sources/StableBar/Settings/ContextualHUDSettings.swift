@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// Labs › Contextual HUD: the built-in strips the Contextual HUD widget shows and how long an app stays in front first.
@@ -5,7 +6,7 @@ struct ContextualHUDSettings: View {
     let editor: ConfigurationEditor
     private var store: BarStore { editor.store }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let hud = StyleFields(store: store, path: "contextualHUD",
                               values: (try? store.effectiveDocument["contextualHUD"]?.decoded([String: ConfigurationValue].self)) ?? [:],
                               set: { editor.change(ConfigurationEdit(action: .contextualHUD, properties: $0)) },
@@ -23,7 +24,7 @@ struct ContextualHUDSettings: View {
         }
         hud.number("Settle delay", "settle", default: 0.3, in: 0...5, step: 0.1, unit: "s",
                    hint: "How long an app stays in front before its strip shows, so switching through apps doesn’t flash strips.")
-    }
+    } }
 
     private func presets(_ hud: StyleFields) -> [ContextualHUDConfiguration.Preset] {
         hud.values["presets"].flatMap { try? $0.decoded([ContextualHUDConfiguration.Preset].self) } ?? ContextualHUDConfiguration.Preset.allCases

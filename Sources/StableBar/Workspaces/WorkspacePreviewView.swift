@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -73,7 +74,7 @@ struct WorkspacePreviewStage: View {
     let motion: WorkspacePreviewMotion
     let owner: WorkspacePreviews
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let upward = look.position == .bottom
         WorkspacePreviewPlacement(anchor: preview.anchor, upward: upward, gap: gap, flows: backgrounds.hidden) {
             // The card stops short of the window's far edge by its shadow.
@@ -85,7 +86,7 @@ struct WorkspacePreviewStage: View {
         }
         .scaleEffect(preview.presented || backgrounds.hidden ? 1 : motion.scale, anchor: UnitPoint(x: preview.anchor / width, y: upward ? 1 : 0))
         .opacity(preview.presented ? 1 : 0)
-    }
+    } }
 }
 
 /// Puts the card `gap` below the bar's edge, or above it at the bottom, centered on the cell at `anchor` as far as the
@@ -126,7 +127,7 @@ struct WorkspacePreviewCard: View {
     @State private var appIcons = WorkspaceAppIcons()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let appearance = WidgetAppearance(style, defaults: WidgetStyle())
         // The padding scrolls with the tiles, so the scroll view clips at the card's edge rather than a hovered tile's rise.
         ScrollView {
@@ -144,7 +145,7 @@ struct WorkspacePreviewCard: View {
             .padding(appearance.paddingHorizontal)
         }
         .scrollIndicators(.never)
-        .scrollBounceBehavior(.basedOnSize)
+        .bouncesWhenScrollable()
         .frame(maxHeight: maxHeight)
         .font(appearance.font)
         .foregroundStyle(appearance.foreground)
@@ -157,7 +158,7 @@ struct WorkspacePreviewCard: View {
                     .allowsHitTesting(false)
             }
         }
-    }
+    } }
 }
 
 private struct PreviewedWorkspace: LayoutValueKey {
@@ -205,9 +206,9 @@ private struct WorkspacePreviewSwitchStep: ViewModifier, Animatable {
         set { (shown, offset) = (newValue.first, newValue.second) }
     }
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         content.opacity(shown * shown * shown).offset(x: offset)
-    }
+    } }
 }
 
 /// Places tiles in the rows `WorkspacePreviewLayout.rows` gives, each row centered.
@@ -255,7 +256,7 @@ private struct WorkspacePreviewTile: View {
     @Environment(\.displayScale) private var displayScale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let hovered = preview.hovered == window.id
         let width = WorkspacePreviewLayout.width(of: preview.sizes[window.id])
         let shape = RoundedRectangle(cornerRadius: 6)
@@ -310,7 +311,7 @@ private struct WorkspacePreviewTile: View {
             if inside { preview.hovered = window.id } else if preview.hovered == window.id { preview.hovered = nil }
         }
         .animation(.spring(response: 0.25, dampingFraction: 0.7), value: hovered)
-    }
+    } }
 
     @ViewBuilder private func picture(width: CGFloat, shape: RoundedRectangle) -> some View {
         let button = Button { owner?.click(window) } label: {

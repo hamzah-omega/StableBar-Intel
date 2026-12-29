@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -7,7 +8,7 @@ struct QuitsView: View {
     let crashes: CrashReports
     @State private var copiedID: QuitRecord.ID?
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Form {
             Section {
                 if crashes.quits.isEmpty {
@@ -56,5 +57,5 @@ struct QuitsView: View {
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
         .task { await crashes.refresh() }
-    }
+    } }
 }

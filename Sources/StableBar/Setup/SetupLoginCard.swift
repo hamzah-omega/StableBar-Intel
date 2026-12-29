@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// Open at login, which only works from an Applications folder. Elsewhere, StableBar's icon is dragged onto Applications,
@@ -32,12 +33,12 @@ struct SetupLoginCard: View {
     private var glass: GlassPalette { GlassPalette(colorScheme) }
     private var overFolder: Bool { dragging && hypot(drag.width - Self.reach, drag.height) < Self.icon * 0.75 }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Group {
             if session.system.isInApplications() { toggle } else { install }
         }
         .background(glass.ink.opacity(0.07), in: RoundedRectangle(cornerRadius: 14))
-    }
+    } }
 
     private var toggle: some View {
         let on = session.opensAtLogin
@@ -129,7 +130,7 @@ struct SetupLoginCard: View {
             .linkPointer()
             // Unrestricted focus includes Tab without macOS's Keyboard navigation setting, as on setup's tiles.
             .focusable(!dropped && !move.isBusy)
-            .onKeyPress(keys: [.space, .return], phases: .down) { _ in
+            .onKeyDown(keys: [.space, .return], phases: .down) { _ in
                 drop()
                 return .handled
             }
@@ -201,7 +202,7 @@ struct SetupLoginCard: View {
         // The icon stays in the folder until its flight and the move attempt finish.
         guard !dropped else { return }
         let flight = reduceMotion ? 0.25 : 0.3
-        withAnimation(reduceMotion ? .easeOut(duration: flight) : .easeIn(duration: flight)) {
+        withAnimation(reduceMotion ? .easeOut(duration: flight) : .easeIn(duration: flight), settles: flight) {
             dropped = true
             dragging = false
         } completion: {

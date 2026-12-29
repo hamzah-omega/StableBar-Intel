@@ -1,15 +1,16 @@
+import Perception
 import AVFoundation
 
 /// The microphone's level, live, for the contextual HUD's `micLevel` meter. It listens only while another app records,
 /// such as a call: opening the microphone otherwise would light macOS's microphone indicator and switch AirPods to
 /// call quality. `AudioMonitor` leaves StableBar out of the apps it sees recording, so the meter stops with the call.
-@MainActor @Observable
+@MainActor @Perceptible
 final class HUDMicrophone {
     /// From 0, silence or below -50 dB, to 1, full scale.
     private(set) var level = 0.0
     private(set) var machine = HUDMicrophoneStateMachine()
-    @ObservationIgnored private var engine: AVAudioEngine?
-    @ObservationIgnored private var configurationChange: NSObjectProtocol?
+    @PerceptionIgnored private var engine: AVAudioEngine?
+    @PerceptionIgnored private var configurationChange: NSObjectProtocol?
 
     var listening: Bool { machine.mode == .listening }
 

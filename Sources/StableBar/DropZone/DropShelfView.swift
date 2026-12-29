@@ -1,9 +1,10 @@
+import Perception
 import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
 /// Runs single-item and batch shelf actions, tracking inline progress, selection, and inline text prompts.
-@MainActor @Observable
+@MainActor @Perceptible
 final class DropShelfActionRunner {
     static var shared = DropShelfActionRunner()
 
@@ -36,12 +37,12 @@ final class DropShelfActionRunner {
         let operation: @MainActor ([DropFileReference]) async throws -> ShelfActionOutput
     }
 
-    @ObservationIgnored private var itemTasks: [UUID: Task<Void, Never>] = [:]
-    @ObservationIgnored private var itemTokens: [UUID: UUID] = [:]
-    @ObservationIgnored private var batchTask: Task<Void, Never>?
-    @ObservationIgnored private var batchToken: UUID?
-    @ObservationIgnored private var activeBatchLabel: String?
-    @ObservationIgnored private var batchQueue: [PendingBatch] = []
+    @PerceptionIgnored private var itemTasks: [UUID: Task<Void, Never>] = [:]
+    @PerceptionIgnored private var itemTokens: [UUID: UUID] = [:]
+    @PerceptionIgnored private var batchTask: Task<Void, Never>?
+    @PerceptionIgnored private var batchToken: UUID?
+    @PerceptionIgnored private var activeBatchLabel: String?
+    @PerceptionIgnored private var batchQueue: [PendingBatch] = []
 
     func reset() {
         itemTasks.values.forEach { $0.cancel() }
@@ -418,7 +419,7 @@ struct DropShelfView: View {
         shelf.items.count >= 2 || !runner.selectedIDs.isEmpty || runner.batchStatus != nil
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let size = DropShelfPanel.size(itemCount: shelf.items.count,
                                        hasFooter: showsFooter,
                                        hasUndo: shelf.undoState != nil,
@@ -462,15 +463,15 @@ struct DropShelfView: View {
                 .pixelBorder(runner.dropTargeted ? Color.accentColor.opacity(0.6) : Color.primary.opacity(0.14))
         )
         .animation(reduceMotion ? .easeOut(duration: 0.12) : .snappy(duration: 0.18), value: runner.dropTargeted)
-        .onChange(of: shelf.items) { _, items in
+        .onChanged(of: shelf.items) { _, items in
             runner.pruneSelection(keeping: Set(items.map(\.id)))
             zone.refreshShelfPanelSize()
         }
-        .onChange(of: shelf.undoState) { _, _ in zone.refreshShelfPanelSize() }
-        .onChange(of: runner.prompt) { _, _ in zone.refreshShelfPanelSize() }
-        .onChange(of: runner.selectedIDs) { _, _ in zone.refreshShelfPanelSize() }
-        .onChange(of: runner.batchStatus) { _, _ in zone.refreshShelfPanelSize() }
-    }
+        .onChanged(of: shelf.undoState) { _, _ in zone.refreshShelfPanelSize() }
+        .onChanged(of: runner.prompt) { _, _ in zone.refreshShelfPanelSize() }
+        .onChanged(of: runner.selectedIDs) { _, _ in zone.refreshShelfPanelSize() }
+        .onChanged(of: runner.batchStatus) { _, _ in zone.refreshShelfPanelSize() }
+    } }
 
     // MARK: Header
 
@@ -727,7 +728,7 @@ struct DropShelfView: View {
                         Image(systemName: copied ? "checkmark.circle.fill" : "doc.on.doc")
                             .font(.system(size: 12.5))
                             .foregroundStyle(copied ? Color.green : .secondary)
-                            .contentTransition(.symbolEffect(.replace))
+                            .replacesSymbol()
                             .frame(width: 20, height: 20)
                     }
                     .buttonStyle(.plain)
@@ -770,7 +771,7 @@ struct DropShelfView: View {
                 itemActionMenu(for: item)
             }
         }
-        .onChange(of: item.fileURL, initial: true) { _, url in
+        .onChanged(of: item.fileURL, initial: true) { _, url in
             if !offscreen, let url {
                 metadata.loadIfNeeded(for: url)
             }
@@ -1619,7 +1620,7 @@ struct DropShelfView: View {
 
 /// Subtle checkerboard pattern drawn behind transparent image cutouts.
 private struct TransparencyCheckerboard: View {
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Canvas { context, size in
             let cell: CGFloat = 5
             let cols = Int(ceil(size.width / cell))
@@ -1631,7 +1632,7 @@ private struct TransparencyCheckerboard: View {
                 }
             }
         }
-    }
+    } }
 }
 
 /// Native multi-item drag handle pill in the shelf footer ("Drag All (N)" / "Drag N Selected").
@@ -1640,7 +1641,7 @@ private struct ShelfMultiDragPill: View {
     let items: [ShelfItem]
     let onCompleted: ([ShelfItem]) -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: 5) {
             Image(systemName: "square.stack.3d.up")
                 .font(.system(size: 11, weight: .semibold))
@@ -1656,7 +1657,7 @@ private struct ShelfMultiDragPill: View {
             ShelfNativeDragSource(items: items, onCompleted: onCompleted)
         }
         .help("Drag into any app or Finder")
-    }
+    } }
 }
 
 /// Transparent AppKit `NSDraggingSource` overlay that starts a real multi-item macOS drag session (supporting multiple

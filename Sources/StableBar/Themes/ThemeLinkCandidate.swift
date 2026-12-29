@@ -1,7 +1,7 @@
 import Foundation
-import Observation
+import Perception
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class ThemeLinkCandidate {
     enum State: Equatable { case ready, trying, used, failed(String) }
 
@@ -20,7 +20,7 @@ final class ThemeLinkCandidate {
     private var using = false
     /// Counts themes applied or tried elsewhere, so a selection that changes and changes back
     /// while this theme installs still wins.
-    @ObservationIgnored private var themeChoices = 0
+    @PerceptionIgnored private var themeChoices = 0
 
     init(link: ThemeLink, store: BarStore, origin: PackageInstallRecord.Origin = .themeLink,
          install: (@Sendable (URL) async throws -> WidgetPackageInspection)? = nil) throws {

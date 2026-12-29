@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// Shows keyboard focus as macOS does, with a ring around the view that `ring` draws.
@@ -9,11 +10,11 @@ struct FocusRing<Ring: View>: ViewModifier {
         self.ring = ring()
     }
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         content
             .focused($focused)
             .overlay { if focused { ring } }
-    }
+    } }
 }
 
 extension FocusRing where Ring == FocusRingShape<RoundedRectangle> {
@@ -29,7 +30,7 @@ struct FocusRingShape<S: InsettableShape>: View {
     let shape: S
     var outset = 4.0
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         shape.pixelBorder(.tint, width: 2).padding(-outset)
-    }
+    } }
 }

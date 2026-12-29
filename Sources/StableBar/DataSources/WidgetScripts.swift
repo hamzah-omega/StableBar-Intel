@@ -1,7 +1,7 @@
 import Foundation
-import Observation
+import Perception
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class WidgetScripts {
     private weak var store: BarStore?
     var actionErrors: [String: String] = [:]
@@ -29,7 +29,7 @@ final class WidgetScripts {
     var popupWidgetID: String?
     /// Where this bar's commands keep state on this Mac, as `STABLEBAR_STATE_DIR`; none in tests and offscreen
     /// drawings, so they leave the Mac's folder alone.
-    @ObservationIgnored var stateFolder: ScriptStateFolder?
+    @PerceptionIgnored var stateFolder: ScriptStateFolder?
     private(set) var inspectedWidgetID: String?
     private(set) var inspectorOpen = false
     private var eventObservers: [NSObjectProtocol] = []

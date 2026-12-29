@@ -1,5 +1,5 @@
 import AppKit
-import Observation
+import Perception
 import SwiftUI
 import Testing
 @testable import StableBar
@@ -35,7 +35,7 @@ import Testing
     #expect(widths.allSatisfy { $0 == WorkspacePreviewLayout.width(of: nil) + 2 * padding }, "\(widths)")
 }
 
-@MainActor @Observable private final class PreviewGrowth {
+@MainActor @Perceptible private final class PreviewGrowth {
     var scale: CGFloat = 0.94
 }
 
@@ -45,12 +45,12 @@ private struct GrowingPreviewCard: View {
     let growth: PreviewGrowth
     let measured: (CGFloat) -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         card
             .fixedSize()
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { measured($0) }
             .scaleEffect(growth.scale)
-    }
+    } }
 }
 
 @MainActor private func workspacePreviewDragSources(_ view: NSView) -> [WorkspaceWindowDragSourceView] {

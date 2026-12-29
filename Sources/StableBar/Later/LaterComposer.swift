@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -13,7 +14,7 @@ struct LaterComposer<Field: View>: View {
     @ViewBuilder let field: Field
     @Environment(\.fixedDate) private var fixedDate
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous), now = fixedDate ?? .now
         let parts = draft?.parts ?? [], found = draft?.found
         VStack(alignment: .leading, spacing: 9) {
@@ -61,7 +62,7 @@ struct LaterComposer<Field: View>: View {
                 .layoutPriority(1)
                 Spacer(minLength: 0).overlay(alignment: .trailing) {
                     Image(systemName: "sparkles")
-                        .symbolEffect(.pulse, isActive: draft?.isWaiting == true)
+                        .pulsesSymbol(draft?.isWaiting == true)
                         .opacity(draft?.isWaiting == true ? 0.5 : 0)
                         .accessibilityHidden(true)
                 }
@@ -96,7 +97,7 @@ struct LaterComposer<Field: View>: View {
         .overlay(shape.pixelBorder(isFocused ? appearance.accent.opacity(0.45) : appearance.foreground.opacity(0.11)))
         .clipShape(shape)
         .animation(.easeOut(duration: 0.12), value: isFocused)
-    }
+    } }
 
     private func keepButton(count: Int) -> some View {
         let name = draft?.found?.verb ?? (count > 0 ? "Keep \(count)" : draft?.reading.kind == .timer ? "Start" : "Keep")
@@ -133,7 +134,7 @@ struct LaterWhenChips: View {
     let pick: (LaterReading.Kind) -> Void
     let choose: (LaterReading.When?, LaterReading.Kind?) -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let when = reading.when
         ForEach([LaterReading.Kind.timer, .reminder], id: \.self) { each in
             if each == reading.kind, let when {
@@ -166,7 +167,7 @@ struct LaterWhenChips: View {
                 .transition(.laterSwap)
             }
         }
-    }
+    } }
 }
 
 /// The capsule around a time, a project or what sets one.
@@ -177,7 +178,7 @@ struct LaterChip<Content: View>: View {
     @ViewBuilder let content: Content
     @State private var hovered = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: 4) { content }
             .lineLimit(1)
             .fixedSize(horizontal: false, vertical: true)
@@ -193,7 +194,7 @@ struct LaterChip<Content: View>: View {
             .contentShape(Capsule())
             .onHover { hovered = $0 }
             .animation(.easeOut(duration: 0.1), value: hovered)
-    }
+    } }
 }
 
 /// When something is due. It moves as it's dragged sideways or scrolled over, and a click opens the time picker.
@@ -216,7 +217,7 @@ struct LaterTimeChip: View {
     @State private var atEnd = false
     @State private var pushback = Spring(0, role: .snap, epsilon: 0.05)
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let label = label ?? LaterTime.label(when, now: now)!
         Group {
             if isPill {
@@ -256,7 +257,7 @@ struct LaterTimeChip: View {
         .accessibilityAction(.default, open)
         .accessibilityAdjustableAction { step($0 == .increment ? 1 : -1, .normal) }
         .accessibilityActions { if isPill { Button("Remove time") { onChange(nil) } } }
-    }
+    } }
 
     private func drag(_ value: DragGesture.Value) {
         let distance = value.translation.width - (dragged ?? 0), steps = Int(distance / 14)
@@ -294,7 +295,7 @@ struct LaterClearButton: View {
     let clear: () -> Void
     @State private var hovered = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button {
             Haptic.pop()
             clear()
@@ -308,7 +309,7 @@ struct LaterClearButton: View {
         .buttonStyle(PressButtonStyle(depth: 0.12))
         .onHover { hovered = $0 }
         .accessibilityLabel("Remove \(name)")
-    }
+    } }
 }
 
 /// The project something is filed under, or a # to file it. A click offers the known ones and a new one.
@@ -324,7 +325,7 @@ struct LaterProjectButton: View {
     let onChange: (String?) -> Void
     @State private var choosing = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         LaterChip(appearance: appearance) {
             Button { choosing.toggle() } label: {
                 HStack(spacing: 3) {
@@ -348,7 +349,7 @@ struct LaterProjectButton: View {
         }
         .help(project == nil ? "File under a project" : "Change the project")
         .accessibilityLabel(project.map { "Project \($0)" } ?? "File under a project")
-    }
+    } }
 }
 
 private struct LaterProjectList: View {
@@ -357,7 +358,7 @@ private struct LaterProjectList: View {
     let choose: (String?) -> Void
     @State private var newName = ""
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 2) {
             ForEach(later.knownProjects, id: \.self) { name in
                 LaterListRow(title: name, symbol: name == project ? "checkmark" : "folder",
@@ -379,7 +380,7 @@ private struct LaterProjectList: View {
         }
         .padding(6)
         .frame(width: 180)
-    }
+    } }
 }
 
 private struct LaterListRow: View {
@@ -390,7 +391,7 @@ private struct LaterListRow: View {
     let choose: () -> Void
     @State private var hovered = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: 4) {
             Button(action: choose) {
                 HStack(spacing: 8) {
@@ -408,5 +409,5 @@ private struct LaterListRow: View {
         .padding(.vertical, 5)
         .background(Color.primary.opacity(hovered ? 0.08 : 0), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
         .onHover { hovered = $0 }
-    }
+    } }
 }

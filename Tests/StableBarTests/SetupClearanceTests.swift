@@ -352,7 +352,7 @@ struct SetupClearanceTests {
         #expect(store.configurationError == nil)
         var hides = true
         system = SetupSystem(automationAccess: { _ in .allowed }, setMenuBarHidden: { hides = $0 },
-                             menuBarHides: { hides }, isTrusted: isTrusted, calendarAccess: { .fullAccess },
+                             menuBarHides: { hides }, isTrusted: isTrusted, calendarAccess: { .allowed },
                              hasBattery: { false }, isInApplications: { false }, loginStatus: { .notRegistered },
                              setOpenAtLogin: setOpenAtLogin,
                              defaults: try #require(UserDefaults(suiteName: defaultsDomain)),

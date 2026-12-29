@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// The Store's page for a widget included with StableBar, under the stage that draws it: what it is, and what it
@@ -15,7 +16,7 @@ struct IncludedWidgetDetail: View {
     @Environment(\.fixedVersion) private var fixedVersion
 
     /// Its sections, for the Store's Form.
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Section {} header: {
             VStack(alignment: .leading, spacing: 14) {
                 StoreItemHeader(symbol: choice.symbol, category: choice.category, name: choice.name, origin: .included,
@@ -41,7 +42,7 @@ struct IncludedWidgetDetail: View {
             .padding(.bottom, 10)
         }
         if tab == .settings { settings } else { overview }
-    }
+    } }
 
     private var overview: some View {
         Section("Where it comes from") {
@@ -86,7 +87,7 @@ struct WidgetRemoval: View {
     let widgets: [WidgetConfiguration]
     let remove: (WidgetConfiguration) -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if widgets.count == 1 {
             Button("Remove") { remove(widgets[0]) }
                 .disabled(!store.canRemove(widgets[0]))
@@ -99,7 +100,7 @@ struct WidgetRemoval: View {
             }
             .fixedSize()
         }
-    }
+    } }
 }
 
 /// Opens a widget's settings, or with several on the bar, those of the one chosen.
@@ -107,7 +108,7 @@ struct WidgetEditing: View {
     let store: BarStore
     let widgets: [WidgetConfiguration]
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if widgets.count == 1 {
             Button("Edit…") { edit(widgets[0]) }
         } else {
@@ -116,7 +117,7 @@ struct WidgetEditing: View {
             }
             .fixedSize()
         }
-    }
+    } }
 
     private func edit(_ widget: WidgetConfiguration) { store.onWindowRequest?(.customizeItem(.widget(widget.id))) }
 }

@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 struct MenuBarItemsRow: View {
@@ -28,7 +29,7 @@ struct MenuBarItemsRow: View {
         (lines(for: itemWidths, columns: columns).map { $0.reduce(0, +) }.max() ?? 0) + padding * 2
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         // Stacks rather than a Grid keep each line aligned to its leading edge once items can differ in width.
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(Self.lines(for: items, columns: columns).enumerated()), id: \.offset) { _, line in
@@ -52,7 +53,7 @@ struct MenuBarItemsRow: View {
                 }
             }
         }
-    }
+    } }
 }
 
 private struct MenuBarItemButton: View {
@@ -67,7 +68,7 @@ private struct MenuBarItemButton: View {
     @FocusState private var focused: Bool
     @State private var anchor = NSView()
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button { click(anchor) } label: {
             Group {
                 if let live {
@@ -91,5 +92,5 @@ private struct MenuBarItemButton: View {
             hovered = inside
             hover(anchor, inside)
         }
-    }
+    } }
 }

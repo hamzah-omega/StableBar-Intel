@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -17,7 +18,7 @@ struct AgentsPillView: View {
     private var agents: AgentSessions { sample ?? .shared }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let sessions = agents.listed
         let counted = sessions.count > 2
         HStack(spacing: 9) {
@@ -69,7 +70,7 @@ struct AgentsPillView: View {
         .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: sessions.map(agents.status))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(sessions.isEmpty ? "Agents, none running" : "Agents")
-    }
+    } }
 
     /// A status mark in the room of a symbol at the widget's icon size, so the widget is as tall as one that shows an icon.
     private func mark(_ status: AgentSessionMachine.Status) -> some View {
@@ -86,7 +87,7 @@ struct AgentStatusMark: View {
     let foreground: Color
     let colors: AgentStatusColors
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Group {
             switch status {
             case .ready:
@@ -104,7 +105,7 @@ struct AgentStatusMark: View {
         .frame(width: size, height: size)
         .contentTransition(.opacity)
         .animation(.snappy(duration: 0.25), value: status)
-    }
+    } }
 }
 
 /// A dot whose opacity Core Animation pulses, so it costs the bar nothing between frames. Reduce Motion and the bar's
@@ -117,13 +118,13 @@ struct PulseDot: View {
     @Environment(\.measuringBarWidths) private var measuring
     @Environment(\.offscreenSnapshot) private var offscreen
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if reduceMotion || measuring || offscreen {
             Circle().fill(color).frame(width: size, height: size)
         } else {
             PulseLayer(color: color, period: period).frame(width: size, height: size)
         }
-    }
+    } }
 }
 
 private struct PulseLayer: NSViewRepresentable {
@@ -198,7 +199,7 @@ struct AgentWorkspaceMarker: View {
     let size: Double
     let colors: AgentStatusColors
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         switch AgentSessions.shared.status(inWindows: windows) {
         case .waiting: PulseDot(color: colors.waiting, period: 0.9, size: size)
         case .working: Circle().fill(.foreground.opacity(0.55)).frame(width: size, height: size)
@@ -206,7 +207,7 @@ struct AgentWorkspaceMarker: View {
         case .failed: Circle().fill(colors.failed).frame(width: size, height: size)
         case .ready, nil: EmptyView()
         }
-    }
+    } }
 }
 
 // MARK: Popup
@@ -221,7 +222,7 @@ struct AgentSessionsDetails: View {
     private var agents: AgentSessions { sample ?? .shared }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let approvals = agents.sessions.flatMap { session in session.machine.approvals.map { (session: session, approval: $0) } }
             .sorted { $0.approval.asked < $1.approval.asked }
         VStack(alignment: .leading, spacing: 10) {
@@ -258,7 +259,7 @@ struct AgentSessionsDetails: View {
         .foregroundStyle(appearance.foreground)
         .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: approvals.map(\.approval.id))
         .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: agents.listed.map(\.id))
-    }
+    } }
 
     /// The sessions' projects, in the order their first session started.
     private var projects: [String] {
@@ -277,14 +278,14 @@ private struct AgentSessionRow: View {
     @State private var hovered = false
     @Environment(\.fixedDate) private var fixedDate
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 0) {
             row
             if !session.subthreads.isEmpty {
                 AgentSubthreadList(session: session, appearance: appearance, colors: colors).padding(.leading, 29)
             }
         }
-    }
+    } }
 
     private var row: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
@@ -419,7 +420,7 @@ private struct AgentSubthreadList: View {
     let colors: AgentStatusColors
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let expanded = AgentSessions.shared.expanded.contains(session.id)
         let working = session.subthreads.filter { $0.status == .working }.count
         let count = session.subthreads.count
@@ -463,7 +464,7 @@ private struct AgentSubthreadList: View {
         .padding(.bottom, 4)
         .animation(reduceMotion ? nil : .snappy(duration: 0.25), value: expanded)
         .animation(reduceMotion ? nil : .snappy(duration: 0.25), value: session.subthreads)
-    }
+    } }
 }
 
 /// A tool an agent waits to run, with what it does and buttons to approve or deny it, or questions it asks, with the
@@ -484,7 +485,7 @@ private struct AgentApprovalCard: View {
     /// The most lines of a command or a change the card shows.
     private static let lineLimit = 12
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let radius = max(appearance.cornerRadius - 2, 6)
         let cardShape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         VStack(alignment: .leading, spacing: 0) {
@@ -523,7 +524,7 @@ private struct AgentApprovalCard: View {
         .background(cardShape.fill(appearance.foreground.opacity(colorScheme == .dark ? 0.05 : 0.04)))
         .clipShape(cardShape)
         .overlay(cardShape.pixelBorder(appearance.foreground.opacity(colorScheme == .dark ? 0.12 : 0.1)))
-    }
+    } }
 
     @ViewBuilder private func tool(radius: Double) -> some View {
         let wellRadius = min(radius, 7)
@@ -648,7 +649,7 @@ private struct AgentSecondaryButton: View {
     let appearance: WidgetAppearance
     let action: () -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let shape = RoundedRectangle(cornerRadius: min(appearance.cornerRadius, 6), style: .continuous)
         Button(action: action) {
             Text(title).font(.system(size: 12, weight: .medium))
@@ -658,14 +659,14 @@ private struct AgentSecondaryButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressButtonStyle())
-    }
+    } }
 }
 
 /// A subtle jump link that hands an approval or question back to the agent's own window.
 private struct AgentTerminalButton: View {
     let action: () -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button(action: action) {
             HStack(spacing: 3) {
                 Text("Terminal")
@@ -677,7 +678,7 @@ private struct AgentTerminalButton: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressButtonStyle())
-    }
+    } }
 }
 
 /// An agent's questions with the answers it offers, to pick on the bar. Multiple questions show one step at a time so
@@ -704,7 +705,7 @@ private struct AgentQuestionsForm: View {
         _stepper = State(initialValue: AgentQuestionStepper(questions: questions))
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let radius = min(max(appearance.cornerRadius - 2, 4), 7)
         VStack(alignment: .leading, spacing: 10) {
             if stepper.isMultiStep { stepBar }
@@ -739,7 +740,7 @@ private struct AgentQuestionsForm: View {
         }
         .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: stepper.picks)
         .onDisappear { pendingAdvance?.cancel() }
-    }
+    } }
 
     private var stepBar: some View {
         HStack(spacing: 6) {

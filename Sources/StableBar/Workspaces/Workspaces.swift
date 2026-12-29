@@ -1,5 +1,5 @@
 import AppKit
-import Observation
+import Perception
 import os
 
 struct Workspace: Decodable, Identifiable, Sendable, Equatable {
@@ -202,7 +202,7 @@ func workspaceSnapshot(workspaces: Data, windows: Data, focusedWindow: Int? = ni
         }
 }
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class WorkspaceStore {
     var source = WorkspaceSource.aerospace {
         didSet {

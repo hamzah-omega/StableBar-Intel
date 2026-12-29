@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 struct ControlEditingPreference: PreferenceKey {
@@ -17,10 +18,10 @@ struct PopupSlider: View {
     let appearance: WidgetAppearance
     let onChange: (Double) -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         PhysicalSteppedSlider(title: title, value: min(max(value, minimum), maximum), range: minimum...maximum, step: step,
                               appearance: appearance, onChange: onChange)
-    }
+    } }
 }
 
 struct PopupToggle: View {
@@ -29,9 +30,9 @@ struct PopupToggle: View {
     let appearance: WidgetAppearance
     let onChange: (Bool) -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         PhysicalCheckbox(title: title, isOn: value, appearance: appearance, onChange: onChange)
-    }
+    } }
 }
 
 struct PopupInput: View {
@@ -48,7 +49,7 @@ struct PopupInput: View {
     @FocusState private var focused: Bool
     @Environment(\.barPreview) private var preview
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if sendButton {
             // The block's style draws the field's shape, as an AI app's message field.
             HStack(alignment: .bottom, spacing: 8) {
@@ -57,7 +58,7 @@ struct PopupInput: View {
                 Button { busy ? onStop() : submit() } label: {
                     Image(systemName: busy ? "stop.fill" : "arrow.up")
                         .font(.system(size: busy ? 10 : 13, weight: .bold))
-                        .contentTransition(.symbolEffect(.replace))
+                        .replacesSymbol()
                         .foregroundStyle(.background)
                         .frame(width: 28, height: 28)
                         .background(.foreground.opacity(empty ? 0.3 : 1), in: Circle())
@@ -70,7 +71,7 @@ struct PopupInput: View {
         } else {
             field.textFieldStyle(.roundedBorder)
         }
-    }
+    } }
 
     private var field: some View {
         TextField(title, text: $text, prompt: placeholder.map { Text($0) }, axis: wraps ? .vertical : .horizontal)
@@ -80,7 +81,7 @@ struct PopupInput: View {
             .onAppear { focused = autofocus && !preview }
             .onSubmit(submit)
             // Return sends; Shift-Return starts a new line, as Option-Return already does in a field that wraps.
-            .onKeyPress(.return, phases: .down) { press in
+            .onKeyDown(.return, phases: .down) { press in
                 guard wraps, press.modifiers.contains(.shift) else { return .ignored }
                 NSApp.sendAction(#selector(NSResponder.insertNewlineIgnoringFieldEditor(_:)), to: nil, from: nil)
                 return .handled
@@ -161,12 +162,12 @@ struct PopupChooser: View {
         showsPanel.toggle()
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Group {
             if presets.isEmpty {
                 Button(action: togglePanel) {
                     HStack(spacing: 6) {
-                        if let icon = row(current)["icon"] { Image(systemName: icon).contentTransition(.symbolEffect(.replace)) }
+                        if let icon = row(current)["icon"] { Image(systemName: icon).replacesSymbol() }
                         (Text(row(current)["title"] ?? current).fontWeight(.semibold)
                             + Text("  ·  \(title(option(of: current), in: options(of: current)))"
                                    + (levels(of: current).isEmpty ? "" : "  ·  \(title(level(of: current), in: levels(of: current)))"))
@@ -204,8 +205,8 @@ struct PopupChooser: View {
                 }
                 .coordinateSpace(.named(Self.chipSpace))
                 .background(alignment: .topLeading) { chipHighlight }
-                .onChange(of: activeChip, initial: true) { _, index in chipModel.select(index, haptic: false) }
-                .onChange(of: chipCount) { chipFrames = chipFrames.filter { $0.key < chipCount } }
+                .onChanged(of: activeChip, initial: true) { _, index in chipModel.select(index, haptic: false) }
+                .onChanged(of: chipCount) { chipFrames = chipFrames.filter { $0.key < chipCount } }
             }
         }
         .accessibilityLabel(title)
@@ -215,14 +216,14 @@ struct PopupChooser: View {
         .overlay(alignment: .leading) {
             Color.clear.frame(width: 200).allowsHitTesting(false).popover(isPresented: $showsPanel, arrowEdge: .bottom) { panel }
         }
-        .onChange(of: showsPanel) { if !showsPanel { panelClosed = .now } }
-        .onChange(of: chosen) { group = nil }
-        .onChange(of: groups) {
+        .onChanged(of: showsPanel) { if !showsPanel { panelClosed = .now } }
+        .onChanged(of: chosen) { group = nil }
+        .onChanged(of: groups) {
             chosenOptions = [:]
             chosenLevels = [:]
         }
-        .onChange(of: stars) { starred = nil }
-    }
+        .onChanged(of: stars) { starred = nil }
+    } }
 
     private var chevron: some View {
         Image(systemName: "chevron.down")
@@ -332,7 +333,7 @@ struct PopupChooser: View {
             }
             .hoverLens(.quinary, cornerRadius: 8)
         }
-        .scrollBounceBehavior(.basedOnSize)
+        .bouncesWhenScrollable()
         .padding(14)
         .frame(maxHeight: .infinity, alignment: .top)
     }
@@ -375,7 +376,7 @@ struct PopupChooser: View {
                 }
                 .hoverLens(.quinary, cornerRadius: 8)
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .bouncesWhenScrollable()
             if !levels.isEmpty {
                 let level = self.level(of: group)
                 VStack(alignment: .leading, spacing: 6) {
@@ -453,7 +454,7 @@ private struct ChooserChip<Label: View>: View {
     let action: () -> Void
     @ViewBuilder let label: Label
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button(action: action) {
             label
                 .lineLimit(1)
@@ -465,7 +466,7 @@ private struct ChooserChip<Label: View>: View {
         .buttonStyle(PressButtonStyle())
         .modifier(FocusRing { FocusRingShape(shape: Capsule(), outset: 0) })
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(space)) } action: { onFrame($0) }
-    }
+    } }
 }
 
 /// A row in the chooser's panel that highlights on hover, and when `selected`, with a highlight that slides between rows.
@@ -475,7 +476,7 @@ private struct ChooserRow<Label: View>: View {
     @ViewBuilder let label: Label
     let choose: () -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         label
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
@@ -488,7 +489,7 @@ private struct ChooserRow<Label: View>: View {
             .hoverLensRow(fallbackFill: .quinary, fallbackShape: RoundedRectangle(cornerRadius: 8, style: .continuous), enabled: !selected)
             .contentShape(Rectangle())
             .pressableRow(action: choose)
-    }
+    } }
 }
 
 /// Where a level bar's fill ends: after level `index` of `count` in a bar `width` wide.
@@ -514,7 +515,7 @@ private struct LevelBar: View {
     @State private var hovered: Int?
     @State private var edge = Spring(0, role: .lead, epsilon: 0.05)
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let index = dragged ?? levels.firstIndex { $0["value"] == chosen } ?? 0
         GeometryReader { proxy in
             let geometry = SegmentGeometry(frames: levels.indices.map { frame($0, width: proxy.size.width) })
@@ -543,7 +544,7 @@ private struct LevelBar: View {
             .onContinuousHover { phase in
                 if case let .active(point) = phase { hovered = position(point.x) } else { hovered = nil }
             }
-            .onChange(of: LevelBarFill(index: index, count: levels.count, width: proxy.size.width), initial: true) { old, new in
+            .onChanged(of: LevelBarFill(index: index, count: levels.count, width: proxy.size.width), initial: true) { old, new in
                 if new.springs(from: old) {
                     edge.role = new.index > old.index ? .lead : .trail
                     edge.to(new.end)
@@ -561,7 +562,7 @@ private struct LevelBar: View {
             let next = direction == .increment ? min(index + 1, levels.count - 1) : max(index - 1, 0)
             choose(levels[next]["value"] ?? "")
         }
-    }
+    } }
 
     private func frame(_ index: Int, width: Double) -> CGRect {
         let segment = width / Double(levels.count)
@@ -576,9 +577,9 @@ struct PopupSegmented: View {
     let appearance: WidgetAppearance
     let onChange: (String) -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         PhysicalSegmented(title: title, options: options, selection: value, appearance: appearance, onChange: onChange)
-    }
+    } }
 }
 
 struct PopupMenuRow: View {
@@ -587,7 +588,7 @@ struct PopupMenuRow: View {
     let runAction: (String) -> Void
     @FocusState private var focused: Bool
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Group {
             if let command = item.onClick {
                 Button { runAction(command) } label: { label }
@@ -599,7 +600,7 @@ struct PopupMenuRow: View {
         }
         .hoverLensRow(fallbackFill: appearance.hoverBackground, fallbackShape: RoundedRectangle(cornerRadius: appearance.cornerRadius), enabled: item.onClick != nil)
         .overlay { if focused { FocusRingShape(shape: RoundedRectangle(cornerRadius: appearance.cornerRadius), outset: 0) } }
-    }
+    } }
 
     private var label: some View {
         VStack(alignment: .leading, spacing: 4) {

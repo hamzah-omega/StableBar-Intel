@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Perception
 import SwiftUI
 import Testing
 @testable import StableBar
@@ -154,24 +154,24 @@ func appWidgetsThatStayedInTheBarAnimateTheirResize(content: String) throws {
 }
 
 /// What a view sees of its environment, and of the transaction of a change.
-@MainActor @Observable private final class ProbeSeen {
+@MainActor @Perceptible private final class ProbeSeen {
     var change = 0
-    @ObservationIgnored var measuring: Bool?
-    @ObservationIgnored var animation: Animation?
-    @ObservationIgnored var disablesAnimations: Bool?
+    @PerceptionIgnored var measuring: Bool?
+    @PerceptionIgnored var animation: Animation?
+    @PerceptionIgnored var disablesAnimations: Bool?
 }
 
 private struct Probe: View {
     let seen: ProbeSeen
     @Environment(\.measuringBarWidths) private var measuring
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         seen.measuring = measuring
         return Color.clear.frame(width: 4 + Double(seen.change), height: 4).transaction { transaction in
             seen.animation = transaction.animation
             seen.disablesAnimations = transaction.disablesAnimations
         }
-    }
+    } }
 }
 
 /// What a probe drawn in `content` sees of an animated change.

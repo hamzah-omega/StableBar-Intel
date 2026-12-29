@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// A theme in Appearance's gallery, drawn as the Store draws it.
@@ -19,7 +20,7 @@ struct ThemeCard: View {
     @State private var hovering = false
     @State private var confirmingDelete = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Group {
             if isStore {
                 card
@@ -45,7 +46,7 @@ struct ThemeCard: View {
         } message: {
             Text("Every installed version of \(title) will be deleted. This cannot be undone.")
         }
-    }
+    } }
 
     private var card: some View {
         StoreCard(picture: entry.picture, name: title, detail: entry.item.tagline, width: width, fallbackSymbol: entry.fallbackSymbol,
@@ -118,7 +119,7 @@ struct ThemeSampleBar: View {
         workspace = try? look.workspaceDefaults.merging(nil)
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         row
             .background(background, in: RoundedRectangle(cornerRadius: barStyle.cornerRadius ?? 0))
             .overlay { BarBorder(style: barStyle) }
@@ -126,7 +127,7 @@ struct ThemeSampleBar: View {
             .padding(.vertical, look.bar.verticalMargin)
             .frame(minWidth: 0, maxWidth: .infinity)
             .allowsHitTesting(false)
-    }
+    } }
 
     /// The bar's widgets across its strip, without the strip's background or border.
     @ViewBuilder var row: some View {
@@ -294,7 +295,7 @@ private struct ThemeSampleTile: ViewModifier {
     let style: WidgetStyle
     var verticalPadding = true
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         let appearance = WidgetAppearance(style, defaults: WidgetStyle())
         content
             .font(appearance.font)
@@ -314,5 +315,5 @@ private struct ThemeSampleTile: ViewModifier {
                     .pixelBorder(appearance.borderColor, width: appearance.borderWidth)
             }
             .styledShadow(appearance.shadowFrom == .content ? appearance : nil)
-    }
+    } }
 }

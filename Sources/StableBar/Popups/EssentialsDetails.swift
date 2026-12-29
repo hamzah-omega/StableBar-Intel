@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 enum EssentialsPopup: String, Sendable {
@@ -27,7 +28,7 @@ struct EssentialsDetails: View {
     let context: BlockContext
     let appearance: WidgetAppearance
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 16) {
             switch kind {
             case .clock:
@@ -47,7 +48,7 @@ struct EssentialsDetails: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(appearance.foreground)
         .tint(appearance.accent)
-    }
+    } }
 
     private var battery: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -323,14 +324,14 @@ private struct EssentialsMeter: View {
     var height: CGFloat = 5
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         GeometryReader { proxy in
             Capsule().fill(appearance.foreground.opacity(0.1))
                 .overlay(alignment: .leading) { Capsule().fill(color).frame(width: proxy.size.width * min(1, max(0, value))) }
         }
         .frame(height: height)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: value)
-    }
+    } }
 }
 
 /// One of the disk popup's other volumes, with its eject button and the question an eject can ask.
@@ -353,7 +354,7 @@ struct DiskVolumeRow: View {
     private var path: String { row["path"] ?? "" }
     private var driveVolumes: String { row["driveVolumes"] ?? "" }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 Image(systemName: row["symbol"] ?? "externaldrive").frame(width: 18)
@@ -371,7 +372,7 @@ struct DiskVolumeRow: View {
                     .padding(.leading, 26)
             }
         }
-    }
+    } }
 
     @ViewBuilder private var ejectButton: some View {
         if ejecting {

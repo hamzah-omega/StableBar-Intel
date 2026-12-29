@@ -1,8 +1,9 @@
+import Perception
 import AppKit
 import SwiftUI
 
 struct AppearanceView: View {
-    @Bindable var editor: ConfigurationEditor
+    @Perception.Bindable var editor: ConfigurationEditor
     let pictures: StorePictures
     @State private var advanced: AdvancedSheet?
     @State private var screen: ScreenKind?
@@ -22,7 +23,7 @@ struct AppearanceView: View {
         return Set([gallery.selectedKey] + own.map(\.key))
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(spacing: 0) {
             SettingsPageHeader(editor.appearanceTab == .themes ? CustomizationSection.appearance.rawValue : editor.appearanceTab.title,
                                parent: editor.appearanceTab == .themes ? nil
@@ -77,28 +78,28 @@ struct AppearanceView: View {
         }
         .sheet(item: $advanced) { ThemeAdvancedSheet(editor: editor, sheet: $0, screen: screen) }
         // A group's page asks to edit the look of one kind of screen, such as a group only that screen's theme has.
-        .onChange(of: editor.appearanceScreen, initial: true) { _, requested in
+        .onChanged(of: editor.appearanceScreen, initial: true) { _, requested in
             guard let requested else { return }
             screen = requested
             editor.appearanceScreen = nil
         }
-        .onChange(of: store.effectiveDocument) { _, _ in gallery.configurationChanged() }
+        .onChanged(of: store.effectiveDocument) { _, _ in gallery.configurationChanged() }
         // Moving a value between the main file and the theme's edits changes no value the bar draws.
-        .onChange(of: store.profiles) { _, _ in gallery.configurationChanged() }
-        .onChange(of: store.configurationError) { _, _ in gallery.contextChanged() }
-        .onChange(of: store.configurationStore.context) { _, _ in gallery.contextChanged() }
-        .onChange(of: store.pendingLinks.theme?.choice.directory, initial: true) { _, directory in
+        .onChanged(of: store.profiles) { _, _ in gallery.configurationChanged() }
+        .onChanged(of: store.configurationError) { _, _ in gallery.contextChanged() }
+        .onChanged(of: store.configurationStore.context) { _, _ in gallery.contextChanged() }
+        .onChanged(of: store.pendingLinks.theme?.choice.directory, initial: true) { _, directory in
             gallery.contextChanged()
             if directory != nil { editor.appearanceTab = .themes }
         }
-        .onChange(of: store.pendingLinks.bar?.look.choice.directory, initial: true) { _, directory in
+        .onChanged(of: store.pendingLinks.bar?.look.choice.directory, initial: true) { _, directory in
             if directory != nil { editor.appearanceTab = .themes }
         }
-        .onChange(of: store.pendingLinks.theme?.state) { _, _ in gallery.contextChanged() }
+        .onChanged(of: store.pendingLinks.theme?.state) { _, _ in gallery.contextChanged() }
         // A link that fails shows its error card above the gallery.
-        .onChange(of: store.pendingLinks.themeError, initial: true) { _, error in if error != nil { editor.appearanceTab = .themes } }
-        .onChange(of: store.pendingLinks.barError, initial: true) { _, error in if error != nil { editor.appearanceTab = .themes } }
-    }
+        .onChanged(of: store.pendingLinks.themeError, initial: true) { _, error in if error != nil { editor.appearanceTab = .themes } }
+        .onChanged(of: store.pendingLinks.barError, initial: true) { _, error in if error != nil { editor.appearanceTab = .themes } }
+    } }
 
     @ViewBuilder private func overview(width: CGFloat) -> some View {
         linkCards
@@ -377,7 +378,7 @@ struct ThemeAdvancedSheet: View {
 
     private var store: BarStore { editor.store }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(spacing: 0) {
             Form {
                 switch sheet {
@@ -396,7 +397,7 @@ struct ThemeAdvancedSheet: View {
         .frame(width: 520, height: 560)
         .background(SettingsPalette.background)
         .task { fontFamilies = NSFontManager.shared.availableFontFamilies }
-    }
+    } }
 
     private var roles: some View {
         Section("Presentation roles") {
@@ -484,7 +485,7 @@ private extension ConfigurationEditor {
 }
 
 struct EditingMenu: View {
-    @Bindable var editor: ConfigurationEditor
+    @Perception.Bindable var editor: ConfigurationEditor
     @Binding var screen: ScreenKind?
 
     private var store: BarStore { editor.store }
@@ -500,7 +501,7 @@ struct EditingMenu: View {
         return parts.joined(separator: ", ")
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Menu {
             Section("Screens") {
                 let connected = Set(NSScreen.screens.map { ScreenKind(BarDisplay(screen: $0)) })
@@ -538,7 +539,7 @@ struct EditingMenu: View {
         .menuStyle(.button)
         .controlSize(.small)
         .fixedSize()
-    }
+    } }
 }
 
 struct EditingScopeLine: View {
@@ -546,7 +547,7 @@ struct EditingScopeLine: View {
     @Binding var screen: ScreenKind?
     let kept: String
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if let screen {
             ScopeLine(text: "Editing \(screen.phrase) only. Other screens keep their \(kept).", action: "Edit All Screens") { self.screen = nil }
         } else if editor.hasSetups, !editor.themeChangesEveryBar {
@@ -554,7 +555,7 @@ struct EditingScopeLine: View {
                 editor.themeChangesEveryBar = true
             }
         }
-    }
+    } }
 }
 
 private struct CustomizeTile: View {
@@ -563,7 +564,7 @@ private struct CustomizeTile: View {
     let open: () -> Void
     @State private var hovering = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button(action: open) {
             HStack(spacing: 10) {
                 Group {
@@ -588,7 +589,7 @@ private struct CustomizeTile: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.12), value: hovering)
-    }
+    } }
 }
 
 /// A tinted line saying what the page edits when it's less than everything, with the way back.
@@ -597,7 +598,7 @@ private struct ScopeLine: View {
     let action: String
     let perform: () -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: 10) {
             Text(text)
             Spacer(minLength: 8)
@@ -610,5 +611,5 @@ private struct ScopeLine: View {
         .overlay(RoundedRectangle(cornerRadius: 9).pixelBorder(Color.accentColor.opacity(0.35)))
         .padding(.horizontal, 20)
         .padding(.bottom, 12)
-    }
+    } }
 }

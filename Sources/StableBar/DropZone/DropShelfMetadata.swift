@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import AVFoundation
 import ImageIO
@@ -14,15 +15,15 @@ struct DropShelfFileInfo: Equatable, Sendable {
 }
 
 /// Asynchronous cache of Quick Look thumbnails and file metadata for shelf rows.
-@MainActor @Observable
+@MainActor @Perceptible
 final class DropShelfMetadataCache {
     static let shared = DropShelfMetadataCache()
     private static let cap = 100
 
     private(set) var thumbnails: [URL: NSImage] = [:]
     private(set) var infos: [URL: DropShelfFileInfo] = [:]
-    @ObservationIgnored private var inFlight: Set<URL> = []
-    @ObservationIgnored private var order: [URL] = []
+    @PerceptionIgnored private var inFlight: Set<URL> = []
+    @PerceptionIgnored private var order: [URL] = []
 
     func thumbnail(for url: URL) -> NSImage? {
         thumbnails[url.standardizedFileURL]

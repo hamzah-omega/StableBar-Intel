@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import QuartzCore
 import SwiftUI
@@ -101,7 +102,7 @@ final class PanelMotion {
 
 /// A brief, non-activating status pill under the bar that confirms actions from Autopilot, Drop Zone, Docked Apps,
 /// Audio Superpowers and the Command Palette without stealing keyboard focus.
-@MainActor @Observable
+@MainActor @Perceptible
 final class FeedbackToast {
     enum Tone: Equatable, Sendable {
         case neutral, positive, warning
@@ -115,12 +116,12 @@ final class FeedbackToast {
     }
 
     static var shared = FeedbackToast()
-    @ObservationIgnored weak var store: BarStore?
+    @PerceptionIgnored weak var store: BarStore?
 
     private(set) var current: Message?
-    @ObservationIgnored private var panel: FeedbackToastPanel?
-    @ObservationIgnored private let motion = PanelMotion()
-    @ObservationIgnored private var dismissTask: Task<Void, Never>?
+    @PerceptionIgnored private var panel: FeedbackToastPanel?
+    @PerceptionIgnored private let motion = PanelMotion()
+    @PerceptionIgnored private var dismissTask: Task<Void, Never>?
 
     /// Shows a short confirmation pill under the bar on the active screen for `duration` seconds.
     func show(_ title: String, detail: String? = nil, symbol: String = "checkmark.circle.fill",
@@ -191,13 +192,13 @@ private struct FeedbackToastView: View {
     let toast: FeedbackToast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if let message = toast.current {
             HStack(spacing: 8) {
                 Image(systemName: message.symbol)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(tint(message.tone))
-                    .contentTransition(.symbolEffect(.replace))
+                    .replacesSymbol()
                 VStack(alignment: .leading, spacing: 1) {
                     Text(message.title)
                         .font(.system(size: 12, weight: .semibold))
@@ -218,7 +219,7 @@ private struct FeedbackToastView: View {
             // Text wider than the toast's widest truncates rather than run past its edges.
             .fixedSize(horizontal: false, vertical: true)
         }
-    }
+    } }
 
     private func tint(_ tone: FeedbackToast.Tone) -> Color {
         switch tone {

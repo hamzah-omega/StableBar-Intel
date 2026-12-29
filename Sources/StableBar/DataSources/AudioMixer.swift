@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import CoreAudio
 
@@ -6,7 +7,7 @@ import CoreAudio
 /// `MixerState` decides. It also ducks apps as `AudioDucking` decides and replays the last seconds an app's rewind
 /// buffer holds, for the Sound details, the contextual HUD and Autopilot. There is one, since taps belong to
 /// StableBar's process.
-@MainActor @Observable
+@MainActor @Perceptible
 final class AudioMixer {
     static var shared = AudioMixer()
     /// Each app's volume, mute and output, by app, kept across launches.
@@ -20,31 +21,31 @@ final class AudioMixer {
     }
 
     private(set) var state: MixerState
-    @ObservationIgnored private let defaults: UserDefaults
-    @ObservationIgnored private let taps = Taps()
+    @PerceptionIgnored private let defaults: UserDefaults
+    @PerceptionIgnored private let taps = Taps()
     /// The last work on the taps, which the next waits for.
-    @ObservationIgnored private var tapsTail: Task<Void, Never>?
-    @ObservationIgnored private var reader: MixerReader?
+    @PerceptionIgnored private var tapsTail: Task<Void, Never>?
+    @PerceptionIgnored private var reader: MixerReader?
     /// Whether it follows CoreAudio, which a scene's sample mixer doesn't.
-    @ObservationIgnored private var follows = true
+    @PerceptionIgnored private var follows = true
     private(set) var ducking = AudioDucking()
     private(set) var replay = AudioRewindReplay()
     private(set) var microphoneInUse = false
-    @ObservationIgnored private var configuration = AudioConfiguration()
+    @PerceptionIgnored private var configuration = AudioConfiguration()
     /// The apps a caller such as Autopilot keeps rewind on for, over the configuration's.
-    @ObservationIgnored private var temporaryRewind: Set<String> = []
+    @PerceptionIgnored private var temporaryRewind: Set<String> = []
     /// The apps a caller such as Autopilot mutes temporarily without persisting into user settings.
-    @ObservationIgnored private var temporaryMuted: Set<String> = []
-    @ObservationIgnored private let rewindBuffers = AudioRewindBuffers()
-    @ObservationIgnored private let replayPlayer = AudioRewindPlayer()
+    @PerceptionIgnored private var temporaryMuted: Set<String> = []
+    @PerceptionIgnored private let rewindBuffers = AudioRewindBuffers()
+    @PerceptionIgnored private let replayPlayer = AudioRewindPlayer()
     /// The share of their gain ducked apps play at now: the rule's level while ducked, 1 while they fade back, and nil
     /// once they're back.
-    @ObservationIgnored private var duckTarget: Double?
-    @ObservationIgnored private var duckingTimer: Task<Void, Never>?
-    @ObservationIgnored private var microphone: AudioMonitor?
-    @ObservationIgnored private var sampleRewind: [String: Double] = [:]
-    @ObservationIgnored private var sampleElapsed: Double?
-    @ObservationIgnored private var permissionWaiters: [CheckedContinuation<Bool, Never>] = []
+    @PerceptionIgnored private var duckTarget: Double?
+    @PerceptionIgnored private var duckingTimer: Task<Void, Never>?
+    @PerceptionIgnored private var microphone: AudioMonitor?
+    @PerceptionIgnored private var sampleRewind: [String: Double] = [:]
+    @PerceptionIgnored private var sampleElapsed: Double?
+    @PerceptionIgnored private var permissionWaiters: [CheckedContinuation<Bool, Never>] = []
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults

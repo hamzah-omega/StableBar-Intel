@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -22,7 +23,7 @@ struct ThemeGalleryGrid: View {
 
     private var gallery: ThemeGallery { editor.gallery }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let sections = gallerySections
         let items = sections.flatMap(\.items)
         // Offscreen drawings are twice their size in points.
@@ -53,10 +54,10 @@ struct ThemeGalleryGrid: View {
         }
         .coordinateSpace(.named("wall"))
         .onGeometryChange(for: CGRect.self) { $0.bounds(of: .scrollView) ?? .zero } action: { pictures.visible = $0 }
-        .onChange(of: Drawn(themes: items.map { "\($0.id) \(gallery.previews[$0.id] != nil)" }, style: style), initial: true) {
+        .onChanged(of: Drawn(themes: items.map { "\($0.id) \(gallery.previews[$0.id] != nil)" }, style: style), initial: true) {
             pictures.draw(StorePictures.Job(entries: items.map(entry), isLoading: items.isEmpty, look: nil, style: style))
         }
-    }
+    } }
 
     private func entry(_ item: ThemeItem) -> StoreWallEntry {
         let content: StoreStage.Content = if let preview = gallery.previews[item.id] {

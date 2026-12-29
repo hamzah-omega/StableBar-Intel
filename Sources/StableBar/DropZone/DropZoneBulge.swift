@@ -1,9 +1,10 @@
+import Perception
 import AppKit
 import SwiftUI
 
 /// The bar swelling toward a drag on its way: a tongue that follows the pointer along the bar and grows as the drag
 /// nears. With motion reduced it shows at full size and fades in as the drag nears instead.
-@MainActor @Observable
+@MainActor @Perceptible
 final class DropZoneBulge {
     let width: Spring
     let depth: Spring
@@ -13,9 +14,9 @@ final class DropZoneBulge {
     let opacity: Spring
     private(set) var isShowing = false
     /// Called once the bulge has gone back into the bar, so its window can go.
-    @ObservationIgnored var onHidden: (() -> Void)?
-    @ObservationIgnored private let clock: SpringClock
-    @ObservationIgnored private var flattening = false
+    @PerceptionIgnored var onHidden: (() -> Void)?
+    @PerceptionIgnored private let clock: SpringClock
+    @PerceptionIgnored private var flattening = false
 
     static func width(_ proximity: Double) -> Double { 30 + 58 * proximity }
     static func depth(_ proximity: Double) -> Double { 4 + 28 * pow(proximity, 1.4) }
@@ -100,7 +101,7 @@ struct DropZoneBulgeView: View {
     /// Between a see-through bar and the droplet under it.
     static let gap: CGFloat = 3
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let scheme = look.colorScheme ?? colorScheme
         GeometryReader { proxy in
             let attached = look.attached(dark: scheme == .dark, upward: upward, at: position, barSize: bar.size)
@@ -114,7 +115,7 @@ struct DropZoneBulgeView: View {
         .environment(\.colorScheme, scheme)
         .opacity(bulge.opacity.value)
         .allowsHitTesting(false)
-    }
+    } }
 
     /// Where the bulge's centre is along the bar, from its left end (0) to its right (1).
     private var position: Double { (bulge.centre.value - bar.minX) / max(bar.width, 1) }

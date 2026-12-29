@@ -1,5 +1,5 @@
 import AppKit
-import Observation
+import Perception
 import QuartzCore
 
 /// Resistance past an edge: grows ever slower toward `limit`, like stretching rubber.
@@ -122,7 +122,7 @@ final class SpringClock: NSObject {
     private var manualNow: Double = 1000
     /// A screen's display link stops for good once its screen goes away, so each motion starts a link on the screen
     /// there is then.
-    private(set) var link: CADisplayLink?
+    private(set) var link: FrameLink?
     private var last: CFTimeInterval = 0
 
     /// A manual clock moves only on `advance`, so a test draws frames at exact moments.
@@ -182,9 +182,7 @@ final class SpringClock: NSObject {
     private func wake() {
         guard !manual, link == nil, let screen = NSScreen.main ?? NSScreen.screens.first else { return }
         last = CACurrentMediaTime()
-        let link = screen.displayLink(target: self, selector: #selector(frame(_:)))
-        link.add(to: .main, forMode: .common)
-        self.link = link
+        link = FrameLink(screen: screen) { [weak self] in self?.frame() }
     }
 
     private func sleep() {
@@ -198,7 +196,7 @@ final class SpringClock: NSObject {
         if pending { wake() }
     }
 
-    @objc private func frame(_ link: CADisplayLink) {
+    private func frame() {
         let now = CACurrentMediaTime()
         step(now - last)
         last = now
@@ -262,19 +260,19 @@ final class SpringClock: NSObject {
 }
 
 /// A value that moves toward its target like a mass on a spring, keeping its speed when the target changes.
-@Observable @MainActor
+@Perceptible @MainActor
 final class Spring {
     private(set) var value: Double
     private(set) var velocity: Double = 0
-    @ObservationIgnored private(set) var target: Double
-    @ObservationIgnored var role: SpringRole
-    @ObservationIgnored let epsilon: Double
-    @ObservationIgnored private let clock: SpringClock
+    @PerceptionIgnored private(set) var target: Double
+    @PerceptionIgnored var role: SpringRole
+    @PerceptionIgnored let epsilon: Double
+    @PerceptionIgnored private let clock: SpringClock
     /// A fade keeps moving when motion is reduced, on critically damped constants, so an opacity change still reads.
-    @ObservationIgnored private let fades: Bool
+    @PerceptionIgnored private let fades: Bool
     /// Runs after each step, for logic that reacts to where the spring is, such as crossing a detent.
-    @ObservationIgnored var onUpdate: (() -> Void)?
-    @ObservationIgnored var onSettle: (() -> Void)?
+    @PerceptionIgnored var onUpdate: (() -> Void)?
+    @PerceptionIgnored var onSettle: (() -> Void)?
 
     init(_ value: Double = 0, role: SpringRole = .snap, epsilon: Double = 0.001, clock: SpringClock = .shared,
          fades: Bool = false) {
@@ -384,16 +382,16 @@ enum Haptic {
 }
 
 /// Four springs for the four edges of a frame that grows out of one rectangle into another.
-@Observable @MainActor
+@Perceptible @MainActor
 final class EdgeFrame {
     private let edges: [Spring]
-    @ObservationIgnored private let clock: SpringClock
+    @PerceptionIgnored private let clock: SpringClock
     /// Runs once a frame while the frame moves, after all four edges have moved, and once when it jumps.
-    @ObservationIgnored var onUpdate: (() -> Void)?
-    @ObservationIgnored var onSettle: (() -> Void)?
-    @ObservationIgnored private var pending = false
-    @ObservationIgnored private var changing = false
-    @ObservationIgnored private var movedWhileChanging = false
+    @PerceptionIgnored var onUpdate: (() -> Void)?
+    @PerceptionIgnored var onSettle: (() -> Void)?
+    @PerceptionIgnored private var pending = false
+    @PerceptionIgnored private var changing = false
+    @PerceptionIgnored private var movedWhileChanging = false
 
     init(clock: SpringClock = .shared) {
         self.clock = clock

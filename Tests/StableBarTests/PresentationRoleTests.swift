@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import Observation
+import Perception
 import Testing
 @testable import StableBar
 
@@ -268,7 +268,7 @@ private func presentationConfiguration(_ json: String) throws -> Configuration {
     let widget = config.widgets[0], popup = try #require(widget.popup)
     let view = PopupView(popup: popup, style: popup.baseStyle(widget: widget, defaults: config.defaults), store: store, widget: widget)
     await confirmation("unrelated popup stays valid", expectedCount: 0) { invalidated in
-        withObservationTracking { _ = view.body } onChange: { invalidated() }
+        withPerceptionTracking { _ = view.body } onChange: { invalidated() }
         store.workspaceStore.acceptMode("command")
     }
 }

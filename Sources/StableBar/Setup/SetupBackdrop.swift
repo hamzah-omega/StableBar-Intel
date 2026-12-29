@@ -1,10 +1,11 @@
+import Perception
 import AppKit
 import CoreImage
 
 /// Setup's full-screen backdrop: the Mac's wallpaper or a scene's, or StableBar's own where it has neither, at the
 /// screen's size, and a blurred copy the tour crossfades to. Both are made once, off the main thread: Core Animation
 /// draws a live blur of a layer this large from a small copy of it, in coarse blocks of flat color.
-@MainActor @Observable final class SetupBackdrop {
+@MainActor @Perceptible final class SetupBackdrop {
     struct Images: Sendable {
         let sharp: CGImage
         let soft: CGImage

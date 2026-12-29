@@ -1,9 +1,9 @@
 import Foundation
-import Observation
+import Perception
 
 /// A payload belongs to one live drag in one list. Consume it before moving so
 /// duplicate drop callbacks cannot produce another move or Undo step.
-@MainActor @Observable
+@MainActor @Perceptible
 final class WidgetDragSession {
     struct Payload: Codable, Equatable {
         /// The widget dragged, or the first member of the group dragged.

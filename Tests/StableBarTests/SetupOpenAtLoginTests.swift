@@ -7,7 +7,7 @@ import Testing
 /// A setup session over a stand-in Mac that records what setup asks macOS to change about opening at login.
 @MainActor private func loginSession(inApplications: Bool,
                                     configuration: String = #"{"widgets":[{"id":"clock","type":"clock","position":"right"}]}"#,
-                                    calendars: EKAuthorizationStatus = .fullAccess,
+                                    calendars: EKAuthorizationStatus = .allowed,
                                     status: @escaping () -> SMAppService.Status = { .notRegistered })
     throws -> (SetupSession, ThemeGalleryFixture, BarStore, () -> [Bool]) {
     let fixture = try ThemeGalleryFixture(configuration)

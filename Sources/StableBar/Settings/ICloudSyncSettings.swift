@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 extension EnvironmentValues {
@@ -29,7 +30,7 @@ struct ICloudSyncSettings: View {
             + "the same bar."
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         SettingRow(title: "Sync with iCloud", hint: hint) {
             if working { ProgressView().controlSize(.small) }
             Toggle("Sync with iCloud", isOn: Binding(get: { state == .on }, set: { on in
@@ -58,7 +59,7 @@ struct ICloudSyncSettings: View {
         if let error {
             Text(error).font(.callout).foregroundStyle(.red).textSelection(.enabled).groupRow()
         }
-    }
+    } }
 
     private func refresh() {
         state = syncs ? sync.state : .unavailable("Sync works with the configuration in ~/.config/stablebar.")

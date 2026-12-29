@@ -1,21 +1,22 @@
+import Perception
 import AppKit
 import IOKit.pwr_mgt
 
 /// Keeps the Mac awake for the Quick toggles, with a power assertion like `caffeinate`'s, as `KeepAwakeState` decides.
 /// While it's on, it follows the power source and the app it waits for.
-@MainActor @Observable
+@MainActor @Perceptible
 final class KeepAwake {
     /// The person's options, kept across launches.
     static let optionsKey = "keepAwake"
 
     private(set) var state: KeepAwakeState
-    @ObservationIgnored private let defaults: UserDefaults
-    @ObservationIgnored private var assertion: IOPMAssertionID?
-    @ObservationIgnored private var timer: Task<Void, Never>?
-    @ObservationIgnored private let power = PowerMonitor()
-    @ObservationIgnored private var appObserver: NSObjectProtocol?
+    @PerceptionIgnored private let defaults: UserDefaults
+    @PerceptionIgnored private var assertion: IOPMAssertionID?
+    @PerceptionIgnored private var timer: Task<Void, Never>?
+    @PerceptionIgnored private let power = PowerMonitor()
+    @PerceptionIgnored private var appObserver: NSObjectProtocol?
     /// Whether it holds assertions, which a scene's sample doesn't.
-    @ObservationIgnored private var acts = true
+    @PerceptionIgnored private var acts = true
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults

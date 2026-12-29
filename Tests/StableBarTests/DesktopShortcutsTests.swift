@@ -195,7 +195,7 @@ private func desktop(_ number: Int) -> Workspace {
         system.setMenuBarHidden = { _ in Issue.record("Setup must not change the Mac's settings.") }
         system.menuBarHides = { false }
         system.isTrusted = { true }
-        system.calendarAccess = { .fullAccess }
+        system.calendarAccess = { .allowed }
         system.loginStatus = { .notRegistered }
         system.setOpenAtLogin = { _ in Issue.record("Setup must not change login settings.") }
         system.workspaceSource = { _ in .spaces }

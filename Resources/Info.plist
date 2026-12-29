@@ -28,7 +28,7 @@
         <key>LSHandlerRank</key><string>Owner</string>
         <key>LSItemContentTypes</key><array><string>org.stablebar.widget</string></array>
     </dict></array>
-    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSAudioCaptureUsageDescription</key><string>Play each app at its own volume and on its own output, from the Sound widget's mixer. StableBar records nothing, except an app's last seconds in memory when you turn on replay for it.</string>
@@ -37,6 +37,7 @@
     <key>NSCameraUsageDescription</key><string>Show your camera in a small window from the Quick toggles widget, to check how you look before a call. StableBar records nothing.</string>
     <key>NSMicrophoneUsageDescription</key><string>Show your microphone's level in the Contextual HUD while you're in a call. StableBar records nothing.</string>
     <key>NSCalendarsFullAccessUsageDescription</key><string>Show your next meeting and today's agenda in calendar widgets.</string>
+    <key>NSCalendarsUsageDescription</key><string>Show your next meeting and today's agenda in calendar widgets.</string>
     <key>NSLocationUsageDescription</key><string>Show your Wi-Fi network's name in Wi-Fi widgets: macOS shares it only with apps allowed to use Location Services. StableBar never reads your location.</string>
     <key>SUFeedURL</key><string>https://github.com/stablebox/StableBar/releases/download/appcast/appcast.xml</string>
     <key>SUPublicEDKey</key><string>WIjwXI9LVyB2sGU43wN12hfgZUmfg69d32sY6fZw7yk=</string>

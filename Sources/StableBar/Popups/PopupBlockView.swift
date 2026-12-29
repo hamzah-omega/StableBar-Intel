@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import QuartzCore
 import SwiftUI
@@ -108,7 +109,7 @@ struct TransitioningContent<Value: Hashable>: ViewModifier {
     var numeric = true
 
     @ViewBuilder
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         switch transition {
         case .none:
             content
@@ -121,7 +122,7 @@ struct TransitioningContent<Value: Hashable>: ViewModifier {
                 .clipped()
                 .animation(animation.value, value: value)
         }
-    }
+    } }
 }
 
 /// Hands the content of a text, field or symbol block the transition and animation it shows: the
@@ -134,9 +135,9 @@ struct ResolvedBlockMotion<Content: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.measuringBarWidths) private var measuring
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         content(motion.transition(for: block, still: reduceMotion || measuring), motion.animation(for: block))
-    }
+    } }
 }
 
 struct PopupBlockView: View {
@@ -190,13 +191,13 @@ struct PopupBlockView: View {
     }
 
     @ViewBuilder
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if block.isHidden(fields: fields, values: context.values) {
             EmptyView()
         } else {
             styledContent
         }
-    }
+    } }
 
     private var handlesInteraction: Bool {
         switch block.content {
@@ -628,9 +629,9 @@ private struct FitWidth: Layout {
 private struct FollowsGrowth: ViewModifier {
     var entries = 0
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         if #available(macOS 15, *) { content.modifier(StaysAtEnd(entries: entries)) } else { content }
-    }
+    } }
 }
 
 @available(macOS 15, *)
@@ -641,7 +642,7 @@ private struct StaysAtEnd: ViewModifier {
     /// back to it or a new entry arrives.
     @State private var following = true
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         content
             // A popup can animate its data changes; growth that animates leaves the scroll short of the end it chases.
             .transaction { $0.animation = nil }
@@ -654,12 +655,12 @@ private struct StaysAtEnd: ViewModifier {
                     position.scrollTo(y: new.end)
                 }
             }
-            .onChange(of: entries) { old, new in
+            .onChanged(of: entries) { old, new in
                 guard new > old else { return }
                 following = true
                 position.scrollTo(edge: .bottom)
             }
-    }
+    } }
 }
 
 /// How tall a scroll view's content is, the offset that shows its end, and whether it's scrolled there, give or take a few
@@ -685,7 +686,7 @@ struct Shimmer: ViewModifier {
     @Environment(\.fixedDate) private var fixedDate
     @Environment(\.offscreenSnapshot) private var offscreen
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         if active && !reduceMotion && !measuring {
             content.overlay {
                 if fixedDate != nil || offscreen {
@@ -705,7 +706,7 @@ struct Shimmer: ViewModifier {
         } else {
             content
         }
-    }
+    } }
 }
 
 /// Keeps the shimmer sweep out of SwiftUI's per-frame updates.
@@ -797,7 +798,7 @@ private struct OptionalBlockButton: ViewModifier {
     let cornerRadius: Double
 
     @ViewBuilder
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         if let action {
             Button(action: action) { content }
                 .buttonStyle(PressButtonStyle(depth: 0.02))
@@ -805,14 +806,14 @@ private struct OptionalBlockButton: ViewModifier {
         } else {
             content
         }
-    }
+    } }
 }
 
 private struct OptionalLineHeight: ViewModifier {
     let active: Bool
 
     @ViewBuilder
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         if active {
             ZStack {
                 Text(" ").hidden()
@@ -821,7 +822,7 @@ private struct OptionalLineHeight: ViewModifier {
         } else {
             content
         }
-    }
+    } }
 }
 
 private struct OptionalBoxFrame: ViewModifier {
@@ -831,7 +832,7 @@ private struct OptionalBoxFrame: ViewModifier {
     let alignment: Alignment
 
     @ViewBuilder
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         if fitsWidth {
             FitWidth(maximum: maxWidth) { content }
                 .contentShape(Rectangle())
@@ -840,20 +841,20 @@ private struct OptionalBoxFrame: ViewModifier {
                 .frame(minWidth: minWidth, maxWidth: maxWidth, alignment: alignment)
                 .contentShape(Rectangle())
         }
-    }
+    } }
 }
 
 private struct OptionalFilledSliderBox: ViewModifier {
     let active: Bool
 
     @ViewBuilder
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         if active {
             content.modifier(FilledSliderBox())
         } else {
             content
         }
-    }
+    } }
 }
 
 /// Leaf field view that observes only its own `ScriptWidget` field slice so changing one field
@@ -895,7 +896,7 @@ private struct LiveFieldBlock: View {
         }
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let resolved = value
         ResolvedBlockMotion(motion: motion, block: block) { transition, animation in
             if block.scrollSpeed == nil, block.maxHeight == nil, !block.wraps, !block.markdown, !block.shimmer,
@@ -927,7 +928,7 @@ private struct LiveFieldBlock: View {
                 .modifier(TransitioningContent(value: resolved ?? "", transition: transition, animation: animation))
             }
         }
-    }
+    } }
 }
 
 /// Leaf symbol view that observes only its own `ScriptWidget` field slice when `source` is set.
@@ -954,7 +955,7 @@ private struct LiveSymbolBlock: View {
         return value ?? name
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let resolved = symbol
         ZStack {
             if let widest = block.widestSymbol { Image(systemName: widest).font(.system(size: iconSize)).hidden() }
@@ -964,7 +965,7 @@ private struct LiveSymbolBlock: View {
                     .modifier(TransitioningContent(value: resolved, transition: transition, animation: animation, numeric: false))
             }
         }
-    }
+    } }
 }
 
 extension EnvironmentValues {
@@ -978,13 +979,13 @@ private struct OptionalBlockHover: ViewModifier {
     let onHover: (Bool) -> Void
 
     @ViewBuilder
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         if enabled {
             content.onHover(perform: onHover)
         } else {
             content
         }
-    }
+    } }
 }
 
 /// The block's own animation for its style and hover; without one, `nil` keeps the widget's style animation off the
@@ -996,7 +997,7 @@ private struct OptionalBlockAnimation: ViewModifier {
     let hovered: Bool
 
     @ViewBuilder
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         if enabled {
             content
                 .animation(animation?.value, value: box)
@@ -1004,7 +1005,7 @@ private struct OptionalBlockAnimation: ViewModifier {
         } else {
             content
         }
-    }
+    } }
 }
 
 /// Leaf sparkline that observes only its own `series` or `samples` slice, and skips observing in the measuring copy.
@@ -1017,7 +1018,7 @@ private struct LiveSparkline: View {
     let height: Double
     @Environment(\.measuringBarWidths) private var measuring
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let samples: [Double] = if measuring {
             []
         } else if let script {
@@ -1029,7 +1030,7 @@ private struct LiveSparkline: View {
             .stroke(color, lineWidth: lineWidth)
             .frame(height: height)
             .accessibilityLabel("History graph")
-    }
+    } }
 }
 
 /// Leaf segmented progress bar that observes only its own value slice, and skips observing in the measuring copy.
@@ -1046,7 +1047,7 @@ private struct LiveProgressSegments: View {
     let height: Double
     @Environment(\.measuringBarWidths) private var measuring
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let value: Double = if measuring {
             0
         } else if let script {
@@ -1056,7 +1057,7 @@ private struct LiveProgressSegments: View {
         }
         ProgressSegments(value: value, count: count, color: color, track: track, spacing: spacing, cornerRadius: cornerRadius)
             .frame(height: height)
-    }
+    } }
 }
 
 /// Leaf progress rule that observes only its own value and target slices, and skips observing in the measuring copy.
@@ -1073,7 +1074,7 @@ private struct LiveProgressRule: View {
     let height: Double
     @Environment(\.measuringBarWidths) private var measuring
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let value: Double = if measuring {
             0
         } else if let script {
@@ -1090,7 +1091,7 @@ private struct LiveProgressRule: View {
         }
         ProgressRule(value: value, target: target, animation: animation, color: color, track: track, cornerRadius: cornerRadius)
             .frame(height: height)
-    }
+    } }
 }
 
 /// Leaf progress ring that observes only its own value slice, and skips observing in the measuring copy.
@@ -1106,7 +1107,7 @@ private struct LiveProgressRing: View {
     let gap: Double
     @Environment(\.measuringBarWidths) private var measuring
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let value: Double = if measuring {
             0
         } else if let script {
@@ -1115,5 +1116,5 @@ private struct LiveProgressRing: View {
             fallback
         }
         ProgressRing(value: value, animation: animation, color: color, track: track, lineWidth: lineWidth, gap: gap)
-    }
+    } }
 }

@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import QuartzCore
 import SwiftUI
@@ -372,7 +373,7 @@ import Testing
             "Glyph ink coverage should match SwiftUI text (actual=\(actual.totalAlpha), expected=\(expected.totalAlpha), ratio=\(alphaRatio))")
 }
 
-@MainActor @Observable private final class CounterModel {
+@MainActor @Perceptible private final class CounterModel {
     var text = "24%"
 }
 
@@ -380,13 +381,13 @@ private struct CounterHostContent: View {
     let model: CounterModel
     let spec = RollingFontSpec(name: "system", size: 13, weight: "regular", monospacedDigits: true)
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         RollingText(text: model.text, fontSpec: spec, foreground: .white, alignment: .trailing,
                     transition: .numeric, animation: WidgetAnimation(curve: .smooth, duration: 0.35))
             .font(.system(size: 13))
             .foregroundStyle(.white)
             .frame(width: 60, height: 22, alignment: .trailing)
-    }
+    } }
 }
 
 private final class LayoutCountingHostingView<Content: View>: NSHostingView<Content> {
@@ -559,7 +560,7 @@ private final class LayoutCountingHostingView<Content: View>: NSHostingView<Cont
         let model: CounterModel
         let inButton: Bool
         let spec = RollingFontSpec(name: "system", size: 13, weight: "regular", monospacedDigits: true)
-        var body: some View {
+        var body: some View { WithPerceptionTracking {
             let label = RollingText(text: model.text, fontSpec: spec, foreground: .white, alignment: .trailing,
                                     transition: .numeric, animation: WidgetAnimation())
                 .font(.system(size: 13))
@@ -568,7 +569,7 @@ private final class LayoutCountingHostingView<Content: View>: NSHostingView<Cont
             } else {
                 label
             }
-        }
+        } }
     }
 
     for inButton in [false, true] {
@@ -681,12 +682,12 @@ private final class LayoutCountingHostingView<Content: View>: NSHostingView<Cont
     struct Probe: View {
         let model: CounterModel
         let spec = RollingFontSpec(name: "system", size: 13, weight: "regular", monospacedDigits: false)
-        var body: some View {
+        var body: some View { WithPerceptionTracking {
             RollingText(text: model.text, fontSpec: spec, foreground: .white, alignment: .leading,
                         transition: .roll, animation: WidgetAnimation(curve: .smooth, duration: 0.25))
                 .font(.system(size: 13))
                 .frame(width: 120, height: 20, alignment: .leading)
-        }
+        } }
     }
 
     let host = NSHostingView(rootView: Probe(model: model))

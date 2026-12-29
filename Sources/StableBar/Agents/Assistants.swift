@@ -1,8 +1,9 @@
+import Perception
 import Foundation
 
 /// The assistants on this Mac, for every feature that asks one: whether each can answer, and which one, with which model, the
 /// person prefers.
-@MainActor @Observable
+@MainActor @Perceptible
 final class Assistants {
     static let shared = Assistants()
 
@@ -11,8 +12,8 @@ final class Assistants {
     private(set) var preferred: AgentTool?
     private(set) var model: String?
     private(set) var effort: AgentTool.Effort?
-    @ObservationIgnored private let defaults: UserDefaults
-    @ObservationIgnored private var checking: Task<Void, Never>?
+    @PerceptionIgnored private let defaults: UserDefaults
+    @PerceptionIgnored private var checking: Task<Void, Never>?
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults

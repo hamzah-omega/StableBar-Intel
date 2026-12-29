@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// The work on a widget as the person sees it, in order.
@@ -83,7 +84,7 @@ struct WidgetProgressRow: View {
     let described: DescribedWidgets
     let watch: () -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: 8) {
             if described.machine.request?.writer != .chat { ProgressView().controlSize(.small) }
             Text(described.progress).foregroundStyle(.secondary)
@@ -91,7 +92,7 @@ struct WidgetProgressRow: View {
             Button("Watch", action: watch)
             Button("Cancel") { described.send(.cancel) }
         }
-    }
+    } }
 }
 
 /// Everything the writer is doing: each step with its note. For a chat app, what to do there.
@@ -100,7 +101,7 @@ struct WidgetProgressSteps: View {
     @Environment(\.fixedDate) private var fixedDate
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if case let .writing(request, refusal) = described.machine.mode {
             VStack(alignment: .leading, spacing: 10) {
                 if let refusal {
@@ -124,7 +125,7 @@ struct WidgetProgressSteps: View {
             }
             .animation(reduceMotion ? .easeOut(duration: 0.15) : .snappy(duration: 0.25), value: WidgetStep(described.building))
         }
-    }
+    } }
 
     private func steps(of request: DescribeWidgetStateMachine.Request) -> some View {
         let current = WidgetStep(described.building)
@@ -160,7 +161,7 @@ struct WidgetReply: View {
     let reply: String
     let described: DescribedWidgets
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: "text.bubble").foregroundStyle(.tint).frame(width: 16)
             VStack(alignment: .leading, spacing: 3) {
@@ -175,7 +176,7 @@ struct WidgetReply: View {
                 .help("Dismiss")
                 .accessibilityLabel("Dismiss the answer")
         }
-    }
+    } }
 }
 
 /// The newest lines of the file being written.
@@ -184,14 +185,14 @@ struct WidgetFileBeingWritten: View {
 
     let described: DescribedWidgets
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Text(described.draft.newestLines)
             .font(.system(size: 10.5, design: .monospaced)).foregroundStyle(.secondary)
             .lineLimit(Self.lines, reservesSpace: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityHidden(true)
             .groupRow()
-    }
+    } }
 }
 
 /// Asking a chat app by hand: the request goes there through the clipboard, and its answer comes back the same way.
@@ -204,7 +205,7 @@ private struct ChatExchange: View {
         NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0)
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         step(1, isCorrecting ? "What’s wrong is on your clipboard. Paste it into the same chat." : "The request is on your clipboard. Paste it into a chat app.") {
             ForEach(Self.apps, id: \.self) { app in
                 Button("Open \(app.deletingPathExtension().lastPathComponent)") { NSWorkspace.shared.open(app) }
@@ -214,7 +215,7 @@ private struct ChatExchange: View {
         step(2, "Copy the whole answer there, then paste it here.") {
             PasteButton(payloadType: String.self) { if let answer = $0.first { described.paste(answer) } }
         }
-    }
+    } }
 
     private func step(_ number: Int, _ text: String, @ViewBuilder actions: () -> some View) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {

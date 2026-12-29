@@ -1,8 +1,9 @@
+import Perception
 import ServiceManagement
 import SwiftUI
 
 struct SetupTourView: View {
-    @Bindable var session: SetupSession
+    @Perception.Bindable var session: SetupSession
     /// The display setup shows on, which decides where its bar sits.
     let display: BarDisplay
     /// Reads the height of that display's macOS menu bar, which changes when setup hides or shows it.
@@ -166,7 +167,7 @@ struct SetupTourView: View {
         return scheme == .dark ? .dark : .light
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         GeometryReader { proxy in
             let size = proxy.size
             let bar = barFrame(in: size)
@@ -258,8 +259,8 @@ struct SetupTourView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
             currentMenuBarHeight = menuBarHeight()
         }
-        .onChange(of: session.menuBarHides) { currentMenuBarHeight = menuBarHeight() }
-        .onChange(of: reduceMotion) { if reduceMotion { endDemo() } }
+        .onChanged(of: session.menuBarHides) { currentMenuBarHeight = menuBarHeight() }
+        .onChanged(of: reduceMotion) { if reduceMotion { endDemo() } }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             session.refreshAccess()
             lowered = false
@@ -268,17 +269,17 @@ struct SetupTourView: View {
         }
         // Once Accessibility is allowed in System Settings, macOS brings back the app that was in front before
         // StableBar, over setup.
-        .onChange(of: session.accessibilityAccess) {
+        .onChanged(of: session.accessibilityAccess) {
             guard session.accessibilityAccess && session.step == .allow else { return }
             lowered = false
             if landed { reveal() } else { cover() }
             NSApp.activate(ignoringOtherApps: true)
         }
         // Once macOS has answered for Automation, the bar's copy leaves Allow's stage for the bar's place.
-        .onChange(of: session.step == .allow && placementAnswered, initial: true) { _, answered in
+        .onChanged(of: session.step == .allow && placementAnswered, initial: true) { _, answered in
             guard answered && !flown else { return }
             let backs = backs
-            withAnimation(flight) { flown = true } completion: { if backs == self.backs { arrived = true } }
+            withAnimation(flight, settles: 0.5) { flown = true } completion: { if backs == self.backs { arrived = true } }
         }
         // In the menu bar's place, the bar itself takes over from its copy once the copy has arrived.
         .task(id: session.step == .allow && flown && session.placementPhase == .placed(.top)) {
@@ -289,7 +290,7 @@ struct SetupTourView: View {
             if !lowered { reveal() }
             landed = true
         }
-        .onChange(of: flown, initial: true) {
+        .onChanged(of: flown, initial: true) {
             let covered = flown ? nil : display.id
             if session.store.barEditing.setupCoversDisplay != covered { session.store.barEditing.setupCoversDisplay = covered }
         }
@@ -301,7 +302,7 @@ struct SetupTourView: View {
             guard !Task.isCancelled, !flown else { return }
             session.store.barEditing.setupCoversDisplay = nil
         }
-        .onChange(of: session.review == nil) { if session.review != nil { showsSuggestions = false } }
+        .onChanged(of: session.review == nil) { if session.review != nil { showsSuggestions = false } }
         .task {
             while !Task.isCancelled {
                 session.pollAccessibility()
@@ -319,7 +320,7 @@ struct SetupTourView: View {
             }
         }
         .task { await session.loadThemePreviews() }
-    }
+    } }
 
     /// The wallpaper, sharp as it fades in and settles, then soft and veiled behind the tour, gone once the bar is in
     /// its place.
@@ -835,7 +836,7 @@ struct SetupTourView: View {
 
     /// Calendars for Meetings, which can wait: Later saves Meetings turned off.
     private var calendarRow: some View {
-        let allowed = session.calendarAccess == .fullAccess
+        let allowed = session.calendarAccess == .allowed
         let refused = !allowed && session.calendarAccess != .notDetermined && !session.preferences.deferMeetings
         let later = session.needsCalendarSetup ? ", or choose Later to leave Meetings off" : ""
         return row("calendar", "See your next meeting",
@@ -1234,7 +1235,7 @@ private struct SetupThemeSample: View, Equatable {
             && lhs.wallpaper === rhs.wallpaper && lhs.size == rhs.size && lhs.width == rhs.width
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         ZStack(alignment: .topTrailing) {
             if let wallpaper {
                 Image(decorative: wallpaper, scale: 1).resizable().frame(width: size.width, height: size.height)
@@ -1261,7 +1262,7 @@ private struct SetupThemeSample: View, Equatable {
         }
         .environment(\.colorScheme, appearance.colorScheme)
         .scaleEffect(0.7, anchor: .topTrailing)
-    }
+    } }
 }
 
 /// Setup's own colors besides its glass.
@@ -1292,7 +1293,7 @@ struct SetupTile<Label: View>: View {
 
     private var motion: SetupMotion { SetupMotion(reduceMotion: reduceMotion) }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let glass = GlassPalette(colorScheme)
         return Button {
             clearingFocus = true
@@ -1312,9 +1313,9 @@ struct SetupTile<Label: View>: View {
         // Unrestricted focus includes Tab without macOS's Keyboard navigation setting, from macOS 14 on.
         .focusable(isEnabled)
         .focused($focused)
-        .focusEffectDisabled(false)
+        .hidesFocusEffect(false)
         .task { focused = false }
-        .onChange(of: focused) {
+        .onChanged(of: focused) {
             // AppKit can assign mouse focus after the button's action; dismiss that ring too.
             if clearingFocus {
                 focused = false
@@ -1322,7 +1323,7 @@ struct SetupTile<Label: View>: View {
             }
             focusChanged(focused)
         }
-        .onKeyPress(keys: [.space], phases: .down) { _ in
+        .onKeyDown(keys: [.space], phases: .down) { _ in
             guard isEnabled else { return .ignored }
             action()
             return .handled
@@ -1334,5 +1335,5 @@ struct SetupTile<Label: View>: View {
         .accessibilityAction { action() }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(selected ? .isSelected : [])
-    }
+    } }
 }

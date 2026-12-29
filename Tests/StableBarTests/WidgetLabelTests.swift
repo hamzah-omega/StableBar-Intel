@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import Observation
+import Perception
 import Testing
 @testable import StableBar
 
@@ -40,8 +40,8 @@ private func output(_ json: String) throws -> ScriptOutput {
     let app = try widget(#"{"id":"app","type":"activeApp","position":"left"}"#)
     await confirmation("The active-app label changes", expectedCount: 1) { changed in
         await confirmation("The text label stays valid", expectedCount: 0) { invalidated in
-            withObservationTracking { _ = store.label(for: app) } onChange: { changed() }
-            withObservationTracking { _ = store.label(for: note) } onChange: { invalidated() }
+            withPerceptionTracking { _ = store.label(for: app) } onChange: { changed() }
+            withPerceptionTracking { _ = store.label(for: note) } onChange: { invalidated() }
             store.appWatcher.activeApp = NSRunningApplication.current
         }
     }

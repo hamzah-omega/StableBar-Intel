@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 import Testing
@@ -321,7 +322,7 @@ struct JSONSyntaxProblemTests {
     }
 }
 
-@MainActor @Observable private final class Shown {
+@MainActor @Perceptible private final class Shown {
     var value = true
 }
 
@@ -330,9 +331,9 @@ private struct ShownEditor: View {
     @State private var text = "{\"a\": 1}"
     @State private var controller = JSONEditorController()
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if shown.value { JSONEditor(text: $text, controller: controller) }
-    }
+    } }
 }
 
 @MainActor private final class SheetProbe {

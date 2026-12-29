@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import Foundation
 @testable import StableBar
@@ -153,12 +154,12 @@ private func copy(_ text: String?, _ copy: History.Copy = .init(app: "com.apple.
     let history = ClipboardHistory(machine: machine)
     // Each poll expires what's past `hours`, and leaves the history untouched while nothing is, so views don't redraw.
     await confirmation("Nothing to forget yet", expectedCount: 0) { changed in
-        withObservationTracking { _ = history.machine } onChange: { changed() }
+        withPerceptionTracking { _ = history.machine } onChange: { changed() }
         #expect(!history.expire(at: start.addingTimeInterval(3000)))
     }
     #expect(history.entries.count == 2)
     await confirmation("The old copy goes") { changed in
-        withObservationTracking { _ = history.machine } onChange: { changed() }
+        withPerceptionTracking { _ = history.machine } onChange: { changed() }
         // It says so, which tells the poll to list the open palette's commands again.
         #expect(history.expire(at: start.addingTimeInterval(3700)))
     }

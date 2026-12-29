@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// Edit mode lays the bar out with the bar's own planner, each position in a zone that ends in its + slot. A side too
@@ -27,7 +28,7 @@ struct BarEditView: View {
         _widths = State(initialValue: widths)
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if let config = store.configuration?.onScreen(ScreenKind(display)) {
             let editing = store.barEditing
             let entries = editing.entries(on: display)
@@ -159,7 +160,7 @@ struct BarEditView: View {
             .frame(height: config.barGeometry(for: display).layoutHeight)
             .onAppear { opened = true }
             // macOS shows no tooltips during a drag, so the zone under a dragged widget names itself.
-            .onChange(of: named) { _, position in
+            .onChanged(of: named) { _, position in
                 guard let position, let widget = config.widgets.first(where: { $0.id == editing.dragSession.active?.widgetID }) else {
                     store.popup.close()
                     return
@@ -174,11 +175,11 @@ struct BarEditView: View {
             })) {
                 Button("OK") { store.barEditing.error = nil }
             } message: { Text(store.barEditing.error ?? "") }
-            .onChange(of: Set(entries.map(\.id)), initial: true) { _, ids in
+            .onChanged(of: Set(entries.map(\.id)), initial: true) { _, ids in
                 store.widgetScripts.setVisibleWidgets(ids: ids, displayID: display.id)
             }
         }
-    }
+    } }
 
     private static func addID(_ position: WidgetPosition) -> String { "add:\(position.rawValue)" }
 
@@ -322,7 +323,7 @@ private struct BarEditClip: ViewModifier {
     private let clear: CGFloat = 28
     private let fade: CGFloat = 72
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         let start = side.fadesLeading ? side.visible.lowerBound : side.span.lowerBound - reach
         let width = (side.fadesTrailing ? side.visible.upperBound : side.span.upperBound + reach) - start
         content.mask(alignment: .topLeading) {
@@ -337,7 +338,7 @@ private struct BarEditClip: ViewModifier {
             .frame(width: width, height: height + 2 * reach)
             .offset(x: start - x, y: -reach)
         }
-    }
+    } }
 }
 
 private struct BarEditWidths: PreferenceKey {
@@ -399,7 +400,7 @@ struct BarEditTile: View {
         look = BarEditLook(config)
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Group {
             if measuring {
                 tile
@@ -452,7 +453,7 @@ struct BarEditTile: View {
             Divider()
             Button(editing.menuTitle, action: editing.end)
         }
-    }
+    } }
 
     @ViewBuilder private func groupCommands(on screen: BarDisplay) -> some View {
         let grouping = WidgetGrouping(store: store)

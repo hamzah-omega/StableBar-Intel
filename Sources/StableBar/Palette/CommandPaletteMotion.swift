@@ -1,5 +1,5 @@
 import AppKit
-import Observation
+import Perception
 import SwiftUI
 
 /// Fixed dimensions and window padding of the command palette card. The transparent panel leaves generous room around
@@ -285,7 +285,7 @@ struct PaletteDragBounds: Equatable {
 /// Physical simulation for the command palette's rarer moments: pendulum-banked drag and throw with
 /// volume-preserving wall-impact squash and rim glow, magnetic center alignment, refusal shake, scope-flip squeeze,
 /// row press and specular rim light. Opening, closing and moving the selection are instant.
-@Observable @MainActor
+@Perceptible @MainActor
 final class PaletteMotion {
     let lift: Spring
     let shake: Spring
@@ -306,20 +306,20 @@ final class PaletteMotion {
     /// Row currently bound to `rowPress`, kept until the spring settles at zero so release glides back.
     private(set) var pressedRowID: String?
 
-    @ObservationIgnored var onPositionUpdate: ((CGPoint) -> Void)?
-    @ObservationIgnored var onPositionSettle: ((CGPoint) -> Void)?
+    @PerceptionIgnored var onPositionUpdate: ((CGPoint) -> Void)?
+    @PerceptionIgnored var onPositionSettle: ((CGPoint) -> Void)?
 
-    @ObservationIgnored private let clock: SpringClock
-    @ObservationIgnored private var dragStartMouse = CGPoint.zero
-    @ObservationIgnored private var dragStartOrigin = CGPoint.zero
+    @PerceptionIgnored private let clock: SpringClock
+    @PerceptionIgnored private var dragStartMouse = CGPoint.zero
+    @PerceptionIgnored private var dragStartOrigin = CGPoint.zero
     /// Horizontal lever arm from the card's center to where the user grabbed it (-1 left edge ... +1 right edge).
-    @ObservationIgnored private var grabArmX = 0.0
-    @ObservationIgnored private var dragBounds: PaletteDragBounds?
-    @ObservationIgnored private var saveOnSettle = false
-    @ObservationIgnored private var edgeImpactPending = false
-    @ObservationIgnored private var tiltDecayTimer: Int?
-    @ObservationIgnored private var velocityX: PointerVelocity
-    @ObservationIgnored private var velocityY: PointerVelocity
+    @PerceptionIgnored private var grabArmX = 0.0
+    @PerceptionIgnored private var dragBounds: PaletteDragBounds?
+    @PerceptionIgnored private var saveOnSettle = false
+    @PerceptionIgnored private var edgeImpactPending = false
+    @PerceptionIgnored private var tiltDecayTimer: Int?
+    @PerceptionIgnored private var velocityX: PointerVelocity
+    @PerceptionIgnored private var velocityY: PointerVelocity
 
     private static let maxThrowSpeed = 2800.0
     private static let throwProjection = 0.11

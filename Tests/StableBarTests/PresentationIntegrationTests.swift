@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import Observation
+import Perception
 import SwiftUI
 import Testing
 import os
@@ -1452,10 +1452,10 @@ func popupDrawsItsOwnShadowInAWindowBehindIt(shadowColor: String?) async throws 
     let changes = OSAllocatedUnfairLock(initialState: (layout: 0, widget: 0, bar: 0))
     let bar = BarView(store: store, display: laptopDisplay, nativeDecorations: true)
     for index in 0..<100 {
-        withObservationTracking { _ = bar.body } onChange: { changes.withLock { $0.layout += 1 } }
-        withObservationTracking { for presentation in store.barPresentation.presentations.values { _ = presentation.style } }
+        withPerceptionTracking { _ = bar.body } onChange: { changes.withLock { $0.layout += 1 } }
+        withPerceptionTracking { for presentation in store.barPresentation.presentations.values { _ = presentation.style } }
             onChange: { changes.withLock { $0.widget += 1 } }
-        withObservationTracking { _ = store.barPresentation.barStyle } onChange: { changes.withLock { $0.bar += 1 } }
+        withPerceptionTracking { _ = store.barPresentation.barStyle } onChange: { changes.withLock { $0.bar += 1 } }
         store.workspaceStore.acceptMode(index.isMultiple(of: 2) ? "tailing" : "main")
     }
     let invalidations = changes.withLock { $0 }
@@ -1468,7 +1468,7 @@ func popupDrawsItsOwnShadowInAWindowBehindIt(shadowColor: String?) async throws 
     #expect([laptop.panel.drawingFrame, external.panel.drawingFrame] == framesBefore)
     let hostingLayouts = laptop.host.layoutCalls + external.host.layoutCalls - hostingBefore
     let visibility = OSAllocatedUnfairLock(initialState: 0)
-    withObservationTracking { _ = bar.body } onChange: { visibility.withLock { $0 += 1 } }
+    withPerceptionTracking { _ = bar.body } onChange: { visibility.withLock { $0 += 1 } }
     try mode.accept(ScriptOutput.read(Data(#"{"text":"Mode","hidden":false}"#.utf8)))
     #expect(visibility.withLock { $0 } == 1)
     if let output = ProcessInfo.processInfo.environment["STABLEBAR_RENDER_OUTPUT"] {
@@ -1484,7 +1484,7 @@ func popupDrawsItsOwnShadowInAWindowBehindIt(shadowColor: String?) async throws 
     }
 }
 
-@Observable @MainActor private final class Turns {
+@Perceptible @MainActor private final class Turns {
     var rows: [[String: String]] = []
 }
 
@@ -1493,14 +1493,14 @@ private struct TurnsPopup: View {
     let turns: Turns
     let block: PopupBlock
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         ScrollView {
             PopupBlockView(block: block, inheritedStyle: WidgetStyle(fontSize: 13), fields: [:],
                            context: BlockContext(lists: ["turns": turns.rows], open: { _ in }, runAction: { _, _ in }))
                 .frame(width: 300)
                 .animation(.snappy(duration: 0.35), value: turns.rows)
         }
-    }
+    } }
 }
 
 @Test @MainActor func aListThatScrollsFollowsItsEndAndShowsANewEntry() async throws {

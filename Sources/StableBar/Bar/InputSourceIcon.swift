@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -6,7 +7,7 @@ struct InputSourceIcon: View {
     let path: String
     let size: Double
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if let icon = InputSourceImages.icon(at: path) {
             Image(nsImage: icon.image)
                 .renderingMode(icon.isMask ? .template : .original)
@@ -14,7 +15,7 @@ struct InputSourceIcon: View {
                 .aspectRatio(contentMode: .fit)
                 .frame(width: size, height: size)
         }
-    }
+    } }
 }
 
 /// Input source icons by path. They are small files in the input method's bundle, so the bar reads each once.

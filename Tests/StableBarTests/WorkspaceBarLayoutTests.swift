@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Perception
 import Testing
 @testable import StableBar
 
@@ -26,7 +26,7 @@ private func workspaces(focused: String?, title: String = "zsh", monitor: Int = 
 /// Counts how often the widgets the bar lays out on `display` are invalidated while `change` runs.
 @MainActor private func invalidations(of store: BarStore, on display: BarDisplay, _ change: () -> Void) -> Int {
     let count = Count()
-    withObservationTracking { _ = store.barEditing.widgets(on: display) } onChange: { count.add() }
+    withPerceptionTracking { _ = store.barEditing.widgets(on: display) } onChange: { count.add() }
     change()
     return count.value
 }

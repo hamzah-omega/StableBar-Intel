@@ -1,5 +1,5 @@
 import AppKit
-import Observation
+import Perception
 import os
 import SwiftUI
 import Testing
@@ -147,7 +147,7 @@ import Testing
         series: ["cpu": [0.141, 0.144]]
     )
     try await confirmation("Unchanged chrome, text and displayed fields stay quiet", expectedCount: 0) { changed in
-        withObservationTracking {
+        withPerceptionTracking {
             _ = script.chrome
             _ = script.text
             _ = script.icon
@@ -169,15 +169,15 @@ import Testing
     )
     try await confirmation("Changed cpu field notifies its observer", expectedCount: 1) { cpuChanged in
         try await confirmation("Unchanged memory field and chrome stay quiet", expectedCount: 0) { otherChanged in
-            withObservationTracking { _ = script.field("cpu") } onChange: { cpuChanged() }
-            withObservationTracking { _ = script.field("memory"); _ = script.chrome } onChange: { otherChanged() }
+            withPerceptionTracking { _ = script.field("cpu") } onChange: { cpuChanged() }
+            withPerceptionTracking { _ = script.field("memory"); _ = script.chrome } onChange: { otherChanged() }
             try script.accept(cpuUpdate)
         }
     }
 
     // Direct property mutation stays in sync with slices.
     await confirmation("Direct icon mutation updates icon slice", expectedCount: 1) { iconChanged in
-        withObservationTracking { _ = script.icon } onChange: { iconChanged() }
+        withPerceptionTracking { _ = script.icon } onChange: { iconChanged() }
         script.output.icon = "bolt"
     }
     #expect(script.icon == "bolt")
@@ -240,8 +240,8 @@ import Testing
     badges.labels = ["com.spotify.client": "1", "com.tinyspeck.slackmacgap": "2"]
     await confirmation("Slack observer hears Slack change", expectedCount: 1) { slackChanged in
         await confirmation("Spotify observer ignores Slack change", expectedCount: 0) { spotifyChanged in
-            withObservationTracking { _ = badges.label(for: "com.tinyspeck.slackmacgap") } onChange: { slackChanged() }
-            withObservationTracking { _ = badges.label(for: "com.spotify.client") } onChange: { spotifyChanged() }
+            withPerceptionTracking { _ = badges.label(for: "com.tinyspeck.slackmacgap") } onChange: { slackChanged() }
+            withPerceptionTracking { _ = badges.label(for: "com.spotify.client") } onChange: { spotifyChanged() }
             badges.labels = ["com.spotify.client": "1", "com.tinyspeck.slackmacgap": "3"]
         }
     }
@@ -343,7 +343,7 @@ private final class FakeBackgroundMonitor: ChangeMonitor {
     let config = AutopilotConfiguration(enabled: true, reflexes: [])
     autopilot.configure(config, audio: AudioConfiguration())
     await confirmation("Unchanged machine leaves observers quiet", expectedCount: 0) { changed in
-        withObservationTracking { _ = autopilot.machine } onChange: { changed() }
+        withPerceptionTracking { _ = autopilot.machine } onChange: { changed() }
         autopilot.setScreenSharing(false)
     }
 }
@@ -360,7 +360,7 @@ private final class FakeBackgroundMonitor: ChangeMonitor {
     sessions.configure(configuration, active: true)
     _ = sessions.receive(request(.prompt("Fix the clock")))
     await confirmation("A tool that ran with no approval waiting leaves observers quiet", expectedCount: 0) { changed in
-        withObservationTracking { _ = sessions.sessions } onChange: { changed() }
+        withPerceptionTracking { _ = sessions.sessions } onChange: { changed() }
         _ = sessions.receive(request(.toolFinished(AgentToolCall(name: "Read", input: .object(["file_path": .string("/repo/README.md")])))))
     }
 }
@@ -369,7 +369,7 @@ private final class FakeBackgroundMonitor: ChangeMonitor {
     let milk = LaterItem(id: "1", text: "Milk", reading: LaterReading(kind: .idea, title: "Milk"), at: .now)
     let later = Later(sample: LaterContents(items: [milk]), at: .now)
     await confirmation("Typing and editing change only the popup", expectedCount: 0) { changed in
-        withObservationTracking { _ = later.items } onChange: { changed() }
+        withPerceptionTracking { _ = later.items } onChange: { changed() }
         later.type("start a 2 hour timer")
         later.beginEdit("1")
         later.change(LaterStateMachine.Edit(id: "1", title: "Oat milk", kind: .idea))
@@ -411,7 +411,7 @@ private final class FakeBackgroundMonitor: ChangeMonitor {
                               runAction: { _, _ in })
 
     try await confirmation("Tile and block tree stay quiet on series, value, sample and list churn", expectedCount: 0) { invalidated in
-        withObservationTracking {
+        withPerceptionTracking {
             _ = tile.body
             _ = blocks.body
         } onChange: { invalidated() }
@@ -425,7 +425,7 @@ private final class FakeBackgroundMonitor: ChangeMonitor {
     }
 
     try await confirmation("Changing a displayed leaf field leaves both WidgetBlocks and tile chrome quiet", expectedCount: 0) { invalidated in
-        withObservationTracking {
+        withPerceptionTracking {
             _ = blocks.body
             _ = tile.body
         } onChange: { invalidated() }
@@ -753,7 +753,7 @@ private final class BarLayoutCounter<Content: View>: NSHostingView<Content> {
     let view = CommandPaletteView(palette: palette, focusOnAppear: false, insetsForMotion: true)
 
     await confirmation("CommandPaletteView.body ignores spring and hover-light ticks", expectedCount: 0) { invalidated in
-        withObservationTracking { _ = view.body } onChange: { invalidated() }
+        withPerceptionTracking { _ = view.body } onChange: { invalidated() }
         palette.motion.hoverLight(normalizedX: 0.85)
         clock.advance(1.0 / 60)
         palette.motion.lift.to(1)
@@ -764,13 +764,13 @@ private final class BarLayoutCounter<Content: View>: NSHostingView<Content> {
     clock.advance(2.0)
 
     await confirmation("Card transform stays quiet while hover light moves across the rim", expectedCount: 0) { invalidated in
-        withObservationTracking { _ = palette.motion.cardTransform } onChange: { invalidated() }
+        withPerceptionTracking { _ = palette.motion.cardTransform } onChange: { invalidated() }
         palette.motion.hoverLight(normalizedX: 0.2)
         clock.advance(1.0 / 60)
     }
 
     await confirmation("Specular rim observes hover light movement", expectedCount: 1) { invalidated in
-        withObservationTracking { _ = palette.motion.specularX } onChange: { invalidated() }
+        withPerceptionTracking { _ = palette.motion.specularX } onChange: { invalidated() }
         palette.motion.hoverLight(normalizedX: 0.75)
         clock.advance(1.0 / 60)
     }

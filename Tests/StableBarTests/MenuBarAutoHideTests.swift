@@ -82,7 +82,7 @@ private final class AutomationDialog {
 /// recorded instead of made.
 @MainActor
 private func setupSession(configuration: String = #"{"widgets":[{"id":"clock","type":"clock","position":"right"}]}"#,
-                          menuBarHides: Bool = false, trusted: Bool = true, calendars: EKAuthorizationStatus = .fullAccess,
+                          menuBarHides: Bool = false, trusted: Bool = true, calendars: EKAuthorizationStatus = .allowed,
                           completed: Bool = false, workspaces: @escaping (WorkspaceSource?) -> WorkspaceSource = { $0 ?? .spaces },
                           _ access: @escaping (Bool) async -> MenuBarAutoHide.Access)
     throws -> (SetupSession, ThemeGalleryFixture, BarStore, () -> [Bool]) {
@@ -413,7 +413,7 @@ func setupLooksAgainForAManagerTheFirstLaunchMissed(completed: Bool, change: Str
     defer { store.stop(); fixture.close() }
     var trusted = false
     let system = SetupSystem(automationAccess: { _ in .allowed }, setMenuBarHidden: { _ in }, menuBarHides: { true },
-                             isTrusted: { trusted }, calendarAccess: { .fullAccess },
+                             isTrusted: { trusted }, calendarAccess: { .allowed },
                              defaults: UserDefaults(suiteName: "StableBarTests.\(UUID().uuidString)")!)
     let session = SetupSession(store: store, system: system)
     await session.place(.top)
@@ -434,7 +434,7 @@ func setupLooksAgainForAManagerTheFirstLaunchMissed(completed: Bool, change: Str
     store.configurationStore.reloadConfiguration()
     defer { store.stop(); fixture.close() }
     let system = SetupSystem(automationAccess: { _ in .allowed }, setMenuBarHidden: { _ in }, menuBarHides: { true },
-                             isTrusted: { trusted }, calendarAccess: { .fullAccess },
+                             isTrusted: { trusted }, calendarAccess: { .allowed },
                              defaults: UserDefaults(suiteName: "StableBarTests.\(UUID().uuidString)")!)
     let session = SetupSession(store: store, system: system)
     session.pollAccessibility()
@@ -462,7 +462,7 @@ func setupLooksAgainForAManagerTheFirstLaunchMissed(completed: Bool, change: Str
         changes.append(hidden)
         if hidden { await gate.wait() }
         hides = hidden
-    }, menuBarHides: { hides }, isTrusted: { true }, calendarAccess: { .fullAccess },
+    }, menuBarHides: { hides }, isTrusted: { true }, calendarAccess: { .allowed },
        defaults: UserDefaults(suiteName: "StableBarTests.\(UUID().uuidString)")!)
     let before = store.configurationStore.sessionEdits.count
     let session = SetupSession(store: store, system: system)
@@ -534,7 +534,7 @@ private func setupSession(changing change: @escaping (Bool) async throws -> Void
     let store = BarStore(configurationURL: fixture.url, themesDirectory: fixture.themes)
     store.configurationStore.reloadConfiguration()
     let system = SetupSystem(automationAccess: { _ in .allowed }, setMenuBarHidden: change, menuBarHides: hides,
-                             isTrusted: { true }, calendarAccess: { .fullAccess },
+                             isTrusted: { true }, calendarAccess: { .allowed },
                              defaults: UserDefaults(suiteName: "StableBarTests.\(UUID().uuidString)")!)
     return (SetupSession(store: store, system: system), fixture, store)
 }
@@ -640,7 +640,7 @@ private struct TimedOut: Error {}
     #expect(session.placementAwaitingAccess == .top)
     var changes: [Bool] = []
     let system = SetupSystem(automationAccess: { _ in .allowed }, setMenuBarHidden: { changes.append($0) },
-                             menuBarHides: { changes.last ?? false }, isTrusted: { true }, calendarAccess: { .fullAccess },
+                             menuBarHides: { changes.last ?? false }, isTrusted: { true }, calendarAccess: { .allowed },
                              defaults: UserDefaults(suiteName: "StableBarTests.\(UUID().uuidString)")!)
     let resumed = SetupSession(store: store, system: system, resume: session.resumeAfterMoving())
     try await awaitCondition { resumed.placementPhase == .placed(.top) }
@@ -655,7 +655,7 @@ private struct TimedOut: Error {}
     await session.place(.top)
     #expect(session.placementPhase == .placed(.top))
     let system = SetupSystem(automationAccess: { _ in .allowed }, setMenuBarHidden: { _ in }, menuBarHides: { false },
-                             isTrusted: { true }, calendarAccess: { .fullAccess },
+                             isTrusted: { true }, calendarAccess: { .allowed },
                              defaults: UserDefaults(suiteName: "StableBarTests.\(UUID().uuidString)")!)
     let resumed = SetupSession(store: store, system: system, resume: session.resumeAfterMoving())
     try await awaitCondition { resumed.placementPhase == .placed(.belowMenuBar) }

@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// Settings › AI assistants: the assistants on this Mac, what each needs before it answers, and the one features use by default.
@@ -5,7 +6,7 @@ struct AssistantsSettings: View {
     let editor: ConfigurationEditor
     private let assistants = Assistants.shared
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         SettingsGroup("Assistants", detail: "StableBar uses your own, with their own sign-ins.") {
             ForEach(AgentTool.allCases, id: \.self) { AssistantRow(tool: $0, assistants: assistants) }
         }
@@ -48,7 +49,7 @@ struct AssistantsSettings: View {
                 editor.helpSelection = .feedback
             }
         }
-    }
+    } }
 
     private func use(of feature: LabsFeature) -> String {
         switch feature {
@@ -84,7 +85,7 @@ private struct AssistantRow: View {
     let assistants: Assistants
     @State private var error: String?
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         SettingRow(title: tool.name, hint: error ?? hint) {
             switch assistants.statuses[tool] {
             case nil, .found: ProgressView().controlSize(.small)
@@ -94,8 +95,8 @@ private struct AssistantRow: View {
             case .missing, .disconnected, .signedOut, .broken: AssistantFixButton(tool: tool, assistants: assistants, error: $error)
             }
         }
-        .onChange(of: assistants.statuses[tool]) { error = nil }
-    }
+        .onChanged(of: assistants.statuses[tool]) { error = nil }
+    } }
 
     private var hint: String {
         switch assistants.statuses[tool] {
@@ -121,7 +122,7 @@ struct AssistantFixButton: View {
     let assistants: Assistants
     @Binding var error: String?
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         switch assistants.statuses[tool] {
         case .missing: Button("Install…") { runInTerminal(tool.installCommand) }.help("Opens your terminal with \(tool.maker)’s installer, then its sign-in")
         case .signedOut: Button("Sign in…") { runInTerminal(tool.signInCommand) }.help("Opens your terminal with \(tool.name)’s own sign-in")
@@ -133,7 +134,7 @@ struct AssistantFixButton: View {
         case .broken: Button("Check again") { assistants.retry(tool) }
         case .found, .ready, nil: EmptyView()
         }
-    }
+    } }
 
     private func runInTerminal(_ command: String) {
         do {
@@ -154,12 +155,12 @@ private struct AssistantsCheck: ViewModifier {
     let assistants: Assistants
     @Environment(\.offscreenSnapshot) private var offscreen
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         content
             .onAppear(perform: check)
             .onReceive(NotificationCenter.default.publisher(for: loginShellEnvironmentLoaded)) { _ in check() }
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in check() }
-    }
+    } }
 
     private func check() {
         if !offscreen { assistants.check() }

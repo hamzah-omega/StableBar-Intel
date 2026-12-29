@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -9,7 +10,7 @@ extension EnvironmentValues {
 struct AboutView: View {
     let update: AppUpdate?
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Form {
             Section {
                 HStack(spacing: 16) {
@@ -27,7 +28,7 @@ struct AboutView: View {
             Section { rows }
         }
         .formStyle(.grouped)
-    }
+    } }
 
     var rows: some View {
         Group {
@@ -49,7 +50,7 @@ private struct VersionRow: View {
     let update: AppUpdate?
     @Environment(\.fixedVersion) private var fixedVersion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let version = fixedVersion ?? AppVersion()
         SettingRow(title: "StableBar \(version.version ?? "version unavailable")",
                    hint: version.build.map { "\(version.channel.rawValue) · build \($0)" } ?? version.channel.rawValue) {
@@ -58,7 +59,7 @@ private struct VersionRow: View {
             }
         }
         .textSelection(.enabled)
-    }
+    } }
 }
 
 private struct UpdateSettings: View {
@@ -73,7 +74,7 @@ private struct UpdateSettings: View {
         _installsAutomatically = State(initialValue: update.updater.automaticallyDownloadsUpdates)
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if let version = update.version {
             SettingRow(title: "StableBar \(version) is available") {
                 Button(update.action, action: update.proceed).disabled(!update.canProceed)
@@ -87,7 +88,7 @@ private struct UpdateSettings: View {
                 .labelsHidden()
                 .toggleStyle(.switch)
                 .controlSize(.small)
-                .onChange(of: checksAutomatically) { update.updater.automaticallyChecksForUpdates = checksAutomatically }
+                .onChanged(of: checksAutomatically) { update.updater.automaticallyChecksForUpdates = checksAutomatically }
         }
         SettingRow(title: "Install updates automatically") {
             Toggle("Install updates automatically", isOn: $installsAutomatically)
@@ -95,7 +96,7 @@ private struct UpdateSettings: View {
                 .toggleStyle(.switch)
                 .controlSize(.small)
                 .disabled(!checksAutomatically)
-                .onChange(of: installsAutomatically) { update.updater.automaticallyDownloadsUpdates = installsAutomatically }
+                .onChanged(of: installsAutomatically) { update.updater.automaticallyDownloadsUpdates = installsAutomatically }
         }
-    }
+    } }
 }

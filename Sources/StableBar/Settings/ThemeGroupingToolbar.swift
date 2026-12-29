@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 struct ThemeGroupingToolbar: View {
@@ -10,7 +11,7 @@ struct ThemeGroupingToolbar: View {
     private enum Confirmation { case keep, reset }
     @State private var confirmation: Confirmation?
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let theme = editor.selectedTheme.name
         let paused = provenance.summary.paused
         let changes = provenance.groupingChanges
@@ -74,7 +75,7 @@ struct ThemeGroupingToolbar: View {
                  ? "Copy \(theme)’s groups to your bar and pause its automatic grouping. Switching themes will keep the widgets together. Their appearance still follows the theme."
                  : "Remove your changes to \(theme)’s grouping rules and widget assignments. Colors and styles stay as they are.")
         }
-    }
+    } }
 }
 
 struct GroupChangesButton: View {
@@ -87,7 +88,7 @@ struct GroupChangesButton: View {
     let memberships: [String: GroupProvenance.Membership]
     @State private var showing = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button { showing.toggle() } label: {
             HStack(spacing: 4) {
                 Text(label)
@@ -103,7 +104,7 @@ struct GroupChangesButton: View {
         .popover(isPresented: $showing, arrowEdge: .bottom) {
             details
         }
-    }
+    } }
 
     var details: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -169,7 +170,7 @@ struct GroupChangesButton: View {
 struct GroupingHelpButton: View {
     @State private var showing = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button { showing.toggle() } label: {
             Image(systemName: "questionmark.circle")
                 .font(.system(size: 15))
@@ -193,5 +194,5 @@ struct GroupingHelpButton: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(16)
         }
-    }
+    } }
 }

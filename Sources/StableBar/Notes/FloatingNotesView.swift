@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// The floating notes card: the note's title and place in the list, the note itself, and the keys that work in it. It
@@ -11,7 +12,7 @@ struct FloatingNotesView: View {
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.undoManager) private var undoManager
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let look = palette.look
         let machine = notes.machine
         let shape = RoundedRectangle(cornerRadius: look.cornerRadius, style: .continuous)
@@ -60,8 +61,8 @@ struct FloatingNotesView: View {
         .opacity(notes.presented ? 1 - (reduced ? 0.2 * notes.edgePush : 0) : 0)
         .scaleEffect(x: scale - (reduced ? 0 : 0.02 * notes.edgePush), y: scale)
         .onAppear { focused = focusOnAppear }
-        .onChange(of: notes.presented) { if notes.presented { focused = true } }
+        .onChanged(of: notes.presented) { if notes.presented { focused = true } }
         // The editor's undo would otherwise apply the typing of the note shown before to this one.
-        .onChange(of: machine.note?.id) { undoManager?.removeAllActions() }
-    }
+        .onChanged(of: machine.note?.id) { undoManager?.removeAllActions() }
+    } }
 }

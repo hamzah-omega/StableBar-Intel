@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -10,7 +11,7 @@ struct MenuBarAutoHideSettings: View {
     /// The change that waits for Automation access to System Events; it applies once access is allowed.
     @State private var awaitingAccess: Bool?
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         SettingRow(title: "Automatically hide the menu bar",
                    hint: "The macOS setting that lets the bar take the menu bar’s place on the top edge. macOS asks once to let StableBar control System Events.") {
             Toggle("Automatically hide the menu bar", isOn: Binding(get: { isOn }, set: { change($0) }))
@@ -42,7 +43,7 @@ struct MenuBarAutoHideSettings: View {
         if let error {
             Text(error).font(.callout).foregroundStyle(.red).textSelection(.enabled)
         }
-    }
+    } }
 
     private func change(_ hidden: Bool) {
         changing = true

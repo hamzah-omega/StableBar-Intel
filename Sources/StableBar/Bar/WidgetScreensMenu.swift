@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -7,7 +8,7 @@ struct WidgetScreensMenu: View {
     let screen: ScreenKind
     let set: ([String: ConfigurationValue]) -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let displays = NSScreen.screens.map(BarDisplay.init)
         let shown = ScreenKind.allCases.filter { widget.enabled && $0.shows(widget.display, among: displays, activeID: store.appWatcher.activeDisplayID) }
         let choice = widget.enabled ? WidgetScreenChoice(widget.display) : nil
@@ -28,7 +29,7 @@ struct WidgetScreensMenu: View {
         }
         Divider()
         item("Hidden everywhere", isOn: !widget.enabled || choice == .several && shown.isEmpty) { set(["enabled": .bool(false)]) }
-    }
+    } }
 
     private func item(_ title: String, isOn: Bool, action: @escaping () -> Void) -> some View {
         Toggle(title, isOn: Binding(get: { isOn }, set: { _ in action() }))

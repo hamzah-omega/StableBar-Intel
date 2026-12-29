@@ -1,10 +1,10 @@
 import Foundation
-import Observation
+import Perception
 
 /// StableBar's crashes from the last 30 days, read from the reports macOS keeps, and its unexpected quits from the quit
 /// history. StableBar stores only which crashes the user has seen or dismissed; the reports stay where macOS wrote them,
 /// and macOS removes old ones itself.
-@MainActor @Observable
+@MainActor @Perceptible
 final class CrashReports {
     nonisolated static let window: TimeInterval = 30 * 24 * 60 * 60
     nonisolated static let folders: [URL] = {
@@ -24,11 +24,11 @@ final class CrashReports {
     private var found: [CrashReport] = []
     private var seenThrough: Date
     private var dismissed: Set<String>
-    @ObservationIgnored private let directories: [URL]
-    @ObservationIgnored private let defaults: UserDefaults
-    @ObservationIgnored private let now: @Sendable () -> Date
-    @ObservationIgnored private let quitHistory: QuitHistory
-    @ObservationIgnored private var quitGeneration = 0
+    @PerceptionIgnored private let directories: [URL]
+    @PerceptionIgnored private let defaults: UserDefaults
+    @PerceptionIgnored private let now: @Sendable () -> Date
+    @PerceptionIgnored private let quitHistory: QuitHistory
+    @PerceptionIgnored private var quitGeneration = 0
 
     init(directories: [URL] = CrashReports.folders, defaults: UserDefaults = .standard, quitHistory: QuitHistory = .none,
          now: @escaping @Sendable () -> Date = { Date() }) {

@@ -1,8 +1,8 @@
-import Observation
+import Perception
 
 /// One widget's resolved style and presence, observed per widget so one widget's update doesn't
 /// invalidate the views of the others.
-@MainActor @Observable
+@MainActor @Perceptible
 final class WidgetPresentation {
     private(set) var style = ResolvedWidgetStyle(base: WidgetStyle())
     private(set) var screenStyles: [String: ResolvedWidgetStyle] = [:]
@@ -19,12 +19,12 @@ final class WidgetPresentation {
     /// Fields from the latest output's `temporary`, shown over the widget's own until they expire.
     private(set) var temporaryFields: [String: String]?
     /// The `temporary` that shows.
-    @ObservationIgnored private var temporary: TemporaryOutput?
+    @PerceptionIgnored private var temporary: TemporaryOutput?
     /// The number of the last output `show` was given.
-    @ObservationIgnored private var shownOutput = 0
-    @ObservationIgnored private(set) var expiry: Task<Void, Never>?
+    @PerceptionIgnored private var shownOutput = 0
+    @PerceptionIgnored private(set) var expiry: Task<Void, Never>?
     /// What a `temporary` output's duration runs on; tests set a clock they advance themselves.
-    @ObservationIgnored var clock: any Clock<Duration> = ContinuousClock()
+    @PerceptionIgnored var clock: any Clock<Duration> = ContinuousClock()
 
     /// Assigns only what changed: equal assignments must not invalidate the widget's views. With a
     /// `visibility` animation, a change of `hidden` animates the widget in or out.

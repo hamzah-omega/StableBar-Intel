@@ -1,21 +1,21 @@
 import AppKit
-import Observation
+import Perception
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class AppWatcher: NSObject {
     weak var store: BarStore?
     var activeApp = NSWorkspace.shared.frontmostApplication
     var activeDisplayID = 1
     /// The app whose menus the macOS menu bar shows, which App menus and the Apple menu follow, and how the bar
     /// hears that it changed: the returned object keeps the observation alive.
-    @ObservationIgnored var menuBarApp: () -> NSRunningApplication? = { NSWorkspace.shared.menuBarOwningApplication }
-    @ObservationIgnored var observeMenuBarApp: (@escaping @MainActor () -> Void) -> AnyObject = { changed in
+    @PerceptionIgnored var menuBarApp: () -> NSRunningApplication? = { NSWorkspace.shared.menuBarOwningApplication }
+    @PerceptionIgnored var observeMenuBarApp: (@escaping @MainActor () -> Void) -> AnyObject = { changed in
         NSWorkspace.shared.observe(\.menuBarOwningApplication) { _, _ in MainActor.assumeIsolated { changed() } }
     }
     private var menuBarAppObservation: AnyObject?
     /// How the bar hears that an app started or quit. macOS posts no notification for a menu bar app, so this watches the
     /// running apps instead, without the helpers that can't have a menu bar item.
-    @ObservationIgnored var observeRunningApps: (@escaping @MainActor () -> Void) -> AnyObject = { changed in
+    @PerceptionIgnored var observeRunningApps: (@escaping @MainActor () -> Void) -> AnyObject = { changed in
         NSWorkspace.shared.observe(\.runningApplications, options: [.old, .new]) { _, change in
             let apps = (change.newValue ?? []) + (change.oldValue ?? [])
             guard apps.contains(where: { $0.activationPolicy != .prohibited }) else { return }
@@ -23,10 +23,10 @@ final class AppWatcher: NSObject {
         }
     }
     private var runningAppsObservation: AnyObject?
-    @ObservationIgnored private var menuBarItemsObserver: MenuBarItemsObserver?
-    @ObservationIgnored private var menuBarItemsRead: Task<Void, Never>?
-    @ObservationIgnored private var contextRefresh: Task<Void, Never>?
-    @ObservationIgnored private var refresh = FrontAppRefreshStateMachine()
+    @PerceptionIgnored private var menuBarItemsObserver: MenuBarItemsObserver?
+    @PerceptionIgnored private var menuBarItemsRead: Task<Void, Never>?
+    @PerceptionIgnored private var contextRefresh: Task<Void, Never>?
+    @PerceptionIgnored private var refresh = FrontAppRefreshStateMachine()
 
     func start() {
         NSWorkspace.shared.notificationCenter.addObserver(

@@ -1,7 +1,7 @@
 import AppKit
-import Observation
+import Perception
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class ConfigurationStore {
     weak var store: BarStore?
     /// The main configuration: the shared bar of every screen setup without its own.
@@ -27,7 +27,7 @@ final class ConfigurationStore {
     private var normalComposition: (configuration: Configuration, loader: ConfigurationLoader)?
     private var triedTheme: (choice: ThemeChoice, edits: [ConfigurationEdit], loader: ConfigurationLoader)?
     /// Reading the configuration takes a moment on the main thread, too long for every app that comes forward.
-    @ObservationIgnored private var compositions = ProfileCompositions()
+    @PerceptionIgnored private var compositions = ProfileCompositions()
     let configurationWatcher = ConfigurationWatcher()
     private(set) var reloadTask: Task<Void, Never>?
 

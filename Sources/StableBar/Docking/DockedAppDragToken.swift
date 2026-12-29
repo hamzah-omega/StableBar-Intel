@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -5,7 +6,7 @@ import SwiftUI
 /// holds on to it, whole with a minus badge once it tears loose, and gone in a puff when it's let go there.
 @MainActor
 final class DockedAppDragToken {
-    @MainActor @Observable
+    @MainActor @Perceptible
     final class Model {
         let icon: NSImage
         var pull = 0.0
@@ -78,7 +79,7 @@ private struct DockedAppDragTokenView: View {
     let model: DockedAppDragToken.Model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let torn = model.torn
         let puffing = model.puffing
         let opacity = puffing ? 0 : torn ? 1 : model.shown ? 0.22 + 0.38 * model.pull : 0
@@ -110,14 +111,14 @@ private struct DockedAppDragTokenView: View {
         .animation(reduceMotion ? .easeOut(duration: 0.12) : .spring(response: 0.24, dampingFraction: 0.58), value: torn)
         .animation(.easeOut(duration: reduceMotion ? 0.12 : 0.2), value: puffing)
         .animation(.easeOut(duration: 0.12), value: model.shown)
-    }
+    } }
 }
 
 /// Wisps flung out from where an undocked app's icon was let go.
 private struct DockedAppPuff: View {
     @State private var spread = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         ZStack {
             ForEach(0..<9, id: \.self) { index in
                 let angle = Double(index) / 9 * 2 * .pi + 0.3
@@ -132,5 +133,5 @@ private struct DockedAppPuff: View {
             }
         }
         .onAppear { withAnimation(.easeOut(duration: 0.4)) { spread = true } }
-    }
+    } }
 }

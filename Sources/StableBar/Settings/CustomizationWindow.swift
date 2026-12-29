@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -151,14 +152,14 @@ enum CustomizationSection: String, Identifiable {
 
 struct SettingsView: View {
     let store: BarStore
-    @Bindable var editor: ConfigurationEditor
+    @Perception.Bindable var editor: ConfigurationEditor
     @State var applicationMove: ApplicationMoveController? = ApplicationMoveController()
     @State var storePictures = StorePictures()
     @State private var optionHeld = false
     @State private var flagsMonitor: Any?
     @State private var highlightedResult = 0
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         GeometryReader { geometry in
             let compact = geometry.size.width < 900
             HStack(spacing: 0) {
@@ -212,14 +213,14 @@ struct SettingsView: View {
             optionHeld = false
             storePictures.stop()
         }
-        .onChange(of: editor.section) {
+        .onChanged(of: editor.section) {
             editor.finishEditing()
             if editor.section != .packages { editor.selectedPackageID = nil }
             if ![.appearance, .packages].contains(editor.section) { storePictures.stop() }
         }
-        .onChange(of: store.configuration?.widgets.map(\.id)) { editor.keepSelection() }
-        .onChange(of: editor.search) { highlightedResult = 0 }
-    }
+        .onChanged(of: store.configuration?.widgets.map(\.id)) { editor.keepSelection() }
+        .onChanged(of: editor.search) { highlightedResult = 0 }
+    } }
 
     @ViewBuilder private var page: some View {
         switch editor.section {
@@ -331,14 +332,14 @@ struct SettingsView: View {
 }
 
 private struct SettingsNavigation: View {
-    @Bindable var editor: ConfigurationEditor
+    @Perception.Bindable var editor: ConfigurationEditor
     let compact: Bool
     @Binding var highlightedResult: Int
     @Environment(BarStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var searching: Bool
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if compact {
             HStack {
                 Menu {
@@ -393,7 +394,7 @@ private struct SettingsNavigation: View {
             .frame(width: 200)
             .background(SettingsPalette.sidebar)
         }
-    }
+    } }
 
     private func open(_ section: CustomizationSection) {
         editor.finishEditing()
@@ -512,8 +513,8 @@ private struct SettingsNavigation: View {
                 let results = editor.searchResults
                 if highlightedResult < results.count { editor.showSetting(results[highlightedResult]) }
             }
-            .onKeyPress(.downArrow) { moveHighlight(1) }
-            .onKeyPress(.upArrow) { moveHighlight(-1) }
+            .onKeyDown(.downArrow) { moveHighlight(1) }
+            .onKeyDown(.upArrow) { moveHighlight(-1) }
             .background { Button("") { searching = true }.keyboardShortcut("f").hidden() }
     }
 
@@ -529,7 +530,7 @@ private struct SettingsSearchResults: View {
     let editor: ConfigurationEditor
     @Binding var highlightedResult: Int
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let results = editor.searchResults
         VStack(alignment: .leading, spacing: 0) {
             if results.isEmpty {
@@ -545,7 +546,7 @@ private struct SettingsSearchResults: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
         .overlay(RoundedRectangle(cornerRadius: 10).pixelBorder(SettingsPalette.groupBorder))
         .shadow(color: .black.opacity(0.25), radius: 14, y: 8)
-    }
+    } }
 }
 
 private struct SearchResultRow: View {
@@ -553,7 +554,7 @@ private struct SearchResultRow: View {
     let highlighted: Bool
     let select: () -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button(action: select) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(result.title)
@@ -567,7 +568,7 @@ private struct SearchResultRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-    }
+    } }
 }
 
 extension WidgetPosition {
@@ -850,9 +851,9 @@ struct OverrideRow<Control: View>: View {
     var sourceDetails: PropertySourceView? = nil
     @ViewBuilder let control: Control
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         SettingRow(title: title, property: sourceDetails?.property, source: source, reset: reset) { control }
-    }
+    } }
 }
 
 struct TokenPicker: View {
@@ -867,7 +868,7 @@ struct TokenPicker: View {
         })
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Picker("Color", selection: selection) {
             ForEach(themeTokens, id: \.name) { Text($0.title).tag($0.name) }
             if let token, !themeTokens.contains(where: { $0.name == token }) { Text(token).tag(token) }
@@ -876,14 +877,14 @@ struct TokenPicker: View {
         }
         .labelsHidden()
         .fixedSize()
-    }
+    } }
 }
 
 struct ColorWells: View {
     let color: HexColor?
     let set: (ConfigurationValue) -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let shown = color ?? HexColor(0)
         Image(systemName: "sun.max").foregroundStyle(.secondary)
         ColorPicker("Light", selection: Binding(get: { HexColor(shown.light).color }, set: {
@@ -897,7 +898,7 @@ struct ColorWells: View {
         }))
         .labelsHidden()
         .help("Color in the dark appearance")
-    }
+    } }
 }
 
 private func rgba(_ color: Color) -> UInt32 {

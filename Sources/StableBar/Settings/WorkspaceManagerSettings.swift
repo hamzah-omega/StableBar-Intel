@@ -1,4 +1,4 @@
-import Observation
+import Perception
 import SwiftUI
 
 extension EnvironmentValues {
@@ -33,12 +33,12 @@ final class WorkspaceManagerLookup {
 }
 
 /// Runs `WorkspaceManagerScan`'s scans, off the main actor.
-@MainActor @Observable
+@MainActor @Perceptible
 final class WorkspaceManagerFinder {
     private(set) var scan = WorkspaceManagerScan()
-    @ObservationIgnored private var task: Task<Void, Never>?
-    @ObservationIgnored private let lookup: WorkspaceManagerLookup
-    @ObservationIgnored private var observations: [NotificationObservation] = []
+    @PerceptionIgnored private var task: Task<Void, Never>?
+    @PerceptionIgnored private let lookup: WorkspaceManagerLookup
+    @PerceptionIgnored private var observations: [NotificationObservation] = []
 
     init(lookup: WorkspaceManagerLookup = .installed, notifications: NotificationCenter = .default) {
         self.lookup = lookup
@@ -95,7 +95,7 @@ struct WorkspaceManagerSettings: View {
         [Supported managers](https://github.com/stablebox/StableBar/blob/main/docs/widgets.md#workspace-managers)
         """)) ?? AttributedString("Only window managers found on this Mac are listed.")
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let source = editor.store.configuration?.workspaceSource ?? .aerospace
         let sections = WorkspaceManagerOption.sections(found: finder.scan.found, configured: source)
         let selected = sections.joined().first { $0.source == source } ?? .spaces
@@ -129,5 +129,5 @@ struct WorkspaceManagerSettings: View {
                 .foregroundStyle(SettingsPalette.warning)
                 .groupRow()
         }
-    }
+    } }
 }

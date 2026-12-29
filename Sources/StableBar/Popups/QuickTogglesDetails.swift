@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 extension EnvironmentValues {
@@ -45,7 +46,7 @@ struct QuickTogglesDetails: View {
         _lastPickedColor = State(initialValue: toggles.pickedColor)
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let shown = tiles.filter(isShown)
         VStack(alignment: .leading, spacing: 10) {
             ForEach(groups(of: shown), id: \.self) { group in
@@ -73,7 +74,7 @@ struct QuickTogglesDetails: View {
             }
             await toggles.follow(includeBluetooth: tiles.contains(.bluetooth))
         }
-        .onChange(of: bluetooth) { _, output in
+        .onChanged(of: bluetooth) { _, output in
             guard tiles.contains(.bluetooth) else { return }
             toggles.showBluetoothDevices()
             toggles.reconcileBluetooth(from: output)
@@ -81,10 +82,10 @@ struct QuickTogglesDetails: View {
         .onDisappear {
             toggles.closeBluetoothDevices()
         }
-        .onChange(of: toggles.bluetoothAccess) { _, access in
+        .onChanged(of: toggles.bluetoothAccess) { _, access in
             if access == .denied { explainsBluetooth = true }
         }
-    }
+    } }
 
     /// The groups of `shown`, in the order their first tile comes.
     private func groups(of shown: [QuickTile]) -> [QuickTile.Group] {
@@ -389,7 +390,7 @@ struct QuickTogglesDetails: View {
                 }
             }
         }
-        .onChange(of: toggles.pickedColor) { _, color in
+        .onChanged(of: toggles.pickedColor) { _, color in
             if let color { lastPickedColor = color }
         }
     }
@@ -748,7 +749,7 @@ private struct ResolutionButton: View {
         _turn = State(initialValue: Spring(expanded ? 180 : 0, role: .press, epsilon: 0.1))
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button(action: action) {
             HStack(spacing: 3) {
                 Text(verbatim: label).monospacedDigit()
@@ -758,10 +759,10 @@ private struct ResolutionButton: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressButtonStyle())
-        .onChange(of: expanded) { _, expanded in
+        .onChanged(of: expanded) { _, expanded in
             withAnimation(nil) { turn.to(expanded ? 180 : 0) }
         }
-    }
+    } }
 }
 
 /// A wide toggle's name and what it's doing, which opens its details, with a chevron that says so.
@@ -791,7 +792,7 @@ private struct PillLabel: View {
         _turn = State(initialValue: Spring(expanded ? 180 : 0, role: .press, epsilon: 0.1))
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button(action: action) {
             HStack(spacing: 4) {
                 VStack(alignment: .leading, spacing: 1) {
@@ -821,11 +822,11 @@ private struct PillLabel: View {
         .disabled(!expandable)
         .accessibilityLabel(title).accessibilityValue(statusSuffix.map { "\(status) \($0.text)" } ?? status)
         .modifier(FocusRing(cornerRadius: radius))
-        .onChange(of: expanded) { _, expanded in
+        .onChanged(of: expanded) { _, expanded in
             // With motion off the spring jumps, which mustn't take on the ease the expand runs under.
             withAnimation(nil) { turn.to(expanded ? 180 : 0) }
         }
-    }
+    } }
 }
 
 /// A setting as a switch: its symbol and one-line name, tinted with the theme's accent while it's on. A tint keeps the
@@ -838,7 +839,7 @@ private struct Chip: View {
     let action: () -> Void
     @State private var hovered = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button(action: action) {
             HStack(spacing: 5) {
                 Image(systemName: tile.symbol).font(.system(size: 12, weight: .semibold)).frame(width: 14)
@@ -858,7 +859,7 @@ private struct Chip: View {
         .onHover { hovered = $0 }
         .accessibilityLabel(tile.help).accessibilityValue(on ? "On" : "Off").accessibilityAddTraits(.isToggle)
         .modifier(FocusRing(cornerRadius: radius))
-    }
+    } }
 }
 
 /// A tool's round button, which never stays on: a checkmark shows for a moment once it's done. It shows only its symbol,
@@ -871,7 +872,7 @@ private struct ToolButton: View {
     let hover: (String, NSView, Bool) -> Void
     let action: () -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button(action: action) {
             RoundFace(symbol: done ? "checkmark" : tile.symbol, active: false, size: 34, appearance: appearance)
                 .opacity(busy ? 0.4 : 1)
@@ -881,7 +882,7 @@ private struct ToolButton: View {
         .disabled(busy)
         .modifier(BarTooltip(text: tile.title, hover: hover))
         .modifier(FocusRing(cornerRadius: min(appearance.cornerRadius, 17)))
-    }
+    } }
 }
 
 /// Shows `text` in StableBar's tooltip under the view while the pointer rests on it, as the bar's widgets do: an app
@@ -892,12 +893,12 @@ struct BarTooltip: ViewModifier {
     let hover: (String, NSView, Bool) -> Void
     @State private var anchor = NSView()
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         content
             .background(MenuAnchor(view: anchor))
             .onHover { hover(text, anchor, $0) }
             .onDisappear { hover(text, anchor, false) }
-    }
+    } }
 }
 
 /// A spinner drawn by SwiftUI. AppKit's, like any AppKit view in the panel, would draw what comes after it in layers of
@@ -906,7 +907,7 @@ private struct Spinner: View {
     var size = 10.0
     @Environment(\.fixedDate) private var fixedDate
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         TimelineView(.animation(paused: fixedDate != nil)) { context in
             Circle().trim(from: 0, to: 0.7)
                 .stroke(style: StrokeStyle(lineWidth: max(size / 7, 1.2), lineCap: .round))
@@ -915,7 +916,7 @@ private struct Spinner: View {
                 .opacity(0.6)
         }
         .accessibilityLabel("In progress")
-    }
+    } }
 }
 
 /// Keep awake's duration choices with a spring pill that leads with its front edge and can be dragged across durations.
@@ -946,7 +947,7 @@ private struct KeepAwakeDurationControl: View {
         chosen.flatMap { until in choices.firstIndex { $0.until == until } }
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let press = PressSink.look(amount: model.press.value, depth: 0.05, feel: SpringClock.shared.feel)
         let inner = max(radius - 2, 0)
         HStack(spacing: 2) {
@@ -1010,15 +1011,15 @@ private struct KeepAwakeDurationControl: View {
                 choose(choices[i].until)
             }
         })
-        .focusable(interactions: .activate)
+        .focusableControl(.activate)
         .modifier(FocusRing(cornerRadius: radius))
-        .onKeyPress(keys: [.leftArrow, .rightArrow]) { press in
+        .onKeyDown(keys: [.leftArrow, .rightArrow]) { press in
             let current = selectedIndex ?? (press.key == .rightArrow ? -1 : choices.count)
             let next = min(max(current + (press.key == .rightArrow ? 1 : -1), 0), choices.count - 1)
             select(next)
             return .handled
         }
-        .onChange(of: selectedIndex) { old, index in
+        .onChanged(of: selectedIndex) { old, index in
             if let index {
                 if old == nil {
                     model.place(index, haptic: false)
@@ -1032,7 +1033,7 @@ private struct KeepAwakeDurationControl: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Keep awake duration")
-    }
+    } }
 
     private func select(_ i: Int) {
         guard choices.indices.contains(i) else { return }
@@ -1056,7 +1057,7 @@ private struct NetworkRow: View {
     let appearance: WidgetAppearance
     let select: () -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if current {
             row.accessibilityElement(children: .combine).accessibilityValue("Connected")
         } else {
@@ -1070,7 +1071,7 @@ private struct NetworkRow: View {
             .accessibilityValue(network.secure ? "Secured" : "")
             .modifier(FocusRing(cornerRadius: radius))
         }
-    }
+    } }
 
     private var row: some View {
         HStack(spacing: 8) {
@@ -1104,7 +1105,7 @@ private struct BluetoothDeviceRow: View {
     @State private var hovered = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let pillRadius = min(radius, 6)
         let actionLabel = device.connected ? "Disconnect" : "Connect"
         let pillForeground: Color = if hovered && !disabled {
@@ -1200,7 +1201,7 @@ private struct BluetoothDeviceRow: View {
         .accessibilityValue(accessibilityValue)
         .accessibilityHint(pending ? "In progress" : disabled ? "Busy" : actionLabel)
         .modifier(FocusRing(cornerRadius: radius))
-    }
+    } }
 
     private var accessibilityValue: String {
         guard device.connected else { return "Not Connected" }
@@ -1215,7 +1216,7 @@ struct AccentButton: View {
     let appearance: WidgetAppearance
     let action: () -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button(action: action) {
             Text(title).font(.system(size: 12, weight: .medium)).foregroundStyle(appearance.accentText)
                 .padding(.horizontal, 10).padding(.vertical, 4)
@@ -1224,5 +1225,5 @@ struct AccentButton: View {
         }
         .buttonStyle(PressButtonStyle())
         .modifier(FocusRing(cornerRadius: appearance.cornerRadius))
-    }
+    } }
 }

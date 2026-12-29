@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import ApplicationServices
 import os
@@ -7,7 +8,7 @@ import os
 /// `DockedAppStateMachine` decides.
 /// It watches which app is in front, apps quitting and displays changing, and offers the docked apps to the command
 /// palette, the drop zone and Autopilot.
-@MainActor @Observable
+@MainActor @Perceptible
 final class DockedApps {
     static var shared = DockedApps()
 
@@ -25,49 +26,49 @@ final class DockedApps {
     /// The docked apps' bundle IDs, which the workspace widgets leave out, since a docked app lives in its station.
     private(set) var bundleIDs: [String] = []
     /// The apps' names, by entry ID.
-    @ObservationIgnored private var names: [String: String] = [:]
-    @ObservationIgnored weak var store: BarStore?
+    @PerceptionIgnored private var names: [String: String] = [:]
+    @PerceptionIgnored weak var store: BarStore?
     /// The apps' icons on each display's bar, which a reveal hangs the window under.
-    @ObservationIgnored private var anchors: [String: [WeakView]] = [:]
-    @ObservationIgnored private var observers: [(center: NotificationCenter, token: NSObjectProtocol)] = []
-    @ObservationIgnored private var keyMonitor: Any?
-    @ObservationIgnored private var reveals: [String: Task<Void, Never>] = [:]
-    @ObservationIgnored private var tucks: [String: Task<Void, Never>] = [:]
+    @PerceptionIgnored private var anchors: [String: [WeakView]] = [:]
+    @PerceptionIgnored private var observers: [(center: NotificationCenter, token: NSObjectProtocol)] = []
+    @PerceptionIgnored private var keyMonitor: Any?
+    @PerceptionIgnored private var reveals: [String: Task<Void, Never>] = [:]
+    @PerceptionIgnored private var tucks: [String: Task<Void, Never>] = [:]
     /// Entries whose active reveal has already activated the docked app.
-    @ObservationIgnored private var revealActivated: Set<String> = []
+    @PerceptionIgnored private var revealActivated: Set<String> = []
     /// Entries that lost focus to another app after activation while still revealing.
-    @ObservationIgnored private var revealingLostFocus: Set<String> = []
+    @PerceptionIgnored private var revealingLostFocus: Set<String> = []
     /// State of an in-flight cancelable tuck so bouncing back to the docked app or leaving its workspace can react cleanly.
-    @ObservationIgnored private var tuckingState: [String: TuckingState] = [:]
+    @PerceptionIgnored private var tuckingState: [String: TuckingState] = [:]
     /// The windows out, watched for resize/move/minimize/close, by entry ID.
-    @ObservationIgnored private var resizeObservers: [String: DockedWindowObserver] = [:]
+    @PerceptionIgnored private var resizeObservers: [String: DockedWindowObserver] = [:]
     /// The observers starting, each with its own token, so only the latest start for a window takes effect.
-    @ObservationIgnored private var startingResizeObservers: [String: UUID] = [:]
+    @PerceptionIgnored private var startingResizeObservers: [String: UUID] = [:]
     /// The exact revealed window and its AeroSpace workspace, by entry ID.
-    @ObservationIgnored private var trackedWindows: [String: TrackedWindow] = [:]
+    @PerceptionIgnored private var trackedWindows: [String: TrackedWindow] = [:]
     /// The window last minimized for each entry, so the next reveal restores it even if the app has another window.
-    @ObservationIgnored private var minimizedWindows: [String: TrackedWindow] = [:]
+    @PerceptionIgnored private var minimizedWindows: [String: TrackedWindow] = [:]
     /// Debounced move inspections after a revealed window moves, tokenized so stale results never overwrite a newer state.
-    @ObservationIgnored private var moveChecks: [String: (token: UUID, task: Task<Void, Never>)] = [:]
+    @PerceptionIgnored private var moveChecks: [String: (token: UUID, task: Task<Void, Never>)] = [:]
     /// Whether any move notification in the current debounce window happened during a mouse drag, by entry ID.
-    @ObservationIgnored private var moveWasDrag: [String: Bool] = [:]
+    @PerceptionIgnored private var moveWasDrag: [String: Bool] = [:]
     /// Workspace-change checks against AeroSpace, tokenized so stale snapshots never act after returning to a workspace.
-    @ObservationIgnored private var workspaceChecks: [String: (token: UUID, task: Task<Void, Never>)] = [:]
+    @PerceptionIgnored private var workspaceChecks: [String: (token: UUID, task: Task<Void, Never>)] = [:]
     /// Pending visibility query from the standalone AeroSpace watcher, tokenized so older replies never cancel newer ones.
-    @ObservationIgnored private var watcherQuery: (token: UUID, task: Task<Void, Never>)?
+    @PerceptionIgnored private var watcherQuery: (token: UUID, task: Task<Void, Never>)?
     /// Monotonic counter incremented on every AeroSpace workspace-visibility snapshot to reject superseded async checks.
-    @ObservationIgnored private var workspaceEpoch: UInt64 = 0
+    @PerceptionIgnored private var workspaceEpoch: UInt64 = 0
     /// Last set of visible AeroSpace workspaces reported to `DockedApps`, when AeroSpace workspace tracking is active.
-    @ObservationIgnored private var lastVisibleWorkspaces: Set<String>?
+    @PerceptionIgnored private var lastVisibleWorkspaces: Set<String>?
     /// The sizes waiting to be kept, by entry ID.
-    @ObservationIgnored private var sizeSaves: [String: SizeSave] = [:]
+    @PerceptionIgnored private var sizeSaves: [String: SizeSave] = [:]
     /// A toggle or reveal waiting for a size to be kept, by entry ID, which a tuck or another click drops.
-    @ObservationIgnored private var waitingRequests: [String: UUID] = [:]
+    @PerceptionIgnored private var waitingRequests: [String: UUID] = [:]
     /// Moving tucked windows back to where they were out, by entry ID.
-    @ObservationIgnored private var homings: [String: Task<Void, Never>] = [:]
-    @ObservationIgnored private var broughtBack = BroughtBackStateMachine()
+    @PerceptionIgnored private var homings: [String: Task<Void, Never>] = [:]
+    @PerceptionIgnored private var broughtBack = BroughtBackStateMachine()
     /// Token identifying the latest `.outWentAway` event so an older async window-count reply cannot clear a newer one.
-    @ObservationIgnored private var broughtBackToken: UUID?
+    @PerceptionIgnored private var broughtBackToken: UUID?
     /// Last user-facing status/error note for a docked app, such as missing Accessibility access.
     private(set) var lastNotice: String?
 

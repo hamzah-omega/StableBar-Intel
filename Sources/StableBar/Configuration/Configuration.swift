@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import os
 import SwiftUI
@@ -411,7 +412,7 @@ private struct StyledShadow: ViewModifier {
     let appearance: WidgetAppearance?
     @Environment(\.offscreenSnapshot) private var offscreen
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         // Without an appearance, a clear shadow keeps the view structure: switching branches would rebuild the content.
         // NSView.cacheDisplay, which draws offscreen snapshots, turns a shadow's vertical offset upside down.
         let y = appearance?.shadowOffsetY ?? 0
@@ -420,7 +421,7 @@ private struct StyledShadow: ViewModifier {
                        radius: hasShadow ? (appearance?.shadowRadius ?? 0) : 0,
                        x: hasShadow ? (appearance?.shadowOffsetX ?? 0) : 0,
                        y: hasShadow ? (offscreen ? -y : y) : 0)
-    }
+    } }
 }
 
 let fontWeights: [(name: String, weight: Font.Weight)] = [

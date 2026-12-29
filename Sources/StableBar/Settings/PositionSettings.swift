@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 struct PositionSettings<Global: View>: View {
@@ -7,7 +8,7 @@ struct PositionSettings<Global: View>: View {
 
     private var store: BarStore { editor.store }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let bar = editor.fields(["bar"], on: screen, values: editor.values("bar", on: screen))
         let position = (screen.map { store.configuration?.bar(on: $0) } ?? store.configuration?.bar)?.position ?? .top
         VStack(alignment: .leading, spacing: 0) {
@@ -37,5 +38,5 @@ struct PositionSettings<Global: View>: View {
                 .searchTarget(SettingsSearchResult.barVisibility.id)
             }
         }
-    }
+    } }
 }

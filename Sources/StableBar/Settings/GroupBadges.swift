@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// Where a group comes from, for the stage, widget list and inspector.
@@ -71,7 +72,7 @@ struct GroupOriginDot: View {
     let origin: GroupOrigin
     var size: CGFloat = 7
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Group {
             if origin.dashed {
                 Circle().pixelBorder(origin.tint, style: StrokeStyle(lineWidth: 1.5, dash: [1.5, 1.2]))
@@ -81,7 +82,7 @@ struct GroupOriginDot: View {
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
-    }
+    } }
 }
 
 /// A group's look in miniature: its background, corners, border and the sheen of Liquid Glass.
@@ -92,7 +93,7 @@ struct MiniPillSwatch: View {
     var height: CGFloat = 13
     @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let radius = min(CGFloat(style.cornerRadius ?? 0) * height / 26, height / 2)
         let shape = RoundedRectangle(cornerRadius: radius)
         let visible = style.background?.isVisible(in: colorScheme) ?? false
@@ -111,7 +112,7 @@ struct MiniPillSwatch: View {
             }
             .frame(width: width, height: height)
             .accessibilityHidden(true)
-    }
+    } }
 }
 
 /// Lays its children out in rows, wrapping to the next row when one doesn't fit.

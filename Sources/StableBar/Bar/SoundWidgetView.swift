@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// The Sound widget without a `layout` of its own, while hover controls open inline: its icon, with the volume for a
@@ -27,7 +28,7 @@ struct SoundWidgetView: View {
     /// Whether the slider opens before the icon: on the right of the bar, which grows to the left.
     static func opensBeforeIcon(_ position: WidgetPosition) -> Bool { position == .right }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let volume = store.widgetScripts.scripts[widget.id]?.value("volume")
         let expanded = volume != nil && (barExpansion.map { $0 == .granted } ?? (store.barPresentation.presentations[widget.id]?.expandedDisplays.contains(monitor) == true))
         let appearance = WidgetAppearance(style.inherited, defaults: WidgetStyle())
@@ -49,9 +50,9 @@ struct SoundWidgetView: View {
             }
         }
         .onPreferenceChange(ControlEditingPreference.self) { dragging = $0 }
-        .onChange(of: hovered || dragging) { _, open in expand(open) }
+        .onChanged(of: hovered || dragging) { _, open in expand(open) }
         .onDisappear { expand(false) }
-    }
+    } }
 
     private func expand(_ open: Bool) {
         guard !measuring, moreWidgetsAnchor == nil else { return }
@@ -75,7 +76,7 @@ struct VolumeSlider: View {
     private static let slider = PopupBlock(content: .slider(title: "Volume", source: "volume", minimum: 0, maximum: 1,
                                                           step: 0.01, endStop: nil, action: .set(.volume)))
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if let volume = store.widgetScripts.scripts[widget.id]?.value("volume") {
             let shown = level ?? volume
             let appearance = WidgetAppearance(style.inherited, defaults: WidgetStyle())
@@ -119,10 +120,10 @@ struct VolumeSlider: View {
             .font(appearance.font)
             .foregroundStyle(appearance.foreground)
             // Keyboard and VoiceOver changes set the volume without a drag, so only a drag keeps its value over the source's.
-            .onChange(of: volume) { if !dragging { level = nil } }
+            .onChanged(of: volume) { if !dragging { level = nil } }
             .preference(key: ControlEditingPreference.self, value: dragging)
         }
-    }
+    } }
 
     private func set(_ volume: Double) {
         level = volume

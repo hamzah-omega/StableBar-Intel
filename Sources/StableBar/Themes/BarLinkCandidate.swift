@@ -1,7 +1,7 @@
 import AppKit
-import Observation
+import Perception
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class BarLinkCandidate {
     enum State: Equatable { case ready, trying, used, failed(String) }
     enum Action { case tryOnBar(ScreenKind?), use(ScreenKind?, everyBar: Bool, configurationURL: URL) }

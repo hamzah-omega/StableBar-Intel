@@ -1,7 +1,7 @@
 import AppKit
-import Observation
+import Perception
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class ConfigurationEditor {
     let store: BarStore
     let gallery: ThemeGallery
@@ -66,8 +66,8 @@ final class ConfigurationEditor {
     var searchTarget: String?
     /// The group a page scrolled to for `searchTarget`, which flashes until Settings clears it.
     var searchHighlight: String?
-    @ObservationIgnored private let endEditing: () -> Void
-    @ObservationIgnored private var endingEditing = false
+    @PerceptionIgnored private let endEditing: () -> Void
+    @PerceptionIgnored private var endingEditing = false
     var error: String? {
         get { history.error }
         set { history.error = newValue }

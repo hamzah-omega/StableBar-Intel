@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -18,10 +19,10 @@ struct WidgetDragRow<Content: View>: View {
     var doubleClick: (() -> Void)?
     @ViewBuilder let content: () -> Content
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         // The sidebar determines wrapping and row height. A hosting view's intrinsic width can extend past the scroll bar.
         content().overlay { DragSurface(row: self) }
-    }
+    } }
 
     private struct DragSurface: NSViewRepresentable {
         let row: WidgetDragRow

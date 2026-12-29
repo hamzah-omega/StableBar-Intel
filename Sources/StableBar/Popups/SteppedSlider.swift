@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// A slider's steps, and whether a tick under each would stay apart from the next.
@@ -60,14 +61,14 @@ struct SteppedSlider<Label: View>: View {
         return !steps.ticksFit(width: width - labelWidth)
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Group {
             if plain {
                 Slider(value: Binding(get: { value }, set: { value = steps.stepped($0) }), in: range) {
                     measuredLabel
                 } onEditingChanged: { onEditingChanged($0) }
                 // Without a step, both would move it a twentieth of its range.
-                .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { press in
+                .onKeyDown(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { press in
                     move(forward: press.key == .rightArrow || press.key == .upArrow)
                     return .handled
                 }
@@ -83,7 +84,7 @@ struct SteppedSlider<Label: View>: View {
             }
         }
         .onGeometryChange(for: Double.self) { $0.size.width } action: { width = $0 }
-    }
+    } }
 
     /// The label beside the track, which takes its width from the track. Hidden labels aren't laid out.
     private var measuredLabel: some View {

@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 @preconcurrency import ApplicationServices
 import CoreLocation
@@ -15,7 +16,7 @@ struct SourcePermissionList: View {
     @State private var error: String?
     @Environment(\.macOSVersion) private var macOSVersion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         ForEach(permissions, id: \.self) { permission in
             HStack(alignment: .firstTextBaseline, spacing: 7) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -25,14 +26,14 @@ struct SourcePermissionList: View {
                 Spacer(minLength: 12)
                 switch permission.privacyPane {
                 case "Privacy_Calendars":
-                    if calendarAccess == .fullAccess {
+                    if calendarAccess == .allowed {
                         allowed
                     } else if calendarAccess == .notDetermined {
                         Button("Allow…") {
                             requestingCalendar = true
                             Task {
                                 do {
-                                    _ = try await EKEventStore().requestFullAccessToEvents()
+                                    _ = try await EKEventStore().requestCalendarAccess()
                                     error = nil
                                 } catch {
                                     self.error = errorMessage(error)
@@ -86,7 +87,7 @@ struct SourcePermissionList: View {
         if let error {
             Text(error).font(.callout).foregroundStyle(.red).textSelection(.enabled)
         }
-    }
+    } }
 
     private var allowed: some View {
         SettingsCheck("Allowed")

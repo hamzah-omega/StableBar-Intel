@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// A described widget: how it looks, every change asked for, what it runs, and whether it's on the bar.
@@ -56,7 +57,7 @@ struct DescribedWidgetPage: View {
         holdsOption && !asksForChange && active?.manifest.version != shown?.manifest.version ? active : nil
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let motion: Animation = reduceMotion ? .easeOut(duration: 0.15) : .snappy(duration: 0.25)
         VStack(spacing: 0) {
             SettingsPageHeader(shown?.manifest.name ?? described.building.name ?? "New widget",
@@ -105,7 +106,7 @@ struct DescribedWidgetPage: View {
             }
         }
         .task(id: active?.manifest.versionKey) { if let active { await library.loadPreview(active.manifest) } }
-        .onChange(of: id, initial: true) {
+        .onChanged(of: id, initial: true) {
             // One that stopped shows what's on the bar, until it has a fix.
             chosen = script?.error == nil || described.hasFix(for: id!) ? nil : active?.manifest.version
             if case let .answered(request, _) = described.machine.mode, request.changing?.id == id { chosen = request.changing?.version }
@@ -113,7 +114,7 @@ struct DescribedWidgetPage: View {
             // Read what someone else wrote before it's on the bar.
             readsScript = active == nil && shown?.request.isShared == true
         }
-        .onChange(of: described.machine.mode) { _, mode in
+        .onChanged(of: described.machine.mode) { _, mode in
             if case let .answered(request, _) = mode, request.changing?.id == id {
                 change = ""
                 chosen = request.changing?.version
@@ -138,7 +139,7 @@ struct DescribedWidgetPage: View {
         } message: { _ in
             Text("The widget’s other versions stay. This can’t be undone.")
         }
-    }
+    } }
 
     // MARK: The preview
 
@@ -434,7 +435,7 @@ struct DescribedWidgetPage: View {
                     .padding(10)
                 }
                 .frame(height: 260)
-                .onChange(of: version.manifest.version, initial: true) {
+                .onChanged(of: version.manifest.version, initial: true) {
                     if let first = lines.firstIndex(where: { $0.change != nil }) { proxy.scrollTo(first, anchor: .center) }
                 }
             }
@@ -595,7 +596,7 @@ private struct DescribedWidgetVersionRow: View {
 
     private var request: DescribedWidgetRequest { version.request }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Button(action: show) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -636,7 +637,7 @@ private struct DescribedWidgetVersionRow: View {
         .contextMenu { actions }
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.12), value: hovering)
-    }
+    } }
 
     @ViewBuilder private var actions: some View {
         Button(putOnBar, action: use).disabled(isOnBar)

@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// Labs › Drop zone: whether dragging to the top of the screen opens the overlay, and defaults for image, PDF, video
@@ -6,7 +7,7 @@ struct DropZoneSettings: View {
     let editor: ConfigurationEditor
     private var store: BarStore { editor.store }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let values = (try? store.effectiveDocument["dropZone"]?.decoded([String: ConfigurationValue].self)) ?? [:]
         let zone = StyleFields(store: store, path: "dropZone", values: values,
                                set: { editor.change(ConfigurationEdit(action: .dropZone, properties: $0)) },
@@ -73,5 +74,5 @@ struct DropZoneSettings: View {
                      hint: persistenceHint)
         shelf.toggle("Remove after dragging out", "autoRemoveAfterDrag", default: false,
                      hint: "Clears unpinned items from the shelf once you drop them into another app.")
-    }
+    } }
 }

@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -10,7 +11,7 @@ struct ScrollingText: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.measuringBarWidths) private var measuring
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         // As wide as the text, or as the offered width when the text is wider, so a short text
         // leaves no gap after it within a block's maxWidth.
         Text(text)
@@ -19,7 +20,7 @@ struct ScrollingText: View {
             .hidden()
             .background {
                 GeometryReader { geometry in
-                    Color.clear.onChange(of: geometry.size.width, initial: true) { textWidth = geometry.size.width }
+                    Color.clear.onChanged(of: geometry.size.width, initial: true) { textWidth = geometry.size.width }
                 }
             }
             .frame(minWidth: 0, alignment: .leading)
@@ -36,7 +37,7 @@ struct ScrollingText: View {
                 }
             }
             .clipped()
-    }
+    } }
 }
 
 private struct ScrollingTextLayer: NSViewRepresentable {

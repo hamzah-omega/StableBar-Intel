@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import CryptoKit
 import UniformTypeIdentifiers
@@ -141,7 +142,7 @@ private struct PersistedShelfItem: Codable {
 
 /// The drop zone's shelf: what was dropped on it this session, pinned items first then newest first, with optional
 /// per-configuration persistence for pinned items and single-step undo for interactive removal or clear.
-@MainActor @Observable
+@MainActor @Perceptible
 final class DropShelfStore {
     static var shared = DropShelfStore()
     static let limit = 50
@@ -179,42 +180,42 @@ final class DropShelfStore {
     private(set) var undoState: UndoState?
     /// What went wrong with the pinned items on disk, until a later attempt succeeds.
     private(set) var persistenceError: String?
-    @ObservationIgnored let folder: URL
-    @ObservationIgnored private let moveFile: @Sendable (URL, URL) throws -> Void
-    @ObservationIgnored private(set) var persistenceFolder: URL?
-    @ObservationIgnored var persistPinned = true
+    @PerceptionIgnored let folder: URL
+    @PerceptionIgnored private let moveFile: @Sendable (URL, URL) throws -> Void
+    @PerceptionIgnored private(set) var persistenceFolder: URL?
+    @PerceptionIgnored var persistPinned = true
     /// Files created by StableBar itself, so cleanup never touches user-owned files.
-    @ObservationIgnored private var ownedFiles: Set<URL> = []
+    @PerceptionIgnored private var ownedFiles: Set<URL> = []
     /// Owned files auto-removed after drag-out, kept on disk until StableBar quits so receiving apps can finish reading/uploading.
-    @ObservationIgnored private var retainedUntilQuitFiles: Set<URL> = []
+    @PerceptionIgnored private var retainedUntilQuitFiles: Set<URL> = []
     /// Pinned file records whose volume/path wasn't available at launch, preserved across saves so they aren't lost.
-    @ObservationIgnored private var unavailablePinnedRecords: [PersistedShelfItem] = []
-    @ObservationIgnored private var undoSnapshot: UndoSnapshot?
-    @ObservationIgnored private var undoCommitTask: Task<Void, Never>?
-    @ObservationIgnored private var promotionTasks: [UUID: Task<Void, Never>] = [:]
-    @ObservationIgnored private var promotionTokens: [UUID: UUID] = [:]
+    @PerceptionIgnored private var unavailablePinnedRecords: [PersistedShelfItem] = []
+    @PerceptionIgnored private var undoSnapshot: UndoSnapshot?
+    @PerceptionIgnored private var undoCommitTask: Task<Void, Never>?
+    @PerceptionIgnored private var promotionTasks: [UUID: Task<Void, Never>] = [:]
+    @PerceptionIgnored private var promotionTokens: [UUID: UUID] = [:]
     /// Reserved destination URLs in `Pinned/` for in-flight promotions, so `shutdown` can adopt a move that finished
     /// before its main-actor continuation ran.
-    @ObservationIgnored private var pendingPromotionDestinations: [UUID: URL] = [:]
+    @PerceptionIgnored private var pendingPromotionDestinations: [UUID: URL] = [:]
     /// Destinations adopted synchronously during shutdown so a cancelled promotion task's late continuation won't delete them.
-    @ObservationIgnored private var adoptedPromotionURLs: Set<URL> = []
+    @PerceptionIgnored private var adoptedPromotionURLs: Set<URL> = []
     /// Monotonic addition order per item ID, so PDF merges and image-to-PDF follow drop order even when items are pinned.
-    @ObservationIgnored private var insertionOrder: [UUID: UInt64] = [:]
-    @ObservationIgnored private var nextInsertionOrder: UInt64 = 0
-    @ObservationIgnored private var loadedPersistenceFolder: URL?
+    @PerceptionIgnored private var insertionOrder: [UUID: UInt64] = [:]
+    @PerceptionIgnored private var nextInsertionOrder: UInt64 = 0
+    @PerceptionIgnored private var loadedPersistenceFolder: URL?
     /// Folder whose existing `pinned.json` failed to load, blocking automatic saves from overwriting or deleting it.
-    @ObservationIgnored private var loadFailedFolder: URL?
-    @ObservationIgnored private var loadError: String?
-    @ObservationIgnored private var saveError: String?
+    @PerceptionIgnored private var loadFailedFolder: URL?
+    @PerceptionIgnored private var loadError: String?
+    @PerceptionIgnored private var saveError: String?
     /// Why saved pins are still on disk though persistence is off.
-    @ObservationIgnored private var removalError: String?
+    @PerceptionIgnored private var removalError: String?
     /// Where a list of pins that couldn't be read went when persistence was turned off.
-    @ObservationIgnored private var unreadableListNote: String?
-    @ObservationIgnored private var failedPromotionErrors: [UUID: String] = [:]
+    @PerceptionIgnored private var unreadableListNote: String?
+    @PerceptionIgnored private var failedPromotionErrors: [UUID: String] = [:]
     /// Called after `items` changes, with whether the shelf now holds any items.
-    @ObservationIgnored var onItemsChange: (@MainActor (Bool) -> Void)?
+    @PerceptionIgnored var onItemsChange: (@MainActor (Bool) -> Void)?
     /// Called when loading, promoting, saving or deleting pinned items fails, with the message to show on screen.
-    @ObservationIgnored var onPersistenceError: (@MainActor (String) -> Void)?
+    @PerceptionIgnored var onPersistenceError: (@MainActor (String) -> Void)?
 
     init(folder: URL = FileManager.default.temporaryDirectory
         .appending(path: "StableBar Shelf", directoryHint: .isDirectory)

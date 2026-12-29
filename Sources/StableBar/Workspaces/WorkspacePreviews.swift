@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 @preconcurrency import ScreenCaptureKit
 import SwiftUI
@@ -279,7 +280,7 @@ final class WorkspacePreviews {
         }
         preview.hovered = nil
         flow?.letGo(card: panel!)
-        withAnimation(motion.close, completionCriteria: .logicallyComplete) {
+        withAnimation(motion.close, settles: 0.35) {
             preview.presented = false
         } completion: { [weak self] in
             if self?.closes == close { self?.send(.hidden) }
@@ -333,7 +334,7 @@ final class WorkspacePreviews {
 
 /// What a preview shows: its workspace's windows, the captures that take their app icons' place as they arrive, and
 /// the windows' sizes, which shape their tiles. Each preview has its own, so one opening again starts empty.
-@MainActor @Observable
+@MainActor @Perceptible
 final class WorkspacePreview {
     var workspace: Workspace
     private(set) var thumbnails: [Int: NSImage]

@@ -1,4 +1,4 @@
-import Observation
+import Perception
 
 /// The workspaces a widget shows on one display.
 struct WorkspaceFilter: Hashable {
@@ -43,13 +43,13 @@ struct WorkspaceFilter: Hashable {
 /// What the bar's layout reads from the workspaces: the focused workspace's monitor, and whether a display has
 /// workspaces to show. Both change far less often than the workspaces, so reading them doesn't lay out every
 /// widget on every display again for each switch, focus change or window title.
-@MainActor @Observable
+@MainActor @Perceptible
 final class WorkspaceLayout {
     private(set) var focusedMonitor: Int?
     /// A copy of the workspaces that views don't observe.
-    @ObservationIgnored private var workspaces: [Workspace] = []
+    @PerceptionIgnored private var workspaces: [Workspace] = []
     /// One flag per filter asked about, so a change invalidates only the widgets that use that filter.
-    @ObservationIgnored private var emptiness: [WorkspaceFilter: WorkspaceEmptiness] = [:]
+    @PerceptionIgnored private var emptiness: [WorkspaceFilter: WorkspaceEmptiness] = [:]
 
     func update(_ workspaces: [Workspace]) {
         self.workspaces = workspaces
@@ -70,7 +70,7 @@ final class WorkspaceLayout {
     }
 }
 
-@MainActor @Observable
+@MainActor @Perceptible
 private final class WorkspaceEmptiness {
     var isEmpty: Bool
 

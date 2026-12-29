@@ -1,7 +1,7 @@
 import AppKit
-import Observation
+import Perception
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class BarPresentation {
     private struct PreparedWidget {
         let widget: WidgetConfiguration
@@ -25,12 +25,12 @@ final class BarPresentation {
     private(set) var barStyle = WidgetStyle()
     private(set) var screenBarStyles: [String: WidgetStyle] = [:]
     /// Precomputed from `store.configuration` in `preparePresentations()`, which must be called whenever `configuration` changes.
-    @ObservationIgnored private var prepared: PreparedConfiguration?
-    @ObservationIgnored private var cachedOverrides = OrderedStyleOverrides(widgets: [], output: { _ in nil })
-    @ObservationIgnored private var cachedScreenOverrides: [String: OrderedStyleOverrides] = [:]
-    @ObservationIgnored private var widgetsWithGlobalOverrides: Set<String> = []
-    @ObservationIgnored private var widgetsWithOutputMode: Set<String> = []
-    @ObservationIgnored private var lastWorkspaceConfigure: (source: WorkspaceSource, workspaces: Bool, mode: Bool)?
+    @PerceptionIgnored private var prepared: PreparedConfiguration?
+    @PerceptionIgnored private var cachedOverrides = OrderedStyleOverrides(widgets: [], output: { _ in nil })
+    @PerceptionIgnored private var cachedScreenOverrides: [String: OrderedStyleOverrides] = [:]
+    @PerceptionIgnored private var widgetsWithGlobalOverrides: Set<String> = []
+    @PerceptionIgnored private var widgetsWithOutputMode: Set<String> = []
+    @PerceptionIgnored private var lastWorkspaceConfigure: (source: WorkspaceSource, workspaces: Bool, mode: Bool)?
 
     init(store: BarStore) {
         self.store = store

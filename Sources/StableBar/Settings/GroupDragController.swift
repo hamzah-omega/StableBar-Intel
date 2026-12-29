@@ -1,16 +1,16 @@
 import AppKit
-import Observation
+import Perception
 
 /// Follows one drag on Settings' bar stage and list with `GroupDragStateMachine`: it hears where the pointer is, runs the
 /// dwell timer the machine asks for, taps the trackpad when a fusion arms and says what the drop does.
-@MainActor @Observable
+@MainActor @Perceptible
 final class GroupDragController {
     typealias Machine = GroupDragStateMachine
 
     private(set) var machine = Machine()
     /// The token of the payload whose drag the machine follows.
-    @ObservationIgnored private var token: UUID?
-    @ObservationIgnored private var dwell: Task<Void, Never>?
+    @PerceptionIgnored private var token: UUID?
+    @PerceptionIgnored private var dwell: Task<Void, Never>?
 
     var subject: Machine.Subject? {
         if case let .dragging(subject, _, _, _) = machine.phase { subject } else { nil }

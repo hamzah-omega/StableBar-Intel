@@ -2,7 +2,7 @@ import CoreAudio
 import CoreLocation
 import EventKit
 import Foundation
-import Observation
+import Perception
 import os
 import SwiftUI
 import Testing
@@ -19,7 +19,7 @@ private func scriptOutput(_ json: String) throws -> ScriptOutput {
     var updates = 0
     script.onUpdate = { updates += 1 }
     try await confirmation("Nothing a view reads changes", expectedCount: 0) { changed in
-        withObservationTracking { _ = script.output; _ = script.error; _ = script.samples } onChange: { changed() }
+        withPerceptionTracking { _ = script.output; _ = script.error; _ = script.samples } onChange: { changed() }
         try script.accept(repeated)
     }
     #expect(updates == 0)
@@ -28,7 +28,7 @@ private func scriptOutput(_ json: String) throws -> ScriptOutput {
     #expect(script.error == nil)
     #expect(updates == 1)
     try await confirmation("A changed output invalidates the widget", expectedCount: 1) { changed in
-        withObservationTracking { _ = script.output } onChange: { changed() }
+        withPerceptionTracking { _ = script.output } onChange: { changed() }
         try script.accept(scriptOutput(#"{"text":"41%","icon":"cpu","fields":{"load":"low"},"menu":[{"title":"Open"}]}"#))
     }
     #expect(updates == 2)
@@ -42,8 +42,8 @@ private func scriptOutput(_ json: String) throws -> ScriptOutput {
     script.onUpdate = { updates += 1 }
     try await confirmation("The history gains a sample", expectedCount: 1) { sampled in
         try await confirmation("The output and the error stay as they are", expectedCount: 0) { changed in
-            withObservationTracking { _ = script.samples } onChange: { sampled() }
-            withObservationTracking { _ = script.output; _ = script.error } onChange: { changed() }
+            withPerceptionTracking { _ = script.samples } onChange: { sampled() }
+            withPerceptionTracking { _ = script.output; _ = script.error } onChange: { changed() }
             try script.accept(reading)
         }
     }
@@ -52,7 +52,7 @@ private func scriptOutput(_ json: String) throws -> ScriptOutput {
     for _ in 0..<70 { try script.accept(reading) }
     #expect(script.samples == Array(repeating: 0.5, count: 60))
     try await confirmation("A full history of equal samples stays as it is", expectedCount: 0) { changed in
-        withObservationTracking { _ = script.samples } onChange: { changed() }
+        withPerceptionTracking { _ = script.samples } onChange: { changed() }
         try script.accept(reading)
     }
     for index in 0..<70 { try script.accept(ScriptOutput(text: "reading", value: Double(index) / 100)) }
@@ -195,7 +195,7 @@ func awaitCondition(_ condition: () -> Bool, sourceLocation: SourceLocation = #_
     #expect(script.error == "Offline")
     #expect(updates == 1)
     try await confirmation("A repeated failure changes nothing a view reads", expectedCount: 0) { changed in
-        withObservationTracking { _ = script.error; _ = script.output } onChange: { changed() }
+        withPerceptionTracking { _ = script.error; _ = script.output } onChange: { changed() }
         script.refresh(ScriptEvent(sender: "again"))
         try await awaitCondition { source.started == 2 }
         source.emit?(.output(.failure(CommandFailure(message: "Offline"))))

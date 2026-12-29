@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -120,14 +121,14 @@ struct LaterFieldPicture: View {
     let foreground: Color
     let accent: Color
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let isEmpty = draft?.text.isEmpty != false
         Text(isEmpty ? AttributedString(placeholder) : text(draft!))
             .font(.system(size: fontSize))
             .foregroundStyle(foreground.opacity(isEmpty ? 0.4 : 1))
             .lineLimit(6)
             .frame(maxWidth: .infinity, alignment: .leading)
-    }
+    } }
 
     private func text(_ draft: LaterStateMachine.Draft) -> AttributedString {
         var text = AttributedString(draft.text)

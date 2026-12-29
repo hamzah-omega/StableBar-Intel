@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -11,7 +12,7 @@ struct UninstallSettings: View {
         _uninstall = State(initialValue: UninstallController(store: store))
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         SettingRow(title: "Uninstall StableBar",
                    hint: UninstallSystem.isAvailable ? "Put back the macOS settings StableBar changed, remove what it added, then move it to the Trash."
                        : "Uninstall works from StableBar.app.") {
@@ -23,14 +24,14 @@ struct UninstallSettings: View {
         .sheet(isPresented: Binding(get: { uninstall.flow.isPresented }, set: { if !$0 { uninstall.send(.cancel) } })) {
             UninstallSheet(controller: uninstall)
         }
-    }
+    } }
 }
 
 /// Settings' uninstall: reads this Mac when the sheet opens and performs what `UninstallFlow` decides.
-@MainActor @Observable
+@MainActor @Perceptible
 final class UninstallController {
     private(set) var flow: UninstallFlow
-    @ObservationIgnored private weak var store: BarStore?
+    @PerceptionIgnored private weak var store: BarStore?
 
     init(store: BarStore?, flow: UninstallFlow = UninstallFlow()) {
         self.store = store
@@ -86,7 +87,7 @@ struct UninstallSheet: View {
 
     private var snapshot: UninstallSnapshot { controller.flow.snapshot }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let phase = controller.flow.phase
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 14) {
@@ -110,7 +111,7 @@ struct UninstallSheet: View {
         .frame(width: 520)
         .background(SettingsPalette.background)
         .interactiveDismissDisabled(phase != .confirming)
-    }
+    } }
 
     @ViewBuilder private var confirmation: some View {
         Text("Uninstall StableBar?").font(.system(size: 17, weight: .semibold))
@@ -202,7 +203,7 @@ struct UninstallSheet: View {
 private struct UninstallStepLabelStyle: LabelStyle {
     var warning = false
 
-    func makeBody(configuration: LabelStyleConfiguration) -> some View {
+    func makeBody(configuration: LabelStyleConfiguration) -> some View { WithPerceptionTracking {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             configuration.icon
                 .font(.system(size: 11, weight: .semibold))
@@ -210,5 +211,5 @@ private struct UninstallStepLabelStyle: LabelStyle {
                 .frame(width: 14)
             configuration.title
         }
-    }
+    } }
 }

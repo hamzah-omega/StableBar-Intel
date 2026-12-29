@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -135,7 +136,7 @@ struct SliderDetent: Equatable {
 
 /// The fill's motion: it jumps to the pointer while one drags, bows an end stop's notch before it breaks through,
 /// carries a flick on to the wall, and stretches past an end and springs back.
-@Observable @MainActor
+@Perceptible @MainActor
 final class FilledSliderModel {
     let motion: SliderMotion
     /// Extra width while the fill hits a wall, which is gone as it springs back.
@@ -145,8 +146,8 @@ final class FilledSliderModel {
     /// The hairline of an end stop's notch.
     let hairline: NotchHairline
     /// The bar the fill is drawn in, which `stretch` measures against.
-    @ObservationIgnored var track: FilledSliderTrack?
-    @ObservationIgnored private let clock: SpringClock
+    @PerceptionIgnored var track: FilledSliderTrack?
+    @PerceptionIgnored private let clock: SpringClock
 
     init(clock: SpringClock = .shared) {
         self.clock = clock
@@ -221,18 +222,18 @@ final class FilledSliderModel {
 struct FilledSliderStretch: ViewModifier {
     let model: FilledSliderModel?
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         let stretch = model?.stretch ?? 0
         let press = model?.press.value ?? 0
         let travel = model?.travel ?? 0
         let dim = PressSink.look(amount: press, depth: 0, feel: SpringClock.shared.feel).opacity
-        content.opacity(dim).visualEffect { view, geometry in
-            let scale = FilledSliderTrack.stretchScale(stretch, width: geometry.size.width)
+        content.opacity(dim).frameEffect { view, frame in
+            let scale = FilledSliderTrack.stretchScale(stretch, width: frame.width)
             // Only swell vertically on press so the fill edge stays locked to the pointer while dragging.
             return view.scaleEffect(x: scale.x, y: scale.y * (1 + 0.08 * press * travel),
                                     anchor: stretch < 0 ? .trailing : .leading)
         }
-    }
+    } }
 }
 
 /// A filled slider's block, box and all, which holds the slider's motion so the box stretches with the fill, since the
@@ -240,9 +241,9 @@ struct FilledSliderStretch: ViewModifier {
 struct FilledSliderBox: ViewModifier {
     @State private var model = FilledSliderModel()
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         content.environment(model).modifier(FilledSliderStretch(model: model))
-    }
+    } }
 }
 
 /// A slider drawn as a bar in the block's style rather than macOS's control: its background is the track, the
@@ -290,7 +291,7 @@ struct FilledSlider: View {
         FilledSliderTrack(width: 0, height: 0, minimum: minimum, maximum: maximum, step: step, endStop: endStop != nil)
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let radius = min(appearance.cornerRadius, height / 2)
         GeometryReader { geometry in
             let track = FilledSliderTrack(width: geometry.size.width, height: height, minimum: minimum, maximum: maximum,
@@ -340,14 +341,14 @@ struct FilledSlider: View {
                     Image(systemName: icon, variableValue: level)
                         .font(.system(size: appearance.iconSize))
                         .foregroundStyle(appearance.accentText)
-                        .contentTransition(.symbolEffect(.replace))
+                        .replacesSymbol()
                         .frame(width: track.cap, height: height)
                         .accessibilityHidden(true)
                 }
             }
             .frame(width: geometry.size.width, height: height, alignment: .topLeading)
-            .onChange(of: track, initial: true) { _, track in model.track = track }
-            .onChange(of: track.fillWidth(for: shown), initial: true) { _, rest in model.place(rest) }
+            .onChanged(of: track, initial: true) { _, track in model.track = track }
+            .onChanged(of: track.fillWidth(for: shown), initial: true) { _, rest in model.place(rest) }
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0)
                 .updating($dragging) { _, active, _ in active = true }
@@ -380,9 +381,9 @@ struct FilledSlider: View {
         .frame(height: height)
         // Drawn on its own, the slider stretches by itself.
         .modifier(FilledSliderStretch(model: boxModel == nil ? ownModel : nil))
-        .focusable(interactions: .activate)
+        .focusableControl(.activate)
         .modifier(FocusRing { FocusRingShape(shape: RoundedRectangle(cornerRadius: radius + 4)) })
-        .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { press in
+        .onKeyDown(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { press in
             commit(steps.stop(after: shown, forward: press.key == .rightArrow || press.key == .upArrow))
             return .handled
         }
@@ -396,9 +397,9 @@ struct FilledSlider: View {
             @unknown default: break
             }
         }
-        .onChange(of: value) { if !editing { dragged = nil } }
+        .onChanged(of: value) { if !editing { dragged = nil } }
         // A drag that ended without `onEnded` was cancelled: drop its value rather than keep showing it.
-        .onChange(of: dragging) { _, active in
+        .onChanged(of: dragging) { _, active in
             if !active, editing {
                 editing = false
                 dragged = nil
@@ -407,7 +408,7 @@ struct FilledSlider: View {
             }
         }
         .preference(key: ControlEditingPreference.self, value: editing)
-    }
+    } }
 
     func spoken(_ stop: FilledSliderTrack.Stop) -> String {
         switch stop {

@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Perception
 
 let savedThemeBarProperties: Set<String> = [
     "height", "margin", "marginHorizontal", "marginVertical", "inset", "spacing", "background", "style", "divider", "notchWidth", "notchSpacing", "fillNotch",
@@ -54,7 +54,7 @@ func removingGroupMembers(from theme: [String: ConfigurationValue]) -> [String: 
     return removing(theme)
 }
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class ThemeGallery {
     private let store: BarStore
     private let client: PackageStoreClient
@@ -62,7 +62,7 @@ final class ThemeGallery {
     private let loadPreview: @Sendable (ThemeChoice, URL?) throws -> ThemePreview
     private var generation = 0
     private var editsError: String?
-    @ObservationIgnored private(set) var refreshTask: Task<Void, Never>?
+    @PerceptionIgnored private(set) var refreshTask: Task<Void, Never>?
     /// Store entry `key` → its downloaded theme. Store cards' previews, progress and errors use the same keys.
     private var downloaded: [String: ThemeChoice] = [:]
     private var entries: [PackageIndex.Entry] = []

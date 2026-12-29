@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import Observation
+import Perception
 import Testing
 @testable import StableBar
 
@@ -70,7 +70,7 @@ private func modeConfiguration(_ json: String) throws -> Configuration {
     store.setPopupVisibleWidget("plain", anchor: anchor)
     let bar = BarView(store: store, display: BarDisplay(id: 1, isBuiltIn: false, isMain: true, notch: nil))
     await confirmation("plain style, ownership and layout remain valid", expectedCount: 0) { changed in
-        withObservationTracking { _ = plain.style; _ = plain.popupAnchor; _ = bar.body } onChange: { changed() }
+        withPerceptionTracking { _ = plain.style; _ = plain.popupAnchor; _ = bar.body } onChange: { changed() }
         store.workspaceStore.acceptMode("tailing")
     }
     #expect(store.barPresentation.barStyle.borderEdges == .all)

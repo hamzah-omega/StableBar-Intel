@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -24,7 +25,7 @@ struct PackageDetailView: View {
     @State private var showingCommands = false
 
     /// Its sections, for a Form the caller draws them in.
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let manifest = draft.inspection.manifest
         Group {
             Section {} header: { confirmations(top) }
@@ -42,7 +43,7 @@ struct PackageDetailView: View {
             }
         }
         .disabled(!reviewingWithOthers && (draft.working || library.updating.contains(manifest.id)))
-    }
+    } }
 
     /// Its header, what it runs and needs, what it does and, in the Store, its tabs.
     private var top: some View {
@@ -487,7 +488,7 @@ struct StoreItemHeader<Actions: View>: View {
     @ViewBuilder let actions: Actions
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         // In a narrow window the actions go under the name rather than cut it short.
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 12) {
@@ -500,7 +501,7 @@ struct StoreItemHeader<Actions: View>: View {
                 buttons
             }
         }
-    }
+    } }
 
     private var buttons: some View {
         HStack(spacing: 8) {
@@ -531,7 +532,7 @@ struct StoreTile: View {
     let symbol: String
     let category: WidgetCategory?
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let tint: Color = switch category {
         case .apps?: .blue
         case .system?: .green
@@ -547,7 +548,7 @@ struct StoreTile: View {
             .frame(width: 48, height: 48)
             .background(tint.opacity(0.16), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
             .accessibilityHidden(true)
-    }
+    } }
 }
 
 /// Why something in the Store didn't work.
@@ -556,10 +557,10 @@ struct StoreErrorLabel: View {
 
     init(_ error: String) { self.error = error }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
             .font(.callout).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
-    }
+    } }
 }
 
 /// A short fact on a Store item's page, such as what it runs or needs.
@@ -570,7 +571,7 @@ struct StoreChip: View {
     let symbol: String
     var tone = Tone.plain
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let color: Color = switch tone {
         case .good: SettingsPalette.success
         case .caution: SettingsPalette.warning
@@ -586,14 +587,14 @@ struct StoreChip: View {
         .frame(height: 22)
         .background(tone == .plain ? AnyShapeStyle(SettingsPalette.control) : AnyShapeStyle(color.opacity(0.13)),
                     in: RoundedRectangle(cornerRadius: 6))
-    }
+    } }
 }
 
 struct PackageTag: View {
     let title: String
     let tint: Color
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Text(title)
             .font(.system(size: 10.5, weight: .semibold))
             .foregroundStyle(tint)
@@ -601,7 +602,7 @@ struct PackageTag: View {
             .frame(height: 17)
             .background(tint.opacity(0.15), in: RoundedRectangle(cornerRadius: 5))
             .fixedSize()
-    }
+    } }
 }
 
 extension PackageLibrary {

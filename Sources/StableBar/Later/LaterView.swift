@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -156,7 +157,7 @@ struct LaterPillView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var later: Later { sample ?? .shared }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let due = later.items.filter(\.rang)
         let shown = later.shown
         HStack(spacing: 5) {
@@ -192,7 +193,7 @@ struct LaterPillView: View {
         .animation(reduceMotion ? .easeOut(duration: 0.15) : .snappy(duration: 0.3), value: shown?.id)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(later.status.map { "Later, \($0)" } ?? "Later")
-    }
+    } }
 }
 
 /// Draws `content` again each time the time left of `item` reads differently.
@@ -201,13 +202,13 @@ private struct LaterCountdown<Content: View>: View {
     @ViewBuilder let content: (Date) -> Content
     @Environment(\.fixedDate) private var fixedDate
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if let still = item.pausedAt ?? fixedDate {
             content(still)
         } else {
             TimelineView(LaterSchedule(due: item.due!)) { context in content(context.date) }
         }
-    }
+    } }
 }
 
 private struct LaterRing: View {
@@ -215,11 +216,11 @@ private struct LaterRing: View {
     let size: Double
     let color: Color
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         ProgressRing(value: value, animation: WidgetAnimation(curve: .smooth, duration: 0.4), color: color,
                      track: AnyShapeStyle(color.opacity(0.22)), lineWidth: max(size * 0.16, 1.5), gap: 0)
             .frame(width: size, height: size)
-    }
+    } }
 }
 
 /// The widget takes in something newly kept: it swells slightly and glides back to rest, or fades with Reduce Motion on.
@@ -228,17 +229,17 @@ private struct LaterLanding: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var swell = 0.0
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         content
             .scaleEffect(reduceMotion ? 1 : 1 + swell * 0.1)
             .opacity(reduceMotion ? 1 - swell * 0.5 : 1)
-            .onChange(of: count) { old, new in
+            .onChanged(of: count) { old, new in
                 guard new > old else { return }
-                withAnimation(.snappy(duration: 0.12)) { swell = 1 } completion: {
+                withAnimation(.snappy(duration: 0.12), settles: 0.12) { swell = 1 } completion: {
                     withAnimation(.spring(duration: 0.42, bounce: 0.14)) { swell = 0 }
                 }
             }
-    }
+    } }
 }
 
 // MARK: Popup
@@ -288,7 +289,7 @@ struct LaterDetails: View {
     private var ideas: [LaterItem] { items.filter { $0.due == nil }.reversed() }
     private var listed: [LaterItem] { showsHistory ? [] : due + coming + ideas }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 10) {
             LaterComposer(draft: later.draft, later: later, appearance: appearance, radius: radius, isFocused: isTyping && selected == nil, keep: keep) { field }
             if showsHistory {
@@ -314,7 +315,7 @@ struct LaterDetails: View {
             navigation?.cancel = nil
             later.popupClosed()
         }
-    }
+    } }
 
     private var field: some View {
         let placeholder = later.draft.map { $0.reading.kind == .timer ? "What’s it for? Optional" : "What about?" } ?? "Write anything, or “tom 9 invoice”"
@@ -504,7 +505,7 @@ private struct LaterArrival: Transition {
             .opacity(phase.isIdentity ? 1 : 0)
             // It shows as it sets off, not halfway.
             .animation(.easeOut(duration: 0.1), value: phase.isIdentity)
-            .visualEffect { view, proxy in view.offset(y: isLeavingField ? -proxy.frame(in: .named(Self.space)).minY : 0) }
+            .frameEffect(in: .named(Self.space)) { view, frame in view.offset(y: isLeavingField ? -frame.minY : 0) }
     }
 }
 
@@ -517,7 +518,7 @@ private struct LaterExamples: View {
     @Environment(\.fixedDate) private var fixedDate
     @State private var hovered: String?
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let now = fixedDate ?? .now
         VStack(alignment: .leading, spacing: 2) {
             ForEach(["2hr", "tom 9 invoice", "every friday 16h timesheet", "Migrate app to Rust"], id: \.self) { text in
@@ -542,7 +543,7 @@ private struct LaterExamples: View {
             }
         }
         .animation(.easeOut(duration: 0.1), value: hovered)
-    }
+    } }
 }
 
 /// What's done, the latest first under its day, to keep again or copy.
@@ -556,7 +557,7 @@ private struct LaterHistory: View {
     let restore: (LaterDone) -> Void
     @Environment(\.fixedDate) private var fixedDate
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let now = fixedDate ?? .now
         let groups = Dictionary(grouping: done) { Calendar.autoupdatingCurrent.startOfDay(for: $0.date) }.sorted { $0.key > $1.key }
         if groups.isEmpty {
@@ -579,7 +580,7 @@ private struct LaterHistory: View {
                 .scrollIndicators(.never)
             }
         }
-    }
+    } }
 }
 
 private struct LaterHistoryRow: View {
@@ -590,7 +591,7 @@ private struct LaterHistoryRow: View {
     let restore: (LaterDone) -> Void
     @State private var hovered = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let size = appearance.fontSize
         HStack(spacing: 9) {
             Image(systemName: "checkmark").font(.system(size: size - 3, weight: .semibold)).opacity(0.45).frame(width: 17)
@@ -617,7 +618,7 @@ private struct LaterHistoryRow: View {
         .onHover { hovered = $0 }
         .animation(.easeOut(duration: 0.1), value: hovered)
         .help(done.item.text)
-    }
+    } }
 
     private func button(_ symbol: String, _ name: String, action: @escaping () -> Void) -> some View {
         Button(action: action) { Image(systemName: symbol).font(.system(size: appearance.fontSize - 1.5)).opacity(0.7).frame(width: 20, height: 17).contentShape(Rectangle()) }
@@ -651,7 +652,7 @@ private struct LaterRow: View {
 
     private var size: Double { appearance.fontSize }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let shape = RoundedRectangle(cornerRadius: radius - 1, style: .continuous), active = hovered || isSelected || edit != nil
         HStack(alignment: .top, spacing: 9) {
             doneButton
@@ -696,8 +697,8 @@ private struct LaterRow: View {
         .onHover { hovered = $0 }
         .animation(.easeOut(duration: 0.12), value: hovered)
         // One that repeats stays in the list for its next time.
-        .onChange(of: item.due) { finished = false }
-    }
+        .onChanged(of: item.due) { finished = false }
+    } }
 
     private var doneButton: some View {
         Button(action: finish) {
@@ -734,7 +735,7 @@ private struct LaterRow: View {
     private func finish() {
         guard !finished else { return }
         Haptic.detent()
-        withAnimation(.snappy(duration: 0.24)) { finished = true } completion: { later.done(item.id) }
+        withAnimation(.snappy(duration: 0.24), settles: 0.24) { finished = true } completion: { later.done(item.id) }
     }
 
     /// Its project and the first of its words, unless its title already says them.
@@ -813,7 +814,7 @@ private struct LaterRow: View {
             .focused($titleFocused)
             .onAppear { titleFocused = true }
             .onSubmit(keep)
-            .onKeyPress(keys: [.upArrow, .downArrow]) { press in
+            .onKeyDown(keys: [.upArrow, .downArrow]) { press in
                 guard press.modifiers.contains(.option) else { return .ignored }
                 let steps = press.key == .upArrow ? 1 : -1
                 if let when = LaterTimeStep.pressed(reading(edit, now: .now).when, steps, press.modifiers.contains(.shift) ? .shift : .normal) {

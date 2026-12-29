@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -44,11 +45,11 @@ private struct SearchTarget: ViewModifier {
     let id: String
     @Environment(\.searchHighlight) private var highlight
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         content
             .environment(\.searchHighlighted, highlight == id)
             .id(id)
-    }
+    } }
 }
 
 struct Scrub {
@@ -71,7 +72,7 @@ private struct ScrubModifier: ViewModifier {
     let scrub: Scrub
     @State private var start: Double?
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         content
             .contentShape(Rectangle())
             .onHover { inside in
@@ -87,7 +88,7 @@ private struct ScrubModifier: ViewModifier {
                     if value != scrub.value.wrappedValue { scrub.value.wrappedValue = value }
                 }
                 .onEnded { _ in start = nil })
-    }
+    } }
 }
 
 extension View {
@@ -109,7 +110,7 @@ struct SettingRow<Control: View>: View {
     @State private var explaining = false
     @Environment(\.showsValueSources) private var showsSources
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         LabeledContent {
             HStack(spacing: 8) {
                 RevertSettingButton(title: title, property: property, reset: reset)
@@ -132,7 +133,7 @@ struct SettingRow<Control: View>: View {
         .popover(isPresented: $explaining, arrowEdge: .bottom) {
             if let property { SourcePopover(title: title, property: property, reset: reset) }
         }
-    }
+    } }
 }
 
 struct RevertSettingButton: View {
@@ -142,7 +143,7 @@ struct RevertSettingButton: View {
     @State private var explaining = false
     @Environment(\.showsValueSources) private var showsSources
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         ZStack {
             if let reset {
                 Button(action: reset) {
@@ -175,7 +176,7 @@ struct RevertSettingButton: View {
         .popover(isPresented: $explaining, arrowEdge: .bottom) {
             if let property { SourcePopover(title: title, property: property, reset: reset) }
         }
-    }
+    } }
 }
 
 struct SourcePopover: View {
@@ -185,7 +186,7 @@ struct SourcePopover: View {
     let reset: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 10) {
             Text(title).font(.headline)
             VStack(alignment: .leading, spacing: 6) {
@@ -222,7 +223,7 @@ struct SourcePopover: View {
         }
         .padding(14)
         .frame(width: 300)
-    }
+    } }
 }
 
 struct NumberField: View {
@@ -239,7 +240,7 @@ struct NumberField: View {
     @State private var text = ""
     @FocusState private var focused: Bool
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: 8) {
             if slider {
                 SteppedSlider(value: $value, in: range, step: step).labelsHidden().controlSize(.small).frame(width: 110)
@@ -259,8 +260,8 @@ struct NumberField: View {
                     .frame(width: 34)
                     .focused($focused)
                     .onSubmit(commit)
-                    .onKeyPress(.upArrow) { nudge(1) }
-                    .onKeyPress(.downArrow) { nudge(-1) }
+                    .onKeyDown(.upArrow) { nudge(1) }
+                    .onKeyDown(.downArrow) { nudge(-1) }
                     .labelsHidden()
                 if !unit.isEmpty {
                     Text(unit).font(.caption).foregroundStyle(.tertiary).frame(minWidth: 14, alignment: .leading).padding(.leading, 3)
@@ -273,12 +274,12 @@ struct NumberField: View {
                                                                      width: focused ? 2 : 1))
         }
         .onAppear { text = formatted(value) }
-        .onChange(of: value) { if !focused { text = formatted(value) } }
-        .onChange(of: focused) { if !focused { commit() } }
-        .onChange(of: text) {
+        .onChanged(of: value) { if !focused { text = formatted(value) } }
+        .onChanged(of: focused) { if !focused { commit() } }
+        .onChanged(of: text) {
             if focused, let number = typedNumber, range.contains(number), number != value { value = number }
         }
-    }
+    } }
 
     private var typedNumber: Double? { Double(text.replacingOccurrences(of: ",", with: ".")) }
 
@@ -317,9 +318,9 @@ struct NumberDraft<Content: View>: View {
         self.content = content
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         content(Binding(get: { draft ?? value }, set: { draft = $0 }), { draft = nil })
-            .onChange(of: value) { draft = nil }
+            .onChanged(of: value) { draft = nil }
             .task(id: draft) {
                 guard let draft else { return }
                 do { try await Task.sleep(for: .milliseconds(150)) } catch { return }
@@ -327,7 +328,7 @@ struct NumberDraft<Content: View>: View {
                 self.draft = nil
             }
             .onDisappear { if let draft { value = draft } }
-    }
+    } }
 }
 
 struct TextDraft<Content: View>: View {
@@ -335,7 +336,7 @@ struct TextDraft<Content: View>: View {
     @ViewBuilder let content: (Binding<String>) -> Content
     @State private var draft: String?
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         content(Binding(get: { draft ?? text }, set: { draft = $0 }))
             .task(id: draft) {
                 guard let draft else { return }
@@ -344,7 +345,7 @@ struct TextDraft<Content: View>: View {
                 self.draft = nil
             }
             .onDisappear { if let draft { text = draft } }
-    }
+    } }
 }
 
 /// A pop-up menu button that shows `selectedTitle`, as Settings' choice menus draw it.
@@ -353,7 +354,7 @@ struct SettingsMenu<Content: View>: View {
     let selectedTitle: String
     @ViewBuilder let content: Content
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Menu {
             content
         } label: {
@@ -374,7 +375,7 @@ struct SettingsMenu<Content: View>: View {
         .menuIndicator(.hidden)
         .accessibilityLabel(title)
         .accessibilityValue(selectedTitle)
-    }
+    } }
 }
 
 /// A green checkmark and a word, for something that needs nothing more.
@@ -383,14 +384,14 @@ struct SettingsCheck: View {
 
     init(_ text: String) { self.text = text }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: 4) {
             Image(systemName: "checkmark").fontWeight(.bold)
             Text(text)
         }
         .font(.callout)
         .foregroundStyle(SettingsPalette.success)
-    }
+    } }
 }
 
 /// A search field with a button that clears it; Escape clears it too.
@@ -399,7 +400,7 @@ struct SettingsSearchField: View {
     let prompt: String
     @FocusState private var focused: Bool
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: 6) {
             Image(systemName: "magnifyingglass").font(.system(size: 11, weight: .medium)).foregroundStyle(.tertiary)
             TextField(prompt, text: $text)
@@ -420,7 +421,7 @@ struct SettingsSearchField: View {
         .background(SettingsPalette.field, in: RoundedRectangle(cornerRadius: 7))
         .overlay(RoundedRectangle(cornerRadius: 7).pixelBorder(focused ? Color.accentColor : SettingsPalette.groupBorder,
                                                                width: focused ? 2 : 1))
-    }
+    } }
 }
 
 struct SettingsPageTitle: View {
@@ -428,10 +429,10 @@ struct SettingsPageTitle: View {
 
     init(_ title: String) { self.title = title }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Text(title)
             .font(.system(size: 15, weight: .semibold))
-    }
+    } }
 }
 
 /// The bar above every page: its title, after the page it sits under if any, then what it edits and its actions on the
@@ -447,7 +448,7 @@ struct SettingsPageHeader<Trailing: View>: View {
         self.trailing = trailing()
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: 12) {
             if let parent {
                 HStack(spacing: 6) {
@@ -466,7 +467,7 @@ struct SettingsPageHeader<Trailing: View>: View {
         .frame(minHeight: 28)
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
-    }
+    } }
 }
 
 extension SettingsPageHeader where Trailing == EmptyView {
@@ -481,7 +482,7 @@ private struct SettingsParentLink: View {
     let open: () -> Void
     @State private var hovering = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button(action: open) {
             Text(title).font(.system(size: 15, weight: .semibold))
         }
@@ -490,7 +491,7 @@ private struct SettingsParentLink: View {
         .onHover { hovering = $0 }
         .keyboardShortcut("[", modifiers: .command)
         .help("Back to \(title) (⌘[)")
-    }
+    } }
 }
 
 struct SettingsSegments<Value: Hashable>: View {
@@ -502,7 +503,7 @@ struct SettingsSegments<Value: Hashable>: View {
     var stretches = true
     @Namespace private var namespace
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: 1) {
             ForEach(options, id: \.0) { option, title in
                 let selected = option == selection
@@ -531,7 +532,7 @@ struct SettingsSegments<Value: Hashable>: View {
         }
         .padding(2)
         .background(SettingsPalette.control, in: RoundedRectangle(cornerRadius: 7))
-    }
+    } }
 }
 
 extension NSScroller {
@@ -546,7 +547,7 @@ struct SettingsScrollView<Content: View>: View {
     var margin: CGFloat = 24
     @ViewBuilder let content: (CGFloat) -> Content
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         GeometryReader { proxy in
             let room = max(0, proxy.size.width - NSScroller.room)
             let width = max(0, min(room - 2 * margin, maxWidth))
@@ -557,7 +558,7 @@ struct SettingsScrollView<Content: View>: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-    }
+    } }
 }
 
 struct SettingsCallout<Trailing: View>: View {
@@ -565,7 +566,7 @@ struct SettingsCallout<Trailing: View>: View {
     let text: Text
     @ViewBuilder var trailing: Trailing
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: 10) {
             Image(systemName: systemImage).foregroundStyle(.secondary)
             text.font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -576,7 +577,7 @@ struct SettingsCallout<Trailing: View>: View {
         .padding(.vertical, 9)
         .background(SettingsPalette.group, in: RoundedRectangle(cornerRadius: 9))
         .overlay(RoundedRectangle(cornerRadius: 9).pixelBorder(SettingsPalette.groupBorder))
-    }
+    } }
 }
 
 extension SettingsCallout where Trailing == EmptyView {
@@ -664,12 +665,12 @@ struct PackageOriginBadge: View {
     var title: String? = nil
     var style: Style = .full
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         switch style {
         case .full: badge
         case .icon: badge.help(title ?? source.title).accessibilityElement(children: .ignore).accessibilityLabel(title ?? source.title)
         }
-    }
+    } }
 
     private var badge: some View {
         HStack(spacing: 3) {

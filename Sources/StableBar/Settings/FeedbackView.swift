@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -14,7 +15,7 @@ struct FeedbackSample {
 
 /// Settings › Help › Send feedback: a bug or an idea, sent through GitHub's issue form, the GitHub CLI or a coding agent.
 struct FeedbackView: View {
-    @Bindable var editor: ConfigurationEditor
+    @Perception.Bindable var editor: ConfigurationEditor
     @Environment(\.feedbackSample) private var sample
     @State private var account: String?
     @State private var agents: [TriageAgent]?
@@ -26,7 +27,7 @@ struct FeedbackView: View {
 
     private var store: BarStore { editor.store }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let answers = HelpQuestion.answering(editor.feedback.titleWords)
         let formURL = editor.feedback.issueURL()
         Form {
@@ -166,7 +167,7 @@ struct FeedbackView: View {
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
         .disabled(editor.postingFeedback)
-        .onChange(of: editor.feedback.title) { found = nil }
+        .onChanged(of: editor.feedback.title) { found = nil }
         .confirmationDialog("Post this issue on GitHub as @\(account ?? "")?", isPresented: $confirmsPost) {
             Button("Post", action: post)
         } message: {
@@ -186,7 +187,7 @@ struct FeedbackView: View {
             account = await signedIn
         }
         .onReceive(NotificationCenter.default.publisher(for: terminalEnvironmentLoaded)) { _ in agents = Self.connectedAgents }
-    }
+    } }
 
     private static var connectedAgents: [TriageAgent] {
         TriageAgent.installed().map(\.agent).filter { Assistants.shared.statuses[AgentTool(rawValue: $0.rawValue)!] != .disconnected }

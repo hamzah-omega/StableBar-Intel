@@ -1,5 +1,5 @@
 import AppKit
-import Observation
+import Perception
 
 /// One coding agent's session, as its hooks report it.
 struct AgentSession: Identifiable, Equatable {
@@ -64,7 +64,7 @@ struct AgentHost: Equatable {
 
 /// The sessions of the coding agents whose hooks report to the bar, while an Agents widget is on it. It holds each
 /// hook that waits for the user's answer to a permission request until the user answers, here or in the terminal.
-@MainActor @Observable
+@MainActor @Perceptible
 final class AgentSessions {
     static var shared = AgentSessions()
 
@@ -72,27 +72,27 @@ final class AgentSessions {
     private(set) var sessions: [AgentSession] = [] {
         didSet { if Self.showsWidget(sessions) != Self.showsWidget(oldValue) { store?.barPresentation.updatePresentations() } }
     }
-    @ObservationIgnored weak var store: BarStore?
+    @PerceptionIgnored weak var store: BarStore?
     private(set) var configuration = AgentsConfiguration()
     /// Why the shortcut doesn't open the popup, when another app or macOS has it.
     private(set) var hotkeyConflict: String?
-    @ObservationIgnored private var isActive = false
+    @PerceptionIgnored private var isActive = false
     /// Answers given and not yet collected by their hooks.
-    @ObservationIgnored private var answers: [UUID: AgentDecision] = [:]
+    @PerceptionIgnored private var answers: [UUID: AgentDecision] = [:]
     /// The agents' processes, to forget a session whose agent quit without saying so.
-    @ObservationIgnored private var agentWatches: [String: any DispatchSourceProcess] = [:]
+    @PerceptionIgnored private var agentWatches: [String: any DispatchSourceProcess] = [:]
     /// The hooks waiting for answers, to forget an approval whose hook the agent stopped waiting for.
-    @ObservationIgnored private var hookWatches: [UUID: any DispatchSourceProcess] = [:]
+    @PerceptionIgnored private var hookWatches: [UUID: any DispatchSourceProcess] = [:]
     /// The checks for T3 Code sessions that stopped while T3 Code's run may go on.
-    @ObservationIgnored private var runChecks: [String: Task<Void, Never>] = [:]
+    @PerceptionIgnored private var runChecks: [String: Task<Void, Never>] = [:]
     /// The checks for T3 Code sessions with pending approvals, to clear them once answered in T3 Code.
-    @ObservationIgnored private var approvalChecks: [String: Task<Void, Never>] = [:]
-    @ObservationIgnored private var approvalMachines: [String: T3ApprovalWatchMachine] = [:]
+    @PerceptionIgnored private var approvalChecks: [String: Task<Void, Never>] = [:]
+    @PerceptionIgnored private var approvalMachines: [String: T3ApprovalWatchMachine] = [:]
     /// The check that follows the delegated T3 Code threads still working.
-    @ObservationIgnored private var subthreadCheck: Task<Void, Never>?
+    @PerceptionIgnored private var subthreadCheck: Task<Void, Never>?
     /// The sessions whose delegated threads the popup lists.
     var expanded: Set<String> = []
-    @ObservationIgnored private let hotKey = PaletteHotKeyRegistration(id: 3)
+    @PerceptionIgnored private let hotKey = PaletteHotKeyRegistration(id: 3)
 
     init() {}
 

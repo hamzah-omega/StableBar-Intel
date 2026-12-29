@@ -1,10 +1,11 @@
+import Perception
 import AppKit
 import SwiftUI
 
 /// What's kept for later: timers, reminders and ideas, from the Later widget's field and the command palette.
 /// `LaterStateMachine` decides what a sentence becomes and what's due; this owner holds the file, the model's answers
 /// and the alarm.
-@MainActor @Observable
+@MainActor @Perceptible
 final class Later {
     static var shared = Later()
 
@@ -22,14 +23,14 @@ final class Later {
     private(set) var configuration = LaterConfiguration()
     /// Whether the popup shows History in place of the list.
     var showsHistory = false
-    @ObservationIgnored weak var store: BarStore?
-    @ObservationIgnored private var machine = LaterStateMachine()
-    @ObservationIgnored private var file: LaterFile?
-    @ObservationIgnored private var reading: Task<Void, Never>?
-    @ObservationIgnored private var alarm: Task<Void, Never>?
-    @ObservationIgnored private var saving = LatestWrite<LaterContents>()
+    @PerceptionIgnored weak var store: BarStore?
+    @PerceptionIgnored private var machine = LaterStateMachine()
+    @PerceptionIgnored private var file: LaterFile?
+    @PerceptionIgnored private var reading: Task<Void, Never>?
+    @PerceptionIgnored private var alarm: Task<Void, Never>?
+    @PerceptionIgnored private var saving = LatestWrite<LaterContents>()
     /// Called once the saves under way have finished, so StableBar can quit.
-    @ObservationIgnored private var saved: (@MainActor () -> Void)?
+    @PerceptionIgnored private var saved: (@MainActor () -> Void)?
 
     init() {}
 

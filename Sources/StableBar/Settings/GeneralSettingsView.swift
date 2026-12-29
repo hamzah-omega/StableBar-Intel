@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -15,7 +16,7 @@ struct GeneralSettingsView: View {
     @State private var managerGap: ManagerGap?
     @State private var positionScreen: ScreenKind?
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let section = editor.section
         VStack(spacing: 0) {
             SettingsPageHeader(section.rawValue) {
@@ -52,7 +53,7 @@ struct GeneralSettingsView: View {
                 }
             }
         }
-    }
+    } }
 
     private var bar: StyleFields {
         StyleFields(store: store, path: "bar",
@@ -243,10 +244,10 @@ struct NotificationClearanceSettings: View {
 
     var hint: String { macOSVersion.supportsNotificationClearance ? "macOS 26 and later" : "Needs macOS 26 or later." }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         bar.toggle("Keep notifications clear of the bar", "keepNotificationsClear", default: false, hint: hint)
             .disabled(!macOSVersion.supportsNotificationClearance)
-    }
+    } }
 }
 
 struct SettingsSectionTitle: View {
@@ -254,16 +255,16 @@ struct SettingsSectionTitle: View {
 
     init(_ title: String) { self.title = title }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Text(title).font(.system(size: 11.5, weight: .semibold)).foregroundStyle(.secondary)
-    }
+    } }
 }
 
 private struct MotionPicker: View {
     @Binding var selection: String
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .trailing, spacing: 5) {
             // Where the five segments would leave the row's title no room, the menu other choices use takes their place.
             ViewThatFits(in: .horizontal) {
@@ -272,7 +273,7 @@ private struct MotionPicker: View {
             }
             Text(description).font(.caption).foregroundStyle(.secondary)
         }
-    }
+    } }
 
     private var picker: some View {
         Picker("Motion", selection: $selection) {

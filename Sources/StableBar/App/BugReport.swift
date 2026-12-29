@@ -93,8 +93,8 @@ struct BugReport: Equatable, Sendable {
     /// Accessibility and Calendars, as this process has them.
     static func access() -> [String] {
         let calendars = switch EKEventStore.authorizationStatus(for: .event) {
-        case .fullAccess: "allowed"
-        case .writeOnly: "write only"
+        case .allowed: "allowed"
+        case .addsOnly: "write only"
         case .denied: "not allowed"
         case .restricted: "restricted by this Mac"
         default: "not asked yet"

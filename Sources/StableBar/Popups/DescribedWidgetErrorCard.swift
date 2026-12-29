@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// In the popup of a described widget that stopped: what went wrong, another try and a fix by the chosen writer.
@@ -14,7 +15,7 @@ struct DescribedWidgetErrorCard: View {
 
     private var writer: WidgetWriter { store.packageLibrary.described.choice.writer }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red)
@@ -41,7 +42,7 @@ struct DescribedWidgetErrorCard: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .task { if !offscreen { await store.packageLibrary.described.choice.assistants.find() } }
-    }
+    } }
 
     @ViewBuilder private var actions: some View {
         let described = store.packageLibrary.described

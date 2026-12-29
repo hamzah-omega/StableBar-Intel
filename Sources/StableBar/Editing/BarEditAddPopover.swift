@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import Observation
+import Perception
 
 @MainActor
 final class BarEditAddPanel: NSPanel {
@@ -43,22 +43,22 @@ struct BarEditAddPlacement {
 
 /// A key-capable nonactivating child panel gives search the same keyboard grab as
 /// the edit bar, without relying on NSPopover focus from a nonactivating parent.
-@MainActor @Observable
+@MainActor @Perceptible
 final class BarEditAddPopover: NSObject {
     private(set) var displayID: Int?
     private(set) var position: WidgetPosition?
     private(set) var arrowX: CGFloat = 170
     /// Opens above a bar at the bottom of the display, with its arrow at its bottom.
     private(set) var opensUpward = false
-    @ObservationIgnored private var panel: BarEditAddPanel?
-    @ObservationIgnored private var model: WidgetAddPopoverModel?
-    @ObservationIgnored private weak var bar: BarPanel?
-    @ObservationIgnored private weak var anchor: NSView?
-    @ObservationIgnored private var visibleFrame: CGRect = .zero
-    @ObservationIgnored private var localMonitor: Any?
-    @ObservationIgnored private var globalMonitor: Any?
-    @ObservationIgnored private let present: (BarPanel, BarEditAddPanel) -> Void
-    @ObservationIgnored private let dismiss: (BarEditAddPanel) -> Void
+    @PerceptionIgnored private var panel: BarEditAddPanel?
+    @PerceptionIgnored private var model: WidgetAddPopoverModel?
+    @PerceptionIgnored private weak var bar: BarPanel?
+    @PerceptionIgnored private weak var anchor: NSView?
+    @PerceptionIgnored private var visibleFrame: CGRect = .zero
+    @PerceptionIgnored private var localMonitor: Any?
+    @PerceptionIgnored private var globalMonitor: Any?
+    @PerceptionIgnored private let present: (BarPanel, BarEditAddPanel) -> Void
+    @PerceptionIgnored private let dismiss: (BarEditAddPanel) -> Void
 
     init(present: @escaping (BarPanel, BarEditAddPanel) -> Void = {
         $0.addChildWindow($1, ordered: .above)
@@ -210,12 +210,12 @@ private struct BarEditPopoverSurface: View {
     let popover: BarEditAddPopover
     @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let shape = BarEditPopoverShape(arrowX: popover.arrowX)
         shape.fill(.regularMaterial)
             .overlay { shape.stroke(colorScheme == .dark ? Color.white.opacity(0.18) : .black.opacity(0.12), lineWidth: 0.5) }
             .scaleEffect(y: popover.opensUpward ? -1 : 1)
-    }
+    } }
 }
 
 private struct BarEditPopoverShape: Shape {

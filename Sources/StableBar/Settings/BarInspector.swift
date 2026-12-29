@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
@@ -30,7 +31,7 @@ private extension WidgetTransition {
 }
 
 struct BarInspector: View {
-    @Bindable var editor: ConfigurationEditor
+    @Perception.Bindable var editor: ConfigurationEditor
     let screen: ScreenKind
     @Environment(\.fixedDate) private var fixedDate
     @Environment(\.macOSVersion) private var macOSVersion
@@ -52,7 +53,7 @@ struct BarInspector: View {
     @State private var dockedAppOptions: String?
     private var store: BarStore { editor.store }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let widget = editor.barItem == .widget ? store.configuration?.onScreen(screen).widgets.first { $0.id == editor.selectedID } : nil
         let group = editor.barItem == .group ? editor.selectedGroup.flatMap { store.configuration?.onScreen(screen).groups[$0] != nil ? $0 : nil } : nil
         let studio = group.map { GroupStudio(editor: editor, group: $0, screen: screen, names: names, provenance: provenance) }
@@ -91,20 +92,20 @@ struct BarInspector: View {
                         barPanel
                     }
                 }
-                .scrollTargetLayout()
+                .keepsScrollTargets()
                 .padding(.horizontal, 20)
                 .padding(.top, 2)
                 .padding(.bottom, 24)
             }
-            .scrollPosition(id: Binding(get: { scrollPositions[key] }, set: { scrollPositions[key] = $0 }), anchor: .top)
+            .keepsScrollPosition(Binding(get: { scrollPositions[key] }, set: { scrollPositions[key] = $0 }))
             .id(key)
         }
         .task {
             fontFamilies = NSFontManager.shared.availableFontFamilies
             editor.gallery.contextChanged()
         }
-        .onChange(of: store.effectiveDocument) { _, _ in editor.gallery.contextChanged() }
-        .onChange(of: editor.selectedID) {
+        .onChanged(of: store.effectiveDocument) { _, _ in editor.gallery.contextChanged() }
+        .onChanged(of: editor.selectedID) {
             customClockFormat = false
             clickError = nil
         }
@@ -125,7 +126,7 @@ struct BarInspector: View {
                      : "Everything you changed goes back to how its package or imported file defines it. Where it sits and the screens it shows on stay.")
             }
         }
-    }
+    } }
 
 
     private func header<Icon: View, Subtitle: View>(_ icon: Icon, title: String, @ViewBuilder subtitle: () -> Subtitle) -> some View {

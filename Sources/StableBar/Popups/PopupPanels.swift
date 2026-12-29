@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -17,10 +18,10 @@ final class PopupPanel: NSPanel {
     /// app can drop a command that arrives while none of its windows has the keyboard, as VS Code does.
     var leavesKeyboard = false
     private var resizeTask: Task<Void, Never>?
-    private var resizeLink: CADisplayLink?
+    private var resizeLink: FrameLink?
     override var canBecomeKey: Bool { !leavesKeyboard }
 
-    func trackResize(link: CADisplayLink, task: Task<Void, Never>) {
+    func trackResize(link: FrameLink, task: Task<Void, Never>) {
         stopResize()
         resizeLink = link
         resizeTask = task
@@ -176,7 +177,7 @@ struct PopupShadowView: View {
     let y: Double
     let inset: CGFloat
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Canvas { context, size in
             let shape = RoundedRectangle(cornerRadius: cornerRadius).path(in: CGRect(origin: .zero, size: size).insetBy(dx: inset, dy: inset))
             var shadow = context
@@ -186,14 +187,14 @@ struct PopupShadowView: View {
             context.blendMode = .clear
             context.fill(shape, with: .color(.black))
         }
-    }
+    } }
 }
 
 /// The height a popup draws at, which animates inside its window; nil fills the window, as a popup resized by hand does.
-@MainActor @Observable
+@MainActor @Perceptible
 final class PopupSize {
     var height: CGFloat? { didSet { onChange?() } }
-    @ObservationIgnored var onChange: (() -> Void)?
+    @PerceptionIgnored var onChange: (() -> Void)?
     /// The popup is as tall as its content, which then has nothing to scroll.
     var followsContent = false
     /// When set, `PopupView` hugs its content up to this height in the same layout pass while an inner spring moves,
@@ -202,11 +203,11 @@ final class PopupSize {
 }
 
 /// The view a popup shows in place of its layout, opened from a block's `view`; nil shows the layout.
-@MainActor @Observable
+@MainActor @Perceptible
 final class PopupNavigation {
     var view: String?
     /// Runs before Escape closes the popup; returning true keeps the popup open, as when cancelling an in-place edit.
-    @ObservationIgnored var cancel: (() -> Bool)?
+    @PerceptionIgnored var cancel: (() -> Bool)?
 }
 
 extension EnvironmentValues {
@@ -223,12 +224,12 @@ struct PopupCanvas<Content: View>: View {
     var followsSizeOnly = false
     @ViewBuilder let content: Content
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let fixedHeight = (!followsSizeOnly && size.liveMaxHeight != nil) ? nil : size.height.map { $0 + inset * 2 }
         content
             .frame(height: fixedHeight)
             .frame(maxHeight: .infinity, alignment: upward ? .bottom : .top)
-    }
+    } }
 }
 
 /// `frame` with its `edges` moved by `offset`, as a drag moves them, and its other edges where they are. It stays at least

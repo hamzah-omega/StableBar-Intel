@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import CoreBluetooth
 import CoreWLAN
@@ -6,7 +7,7 @@ import IOBluetooth
 /// What the Quick toggles' panel shows and changes, for all of StableBar: each toggle's state while the panel is open,
 /// the displays, Keep awake, what the tools just did, the Wi-Fi networks nearby and the Mac's addresses. There is one,
 /// since Keep awake, the displays' dimming and the camera mirror outlive the panel.
-@MainActor @Observable
+@MainActor @Perceptible
 final class QuickToggles {
     /// Made on first use: setting it, as a scene does, reads nothing from the Mac.
     static var shared: QuickToggles {
@@ -33,19 +34,19 @@ final class QuickToggles {
     private(set) var speedTest: NetworkDetails.SpeedTest?
     private(set) var testsSpeed = false
     /// The network the public address and the speed test are for.
-    @ObservationIgnored private var network: [String?] = []
+    @PerceptionIgnored private var network: [String?] = []
     let camera = CameraMirror()
     /// Whether macOS lets StableBar turn Bluetooth on and off, which it asks the first time Bluetooth's button is clicked.
     private(set) var bluetoothAccess = CBManagerAuthorization.notDetermined
     /// Paired Bluetooth devices from IOBluetooth once authorized; nil before authorization or when a scene supplies only provider output.
     private(set) var bluetoothDevices: [BluetoothDevice]?
     private(set) var bluetoothConnection = BluetoothConnection()
-    @ObservationIgnored private var bluetoothRecentOrder: [String: Double] = [:]
+    @PerceptionIgnored private var bluetoothRecentOrder: [String: Double] = [:]
     /// How long a device keeps the state StableBar set when no `bluetooth` provider reading agrees with it.
     private static let bluetoothHoldLimit = Duration.seconds(10)
-    @ObservationIgnored private var bluetoothRefreshTask: Task<Void, Never>?
-    @ObservationIgnored private var bluetoothReadGeneration: UInt64 = 0
-    @ObservationIgnored private var bluetoothReadInFlight = false
+    @PerceptionIgnored private var bluetoothRefreshTask: Task<Void, Never>?
+    @PerceptionIgnored private var bluetoothReadGeneration: UInt64 = 0
+    @PerceptionIgnored private var bluetoothReadInFlight = false
     let keepAwake: KeepAwake
     /// The color the color picker just copied, in sRGB, for a few seconds.
     private(set) var pickedColor: NSColor?
@@ -62,10 +63,10 @@ final class QuickToggles {
     /// The toggles and actions under way, whose tiles keep what they show until they're done.
     private(set) var running: Set<QuickTile> = []
     /// Whether it reads and changes the Mac, which a scene's sample doesn't.
-    @ObservationIgnored private var acts = true
-    @ObservationIgnored private var popupDetailsLoaded = false
+    @PerceptionIgnored private var acts = true
+    @PerceptionIgnored private var popupDetailsLoaded = false
     /// The tile whose details a scene draws open.
-    @ObservationIgnored private(set) var opensExpanded: QuickTile?
+    @PerceptionIgnored private(set) var opensExpanded: QuickTile?
 
     init() {
         keepAwake = KeepAwake()

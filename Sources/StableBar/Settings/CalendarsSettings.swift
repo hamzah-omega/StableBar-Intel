@@ -1,3 +1,4 @@
+import Perception
 import EventKit
 import SwiftUI
 
@@ -14,7 +15,7 @@ struct CalendarsSettings: View {
     @Environment(\.calendarsSample) private var sample
     @State private var accounts: [String: [String]]?
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Group {
             if let accounts {
                 let titles = Set(accounts.values.joined()).sorted()
@@ -35,7 +36,7 @@ struct CalendarsSettings: View {
             }
         }
         .task { load() }
-    }
+    } }
 
     private func calendarList(_ title: String, titles: [String], shown: [String]) -> some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -56,7 +57,7 @@ struct CalendarsSettings: View {
     }
 
     private func load() {
-        accounts = sample ?? (EKEventStore.authorizationStatus(for: .event) == .fullAccess
+        accounts = sample ?? (EKEventStore.authorizationStatus(for: .event) == .allowed
             ? Dictionary(grouping: EKEventStore().calendars(for: .event)) { $0.source.title }.mapValues { Set($0.map(\.title)).sorted() }
             : nil)
     }

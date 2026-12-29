@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import CoreText
 import QuartzCore
@@ -296,7 +297,7 @@ struct RollingText: View {
     @State private var live = false
     @Environment(\.offscreenSnapshot) private var offscreen
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let base = Group {
             if fontSpec.monospacedDigits {
                 Text(text).lineLimit(1).monospacedDigit()
@@ -323,7 +324,7 @@ struct RollingText: View {
                     live = true
                 }
         }
-    }
+    } }
 }
 
 private struct RollingTextLayer: NSViewRepresentable {

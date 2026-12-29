@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// An item on the Store's wall: its picture, and what the picture is drawn from.
@@ -94,7 +95,7 @@ struct StoreWallArrangement {
     var placed: [StoreWallEntry] { sections.flatMap(\.entries) }
 
     /// The item an arrow key moves to from `entry`, or with none the first in sight.
-    func neighbor(of entry: StoreWallEntry?, towards key: KeyEquivalent, visible: CGRect) -> StoreWallEntry? {
+    func neighbor(of entry: StoreWallEntry?, towards key: KeyPress.Key, visible: CGRect) -> StoreWallEntry? {
         let entries = placed.filter { $0.picture.place != nil }
         guard let place = entry?.picture.place else { return entries.first { $0.picture.place!.intersects(visible) } }
         return StoreColumns.neighbor(of: place, towards: key, among: entries.map { $0.picture.place! }).map { entries[$0] }
@@ -128,7 +129,7 @@ struct StoreWall<Header: View, Marks: View, Offer: View, Empty: View>: View {
     private static var margin: CGFloat { 20 }
     private static var content: String { "content" }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         GeometryReader { proxy in
             let room = proxy.size.width - NSScroller.room
             let width = min(room - 2 * Self.margin, StoreColumns.maxWidth)
@@ -182,15 +183,15 @@ struct StoreWall<Header: View, Marks: View, Offer: View, Empty: View>: View {
                     .animation(reduceMotion ? .easeOut(duration: 0.15) : .snappy(duration: 0.3), value: arrangement.placed.map(\.id))
                 }
                 .id(page)
-                .onChange(of: search) { scroller.scrollTo(Self.content, anchor: .top) }
-                .onChange(of: revealed) { _, id in
+                .onChanged(of: search) { scroller.scrollTo(Self.content, anchor: .top) }
+                .onChanged(of: revealed) { _, id in
                     guard let id else { return }
                     withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { scroller.scrollTo(id) }
                     revealed = nil
                 }
             }
         }
-    }
+    } }
 
     private func item(_ entry: StoreWallEntry, width: CGFloat) -> some View {
         StoreWallItem(entry: entry, layout: arrangement.layout, width: width, isAway: entry.id == away, isHighlighted: entry.id == highlighted,
@@ -220,7 +221,7 @@ private struct StoreWallItem<Marks: View, Offer: View>: View, Equatable {
             && one.isAway == other.isAway && one.isHighlighted == other.isHighlighted
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let description = describe(entry.item)
         Group {
             switch layout {
@@ -254,7 +255,7 @@ private struct StoreWallItem<Marks: View, Offer: View>: View, Equatable {
         .accessibilityActions {
             ForEach(description.actions, id: \.title) { Button($0.title, action: $0.run) }
         }
-    }
+    } }
 }
 
 /// Columns of equal width. An item goes in the shortest one, so each keeps its own height.
@@ -312,7 +313,7 @@ struct StoreColumns: Layout {
 
 extension StoreColumns {
     /// The item an arrow key moves to from `place`: the next one up or down its column, or beside it the nearest in height.
-    static func neighbor(of place: CGRect, towards key: KeyEquivalent, among places: [CGRect]) -> Int? {
+    static func neighbor(of place: CGRect, towards key: KeyPress.Key, among places: [CGRect]) -> Int? {
         func nearest(_ distance: (CGRect) -> (CGFloat, CGFloat)?) -> Int? {
             places.indices.filter { distance(places[$0]) != nil }.min { distance(places[$0])! < distance(places[$1])! }
         }

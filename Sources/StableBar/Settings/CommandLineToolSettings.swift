@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -10,7 +11,7 @@ struct CommandLineToolSettings: View {
 
     private var isInApplications: Bool { applicationMove?.isInApplications ?? appIsInApplications() }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         SettingRow(title: "\(CommandLineTool.name) command", hint: hint) {
             switch status {
             case .installed: indicator("Installed", SettingsPalette.success)
@@ -26,7 +27,7 @@ struct CommandLineToolSettings: View {
         if let error {
             Text(error).font(.callout).foregroundStyle(.red).textSelection(.enabled)
         }
-    }
+    } }
 
     private var hint: String {
         if !isInApplications && store.barEditing.setupIsOpen { return ApplicationMoveController.setupHint }

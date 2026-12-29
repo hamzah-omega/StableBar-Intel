@@ -1,3 +1,4 @@
+import Perception
 import ServiceManagement
 import SwiftUI
 
@@ -25,7 +26,7 @@ struct LoginItemSettings: View {
             : "Move StableBar to Applications to open it at login."
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         SettingRow(title: "Open at login", hint: hint) {
             if let applicationMove, applicationMove.canMoveFromSettings(setupIsOpen: store.barEditing.setupIsOpen) {
                 ApplicationMoveControls(controller: applicationMove, resume: {
@@ -56,5 +57,5 @@ struct LoginItemSettings: View {
         if let error {
             Text(error).font(.callout).foregroundStyle(.red).textSelection(.enabled)
         }
-    }
+    } }
 }

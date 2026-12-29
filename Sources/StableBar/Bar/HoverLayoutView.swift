@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 struct HoverLayoutView<Content: View>: View {
@@ -16,7 +17,7 @@ struct HoverLayoutView<Content: View>: View {
     @Environment(\.barExpansion) private var barExpansion
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let expanded = barExpansion.map { $0 == .granted } ?? (store.barPresentation.presentations[widget.id]?.expandedDisplays.contains(monitor) == true)
         let appearance = WidgetAppearance(style.inherited, defaults: WidgetStyle())
         HoverExpansionLayout(expansion: expanded ? 1 : 0, spacing: appearance.spacing, controlsBefore: widget.position == .right) {
@@ -28,9 +29,9 @@ struct HoverLayoutView<Content: View>: View {
         }
         .clipped()
         .onPreferenceChange(ControlEditingPreference.self) { editing = $0 }
-        .onChange(of: hovered || editing) { _, open in expand(open) }
+        .onChanged(of: hovered || editing) { _, open in expand(open) }
         .onDisappear { expand(false) }
-    }
+    } }
 
     private var controls: some View {
         WidgetBlocks(widget: widget, store: store, style: style, block: layout, motion: motion, runAction: runAction)

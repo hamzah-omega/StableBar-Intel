@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -123,8 +124,8 @@ import SwiftUI
 }
 
 /// Lets a sheet point the editor at a line, such as where a syntax error is, and see whether its find bar is open.
-@MainActor @Observable final class JSONEditorController {
-    @ObservationIgnored weak var textView: JSONTextView?
+@MainActor @Perceptible final class JSONEditorController {
+    @PerceptionIgnored weak var textView: JSONTextView?
     var isFindBarVisible = false
 
     func selectLine(_ line: Int) { textView?.selectLine(line) }

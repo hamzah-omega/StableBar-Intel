@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import Observation
+import Perception
 import SwiftUI
 import Testing
 @testable import StableBar
@@ -114,11 +114,11 @@ func appMenuDisplayModeDecodesWithBackwardCompatibleDefault(_ json: String, _ ex
     store.widgetScripts.scripts[widget.id] = script
     let view = PopupView(popup: widget.popup!, style: WidgetStyle(), store: store, widget: widget)
     await confirmation("Popup observes new fields") { changed in
-        withObservationTracking { _ = view.body } onChange: { changed() }
+        withPerceptionTracking { _ = view.body } onChange: { changed() }
         script.output = ScriptOutput(text: "30%", fields: ["usage": "30%"])
     }
     await confirmation("Popup observes new graph samples") { changed in
-        withObservationTracking { _ = view.body } onChange: { changed() }
+        withPerceptionTracking { _ = view.body } onChange: { changed() }
         script.samples.append(0.3)
     }
 }
@@ -1231,7 +1231,7 @@ private func starterWithoutTheme() throws -> [String: ConfigurationValue] {
     defer { store.stop() }
     var hides = false
     let system = SetupSystem(automationAccess: { _ in .allowed }, setMenuBarHidden: { hides = $0 }, menuBarHides: { hides },
-                             isTrusted: { true }, calendarAccess: { .fullAccess }, hasBattery: { true },
+                             isTrusted: { true }, calendarAccess: { .allowed }, hasBattery: { true },
                              defaults: try #require(UserDefaults(suiteName: UUID().uuidString)), workspaceSource: { _ in .spaces })
     let session = SetupSession(store: store, system: system)
     await session.place(.belowMenuBar)
@@ -1708,7 +1708,7 @@ func setupKeepsStarterWidgetsChangedByOverrides(inProfile: Bool) throws {
     for hasBattery in [false, true] {
         let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
         let system = SetupSystem(automationAccess: { _ in .allowed }, setMenuBarHidden: { _ in }, menuBarHides: { false },
-                                 isTrusted: { true }, calendarAccess: { .fullAccess }, hasBattery: { hasBattery }, defaults: defaults,
+                                 isTrusted: { true }, calendarAccess: { .allowed }, hasBattery: { hasBattery }, defaults: defaults,
                                  workspaceSource: { _ in .spaces })
         let session = SetupSession(store: store, system: system)
         #expect(session.hasBattery == hasBattery)

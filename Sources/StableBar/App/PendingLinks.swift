@@ -1,6 +1,6 @@
-import Observation
+import Perception
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class PendingLinks {
     /// A `stablebar://theme` link waiting to be tried or installed in Settings › Theme.
     var theme: ThemeLinkCandidate?

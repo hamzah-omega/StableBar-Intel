@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 extension EnvironmentValues {
@@ -19,7 +20,7 @@ struct SoundDetails: View {
     @State private var showsInputs = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 10) {
             device(input: false, fields: fields, volume: context.values["volume"], devices: context.lists["devices"] ?? [],
                    showsDevices: $showsOutputs)
@@ -36,7 +37,7 @@ struct SoundDetails: View {
             link("Sound Settings…", "x-apple.systempreferences:com.apple.preference.sound")
         }
         .onAppear { mixer.start() }
-    }
+    } }
 
     /// The cards' corners, which the highlights inside them share, from the theme's.
     private var cardRadius: Double { max(appearance.cornerRadius - 2, 0) }
@@ -398,11 +399,11 @@ struct RoundButton: View {
     let appearance: WidgetAppearance
     let action: () -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button(action: action) { RoundFace(symbol: symbol, active: active, size: size, iconRotation: iconRotation, appearance: appearance) }
             .buttonStyle(PressButtonStyle(depth: 0.08)).help(label).accessibilityLabel(label)
             .modifier(FocusRing(cornerRadius: min(appearance.cornerRadius, 14)))
-    }
+    } }
 }
 
 /// Replays an app's last seconds: filled with the accent once there's sound to play, and drawn faintly before, rather
@@ -415,7 +416,7 @@ struct ReplayButton: View {
     let action: () -> Void
     @State private var hovered = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let shape = RoundedRectangle(cornerRadius: min(appearance.cornerRadius, 12), style: .continuous)
         Button(action: action) {
             HStack(spacing: 4) {
@@ -436,7 +437,7 @@ struct ReplayButton: View {
         .accessibilityLabel("Replay the last \(seconds) seconds of \(appName)")
         .accessibilityAddTraits(ready ? [] : .isStaticText)
         .modifier(FocusRing(cornerRadius: min(appearance.cornerRadius, 14)))
-    }
+    } }
 }
 
 /// What a round button shows, which lightens under the pointer.
@@ -461,7 +462,7 @@ struct RoundFace: View {
         _turn = State(initialValue: Spring(iconRotation, role: .press, epsilon: 0.1))
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let shape = RoundedRectangle(cornerRadius: min(appearance.cornerRadius, size / 2))
         // The accent grows from the middle on a spring; reduced, it only fades.
         let filled = fill.value, reduced = SpringClock.shared.feel.reduced
@@ -482,9 +483,9 @@ struct RoundFace: View {
             .animation(.easeOut(duration: 0.15), value: active)
             .contentShape(Rectangle())
             .onHover { hovered = $0 }
-            .onChange(of: active) { _, on in fill.to(on ? 1 : 0) }
-            .onChange(of: iconRotation) { _, angle in withAnimation(nil) { turn.to(angle) } }
-    }
+            .onChanged(of: active) { _, on in fill.to(on ? 1 : 0) }
+            .onChanged(of: iconRotation) { _, angle in withAnimation(nil) { turn.to(angle) } }
+    } }
 }
 
 /// Caches the current track's album artwork by its content-hashed file path so SwiftUI view updates and spring frames
@@ -518,7 +519,7 @@ private struct NowPlayingArtwork: View {
         _scale = State(initialValue: Spring(playing ? 1 : 0, role: .morph, epsilon: 0.002))
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let travel = SpringClock.shared.feel.travel
         let factor = 1 - 0.1 * (1 - scale.value) * travel
         Group {
@@ -532,8 +533,8 @@ private struct NowPlayingArtwork: View {
         .frame(width: 44, height: 44)
         .clipShape(RoundedRectangle(cornerRadius: radius))
         .scaleEffect(factor)
-        .onChange(of: playing) { _, playing in scale.to(playing ? 1 : 0) }
-    }
+        .onChanged(of: playing) { _, playing in scale.to(playing ? 1 : 0) }
+    } }
 }
 
 /// Play's triangle, as two quads, folds into pause's two bars.
@@ -583,7 +584,7 @@ private struct PlayPauseMediaButton: View {
 
     private var shown: Bool { optimistic ?? playing }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let label = shown ? "Pause" : "Play"
         let value = SpringClock.shared.feel.reduced ? (shown ? 1.0 : 0.0) : morph.value
         Button {
@@ -623,7 +624,7 @@ private struct PlayPauseMediaButton: View {
         }
         .buttonStyle(PressButtonStyle(depth: 0.08)).help(label).accessibilityLabel(label)
         .modifier(FocusRing(cornerRadius: min(appearance.cornerRadius, 15)))
-        .onChange(of: playing) { _, playing in
+        .onChanged(of: playing) { _, playing in
             reconcileTask?.cancel()
             reconcileTask = nil
             toggleGeneration += 1
@@ -635,7 +636,7 @@ private struct PlayPauseMediaButton: View {
             reconcileTask = nil
             toggleGeneration += 1
         }
-    }
+    } }
 }
 
 /// A previous or next button, without a background until the pointer is over it, that nudges in its direction on click.
@@ -649,7 +650,7 @@ private struct MediaButton: View {
     @State private var nudge = Spring(0, role: .press, epsilon: 0.02)
     @Environment(\.isEnabled) private var isEnabled
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button {
             if nudgeDirection != 0, !SpringClock.shared.feel.reduced { nudge.kick(nudgeDirection * 90) }
             Task { try? await NowPlaying.send(command) }
@@ -663,7 +664,7 @@ private struct MediaButton: View {
         }
         .buttonStyle(PressButtonStyle(depth: 0.08)).help(label).accessibilityLabel(label)
         .modifier(FocusRing(cornerRadius: min(appearance.cornerRadius, 15)))
-    }
+    } }
 }
 
 /// A link in the theme's accent, underlined under the pointer.
@@ -673,7 +674,7 @@ struct SoundLink: View {
     let action: () -> Void
     @State private var hovered = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button(action: action) {
             Text(title).font(.system(size: 12, weight: .medium)).foregroundStyle(appearance.accent).underline(hovered)
                 .padding(.vertical, 2).padding(.horizontal, 4).contentShape(Rectangle())
@@ -681,7 +682,7 @@ struct SoundLink: View {
         .buttonStyle(PressButtonStyle())
         .onHover { hovered = $0 }
         .modifier(FocusRing(cornerRadius: appearance.cornerRadius))
-    }
+    } }
 }
 
 /// A device or choice row in a details card: a click selects it with a drawn checkmark, and the enclosing list glides
@@ -695,7 +696,7 @@ struct SoundDeviceRow: View {
     let appearance: WidgetAppearance
     let select: () -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button {
             if !selected { Haptic.pop() }
             select()
@@ -720,5 +721,5 @@ struct SoundDeviceRow: View {
         .buttonStyle(PressButtonStyle(depth: 0.025))
         .accessibilityAddTraits(selected ? .isSelected : [])
         .modifier(FocusRing(cornerRadius: radius))
-    }
+    } }
 }

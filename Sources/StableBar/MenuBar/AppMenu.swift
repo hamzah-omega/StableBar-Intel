@@ -1,6 +1,6 @@
 import AppKit
 @preconcurrency import ApplicationServices
-import Observation
+import Perception
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -24,7 +24,7 @@ struct AppMenuEntry {
     var isAlternate = false
 }
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class AppMenu: NSObject {
     private(set) var appleMenu: AppMenuItem?
     private(set) var items: [AppMenuItem] = []
@@ -33,23 +33,23 @@ final class AppMenu: NSObject {
     private(set) var menuOwnerIcon: NSImage?
     private(set) var isTrusted: Bool
     var hidesAccessWarning = false
-    @ObservationIgnored private let checkAccess: () -> Bool
-    @ObservationIgnored private let readAttribute: @Sendable (String, AXUIElement) -> CFTypeRef?
-    @ObservationIgnored private let readAttributes: @Sendable ([String], AXUIElement) -> [CFTypeRef?]
-    @ObservationIgnored private let sleep: @Sendable (Duration) async throws -> Void
-    @ObservationIgnored private let menuBar: MenuBarVisibility
-    @ObservationIgnored private let mouse: MenuBarMouse
-    @ObservationIgnored private var app: NSRunningApplication?
-    @ObservationIgnored private var submenus: [PopupPanel] = []
-    @ObservationIgnored private(set) var readTask: Task<Void, Never>?
-    @ObservationIgnored private var menuBarPresses = 0
-    @ObservationIgnored private var revealedPresses = 0
-    @ObservationIgnored private var pressedItem: AXUIElement?
+    @PerceptionIgnored private let checkAccess: () -> Bool
+    @PerceptionIgnored private let readAttribute: @Sendable (String, AXUIElement) -> CFTypeRef?
+    @PerceptionIgnored private let readAttributes: @Sendable ([String], AXUIElement) -> [CFTypeRef?]
+    @PerceptionIgnored private let sleep: @Sendable (Duration) async throws -> Void
+    @PerceptionIgnored private let menuBar: MenuBarVisibility
+    @PerceptionIgnored private let mouse: MenuBarMouse
+    @PerceptionIgnored private var app: NSRunningApplication?
+    @PerceptionIgnored private var submenus: [PopupPanel] = []
+    @PerceptionIgnored private(set) var readTask: Task<Void, Never>?
+    @PerceptionIgnored private var menuBarPresses = 0
+    @PerceptionIgnored private var revealedPresses = 0
+    @PerceptionIgnored private var pressedItem: AXUIElement?
     private(set) var menuBarItems: [MenuBarItem] = []
-    @ObservationIgnored private var usesSampleMenuBarItems = false
-    @ObservationIgnored let mirror: MenuBarItemMirror
-    @ObservationIgnored let tracking = AppMenuTracking()
-    @ObservationIgnored var hidesMenuBar = false {
+    @PerceptionIgnored private var usesSampleMenuBarItems = false
+    @PerceptionIgnored let mirror: MenuBarItemMirror
+    @PerceptionIgnored let tracking = AppMenuTracking()
+    @PerceptionIgnored var hidesMenuBar = false {
         didSet { if hidesMenuBar != oldValue { menuBar.setHidden(hidesMenuBar) } }
     }
 

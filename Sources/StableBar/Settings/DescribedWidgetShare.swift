@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -11,12 +12,12 @@ struct DescribedWidgetShareButton: View {
     let version: DescribedWidgets.Version
     @State private var isOpen = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button { isOpen = true } label: { Image(systemName: "square.and.arrow.up") }
             .help("Share…")
             .accessibilityLabel("Share…")
             .popover(isPresented: $isOpen, arrowEdge: .bottom) { DescribedWidgetShare(version: version).padding(16).frame(width: 340) }
-    }
+    } }
 }
 
 /// What the file holds and what stays on this Mac, with ways to send it.
@@ -29,7 +30,7 @@ struct DescribedWidgetShare: View {
 
     private var fileName: String { "\(version.manifest.name.replacing("/", with: "-")).stablebarwidget" }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 10) {
             Text("Share “\(version.manifest.name)”").font(.system(size: 13, weight: .semibold))
             VStack(alignment: .leading, spacing: 6) {
@@ -47,7 +48,7 @@ struct DescribedWidgetShare: View {
         }
         .font(.system(size: 12))
         .onAppear { try? FileManager.default.removeItem(at: Self.folder) }
-    }
+    } }
 
     private func row(_ symbol: String, _ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {

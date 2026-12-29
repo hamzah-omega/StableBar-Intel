@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 enum GroupTab: CaseIterable {
@@ -96,10 +97,10 @@ struct GroupStudio {
 }
 
 struct GroupInspectorHeader: View {
-    @Bindable var editor: ConfigurationEditor
+    @Perception.Bindable var editor: ConfigurationEditor
     let studio: GroupStudio
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let members = studio.members
         let changes = studio.provenance.changesByGroup[studio.group] ?? []
         let blocker = WidgetGrouping(store: editor.store).ungroupBlocker(studio.group)
@@ -140,17 +141,17 @@ struct GroupInspectorHeader: View {
                 .disabled(blocker != nil)
                 .help(blocker ?? "Take every widget out of this group. They stay where they are on the bar.")
         }
-    }
+    } }
 }
 
 /// The page of a group in Settings: its members and rules, its look, and where it sits.
 struct GroupInspectorPanel: View {
-    @Bindable var editor: ConfigurationEditor
+    @Perception.Bindable var editor: ConfigurationEditor
     let studio: GroupStudio
 
     private var store: BarStore { editor.store }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if case let .screenTheme(screen, _, name)? = studio.source {
             SettingsCallout(systemImage: "display",
                             text: Text("Only \(screen.phrase)’s theme, \(name), has this group, so it changes in Appearance for that screen.")) {
@@ -164,7 +165,7 @@ struct GroupInspectorPanel: View {
         case .style: GroupStyleTab(editor: editor, studio: studio)
         case .behavior: GroupBehaviorTab(editor: editor, studio: studio)
         }
-    }
+    } }
 
     private func openAppearance(_ screen: ScreenKind) {
         editor.appearanceScreen = screen
@@ -176,12 +177,12 @@ struct GroupInspectorPanel: View {
 // MARK: - Members
 
 private struct GroupMembersTab: View {
-    @Bindable var editor: ConfigurationEditor
+    @Perception.Bindable var editor: ConfigurationEditor
     let studio: GroupStudio
 
     private var store: BarStore { editor.store }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let members = studio.members
         let grouping = WidgetGrouping(store: store)
         if studio.origin.isTheme, let theme = studio.themeName {
@@ -233,7 +234,7 @@ private struct GroupMembersTab: View {
                 }
             }
         }
-    }
+    } }
 
     // MARK: Rules
 
@@ -385,7 +386,7 @@ private struct RuleChip: View {
     let remove: () -> Void
     @State private var hovering = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let matching = count > 0
         HStack(spacing: 5) {
             Text(title).lineLimit(1).foregroundStyle(matching ? .primary : .secondary)
@@ -416,7 +417,7 @@ private struct RuleChip: View {
         .animation(.easeOut(duration: 0.12), value: hovering)
         .accessibilityElement(children: .combine)
         .help(count == 0 ? "No widget on this screen matches this rule" : count == 1 ? "1 widget matches this rule" : "\(count) widgets match this rule")
-    }
+    } }
 }
 
 // MARK: - Style
@@ -500,12 +501,12 @@ struct GroupStylePreset: Identifiable {
 }
 
 private struct GroupStyleTab: View {
-    @Bindable var editor: ConfigurationEditor
+    @Perception.Bindable var editor: ConfigurationEditor
     let studio: GroupStudio
 
     private var store: BarStore { editor.store }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let group = studio.group
         let values: [String: ConfigurationValue] = if case let .object(properties)? = studio.definition?.style.configurationValue { properties } else { [:] }
         GroupAnatomy(store: store, studio: studio)
@@ -532,7 +533,7 @@ private struct GroupStyleTab: View {
             GroupsLookSection(editor: editor, style: style, flared: studio.definition?.style.flare != nil,
                               spacing: studio.look?.bar.spacing ?? 0, title: "Style")
         }
-    }
+    } }
 
     private var glass: GlassSettings { studio.look?.bar.glass ?? GlassSettings() }
 
@@ -566,7 +567,7 @@ private struct PresetTile: View {
         return .white.opacity(0.85)
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button(action: action) {
             VStack(spacing: 6) {
                 ZStack {
@@ -598,7 +599,7 @@ private struct PresetTile: View {
         .help(hint)
         .accessibilityLabel(name)
         .accessibilityAddTraits(selected ? .isSelected : [])
-    }
+    } }
 }
 
 /// The pill with its real widgets, enlarged over the sample wallpaper, and the numbers that shape it.
@@ -606,7 +607,7 @@ private struct GroupAnatomy: View {
     let store: BarStore
     let studio: GroupStudio
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let style = studio.style
         VStack(spacing: 0) {
             ZStack {
@@ -640,7 +641,7 @@ private struct GroupAnatomy: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: 9))
         .overlay(RoundedRectangle(cornerRadius: 9).pixelBorder(SettingsPalette.groupBorder))
-    }
+    } }
 
     private func readout(_ style: WidgetStyle) -> String {
         func number(_ value: Double?) -> String { value.map { $0.formatted(.number.precision(.fractionLength(0...1))) } ?? "0" }
@@ -656,12 +657,12 @@ private struct GroupAnatomy: View {
 // MARK: - Behavior
 
 private struct GroupBehaviorTab: View {
-    @Bindable var editor: ConfigurationEditor
+    @Perception.Bindable var editor: ConfigurationEditor
     let studio: GroupStudio
 
     private var store: BarStore { editor.store }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let members = studio.members
         let unit = BarUnit.make(widgets: members, groups: studio.groups).first
         SettingsGroup("Placement") {
@@ -710,5 +711,5 @@ private struct GroupBehaviorTab: View {
                     .disabled(blocker != nil)
             }
         }
-    }
+    } }
 }

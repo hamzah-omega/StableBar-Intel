@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 extension EnvironmentValues {
@@ -14,14 +15,14 @@ struct FollowsBackground: ViewModifier {
     @Environment(\.backdrop) private var backdrop
     @Environment(\.colorScheme) private var colorScheme
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         let color = backdrop.map { backdrop in
             fill.map { blend(colorScheme == .dark ? $0.firstColor.dark : $0.firstColor.light, over: backdrop) } ?? backdrop
         }
         content
             .environment(\.colorScheme, color.flatMap { color in text.map { readableScheme($0, on: color, in: colorScheme) } } ?? colorScheme)
             .environment(\.backdrop, color)
-    }
+    } }
 }
 
 func readableScheme(_ text: HexColor, on backdrop: UInt32, in scheme: ColorScheme) -> ColorScheme {

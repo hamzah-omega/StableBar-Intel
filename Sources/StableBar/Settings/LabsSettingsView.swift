@@ -1,9 +1,10 @@
+import Perception
 import SwiftUI
 
 struct LabsSettingsView: View {
     let editor: ConfigurationEditor
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(spacing: 0) {
             if editor.labsFeature == .describeWidget { DescribeWidgetView(editor: editor) } else { settings }
         }
@@ -13,7 +14,7 @@ struct LabsSettingsView: View {
             editor.labsFeature = target
             editor.searchTarget = nil
         }
-    }
+    } }
 
     private var settings: some View {
         VStack(spacing: 0) {
@@ -117,7 +118,7 @@ struct SoundSettings: View {
     let editor: ConfigurationEditor
     private var store: BarStore { editor.store }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let audio = (try? store.effectiveDocument["audio"]?.decoded([String: ConfigurationValue].self)) ?? [:]
         let ducking = StyleFields(store: store, path: "audio.ducking",
                                   values: (try? audio["ducking"]?.decoded([String: ConfigurationValue].self)) ?? [:],
@@ -136,5 +137,5 @@ struct SoundSettings: View {
         ducking.toggle("Duck for the microphone", "microphone", default: true)
         ducking.number("Wait before coming back", "hold", default: 1.5, in: DuckingRule.holds, step: 0.5, unit: "s",
                        hint: "So a pause in a conversation doesn’t bring the music back.", clamped: true)
-    }
+    } }
 }

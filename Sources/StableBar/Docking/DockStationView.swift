@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -21,7 +22,7 @@ struct DockStationView: View {
 
     private var station: DockStation { .shared }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let metrics = DockStationMetrics(barHeight: barHeight, cornerRadius: appearance.cornerRadius)
         let hovered = station.hovered == widget.id
         // A window whose app the station already docks has nowhere to go here.
@@ -73,7 +74,7 @@ struct DockStationView: View {
         .animation(measuring ? nil : (reduceMotion ? .easeOut(duration: 0.18) : .spring(response: 0.28, dampingFraction: 0.78)), value: apps.map(\.app))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Docked apps")
-    }
+    } }
 
     private var recessShade: Color { colorScheme == .dark ? .black.opacity(0.35) : appearance.foreground.opacity(0.10) }
     private var catchLight: Color { colorScheme == .dark ? appearance.foreground.opacity(0.07) : .white.opacity(0.7) }
@@ -135,7 +136,7 @@ private struct DockStationTile: View {
     private var docked: DockedApps { .shared }
     private var entry: String { DockedApps.entryID(station: station.id, app: settings.app) }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let starting = docked.isRevealing(entry)
         // While it's starting, a click tucks it as it does once it's out.
         let tucksOnClick = docked.isRevealed(entry)
@@ -217,7 +218,7 @@ private struct DockStationTile: View {
             },
             including: store.barEditing.allowsWidgetActions ? .all : .subviews)
         // A drag that ended without `onEnded` was cancelled: put the icon back rather than undock its app.
-        .onChange(of: dragging) { _, active in if !active { DockStation.shared.cancelIconDrag(entry) } }
+        .onChanged(of: dragging) { _, active in if !active { DockStation.shared.cancelIconDrag(entry) } }
         .onDisappear { DockStation.shared.cancelIconDrag(entry) }
         .onHover { inside in
             hovered = inside
@@ -237,7 +238,7 @@ private struct DockStationTile: View {
         .accessibilityAction(named: "Undock \(name)") {
             if store.barEditing.allowsWidgetActions { DockStation.shared.undock(settings.app, from: station.id) }
         }
-    }
+    } }
 }
 
 /// A docked app's icon pulsing while it starts to come out. Core Animation runs the pulse, so the bar's views don't update
@@ -298,7 +299,7 @@ private struct DockStationTilePull: ViewModifier {
     let translation: CGSize?
     let pull: Double
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         let translation = translation ?? .zero
         let distance = hypot(translation.width, translation.height)
         let across = distance > 0 ? abs(translation.width) / distance : 0
@@ -313,7 +314,7 @@ private struct DockStationTilePull: ViewModifier {
             .scaleEffect(x: lift * (1 + 0.1 * pull * across - 0.05 * pull * along),
                          y: lift * (1 + 0.1 * pull * along - 0.05 * pull * across), anchor: anchor)
             .offset(stretch)
-    }
+    } }
 }
 
 /// A station icon's tile: tinted with the accent while its window is out, lit on hover and pressed in on a click.
@@ -325,7 +326,7 @@ private struct DockStationTileStyle: ButtonStyle {
     let reduceMotion: Bool
     let measuring: Bool
 
-    func makeBody(configuration: ButtonStyleConfiguration) -> some View {
+    func makeBody(configuration: ButtonStyleConfiguration) -> some View { WithPerceptionTracking {
         let pressed = configuration.isPressed
         let shape = RoundedRectangle(cornerRadius: metrics.tileRadius, style: .continuous)
         let fill: Color = if out {
@@ -341,7 +342,7 @@ private struct DockStationTileStyle: ButtonStyle {
             .animation(measuring ? nil : (reduceMotion ? .easeOut(duration: 0.1) : .snappy(duration: pressed ? 0.09 : 0.14)), value: pressed)
             .animation(measuring ? nil : (reduceMotion ? .easeOut(duration: 0.1) : .snappy(duration: 0.14)), value: hovered)
             .animation(measuring ? nil : (reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.26, dampingFraction: 0.86)), value: out)
-    }
+    } }
 }
 
 /// A station's sizes for the bar's height: the bay is 8 points shorter than the bar, from 20 to 30 points, and its

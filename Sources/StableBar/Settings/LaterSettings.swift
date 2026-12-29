@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// The Later widget's settings: what the bar shows, what happens when something is due, the times that words such as
@@ -7,7 +8,7 @@ struct LaterSettings: View {
     @State private var clearing = false
     private var store: BarStore { editor.store }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let configuration = store.configuration!.later, history = Later.shared.history
         let fields = StyleFields(store: store, path: "later",
                                  values: (try? store.effectiveDocument["later"]?.decoded([String: ConfigurationValue].self)) ?? [:],
@@ -39,7 +40,7 @@ struct LaterSettings: View {
             }
             intelligence(fields, isOn: configuration.appleIntelligence)
         }
-    }
+    } }
 
     private func menu<Value: Hashable>(_ name: String, _ current: Value, of choices: [Value], title: @escaping (Value) -> String, hint: String?,
                                        set: @escaping (Value) -> Void) -> some View {

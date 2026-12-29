@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -215,7 +216,7 @@ class BarPanel: NSPanel, Observable {
         }
     }
     private var widgetsFocused = false
-    private let observations = ObservationRegistrar()
+    private let observations = PerceptionRegistrar()
     private(set) var decorationPanel: PassiveBarPanel?
     /// The workspace cell under the current drag, which the bar takes on its cells' behalf.
     weak var workspaceDropTarget: WorkspaceWindowDropTargetView?
@@ -581,7 +582,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func activeHoverDisplay() -> Int {
         if let watchedDisplay { return watchedDisplay }
-        let id = withObservationTracking {
+        let id = withPerceptionTracking {
             store.workspaceStore.layout.focusedMonitor ?? store.appWatcher.activeDisplayID
         } onChange: { [weak self] in
             Task { @MainActor in

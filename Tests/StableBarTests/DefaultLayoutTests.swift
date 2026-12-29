@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import Observation
+import Perception
 import SwiftUI
 import Testing
 @testable import StableBar
@@ -740,8 +740,8 @@ func hoverLayoutsFitWhicheverSideDrawsSomething(name: String, action: String) th
     let style = ResolvedWidgetStyle(base: WidgetStyle()).layoutStyle(configured: false, hovered: false, open: false)
     await confirmation("The active app redraws", expectedCount: 1) { redrawn in
         await confirmation("The text widget stays valid", expectedCount: 0) { invalidated in
-            withObservationTracking { _ = WidgetBlocks(widget: app, store: store, style: style, runAction: { _, _ in }).body } onChange: { redrawn() }
-            withObservationTracking { _ = WidgetBlocks(widget: note, store: store, style: style, runAction: { _, _ in }).body } onChange: { invalidated() }
+            withPerceptionTracking { _ = WidgetBlocks(widget: app, store: store, style: style, runAction: { _, _ in }).body } onChange: { redrawn() }
+            withPerceptionTracking { _ = WidgetBlocks(widget: note, store: store, style: style, runAction: { _, _ in }).body } onChange: { invalidated() }
             store.appWatcher.activeApp = NSRunningApplication.current
         }
     }

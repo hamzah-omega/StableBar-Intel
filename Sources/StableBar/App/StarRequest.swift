@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import Foundation
 import SwiftUI
@@ -5,7 +6,7 @@ import SwiftUI
 /// A star on GitHub, asked for by the update popup's line and by Star on GitHub in Settings › Support. The line shows until
 /// it's dismissed or GitHub says StableBar is starred. With the GitHub CLI signed in, a click stars StableBar through
 /// it, as the account the tooltip names; otherwise the click opens the repository, where people press Star themselves.
-@MainActor @Observable
+@MainActor @Perceptible
 final class StarRequest {
     nonisolated static let repositoryPath = "stablebox/StableBar"
     nonisolated static let repository = URL(string: "https://github.com/\(repositoryPath)")!
@@ -26,9 +27,9 @@ final class StarRequest {
     }
 
     private(set) var state: State
-    @ObservationIgnored private let defaults: UserDefaults?
-    @ObservationIgnored private let gitHub: GitHubStars?
-    @ObservationIgnored private var isRefreshing = false
+    @PerceptionIgnored private let defaults: UserDefaults?
+    @PerceptionIgnored private let gitHub: GitHubStars?
+    @PerceptionIgnored private var isRefreshing = false
 
     /// Without `defaults`, the request remembers nothing and asks `gh` even after the popup's ×: Settings' Star on GitHub.
     init(defaults: UserDefaults? = .standard, gitHub: GitHubStars = .cli) {
@@ -168,7 +169,7 @@ struct StarRequestLine: View {
     let request: StarRequest
     let appearance: WidgetAppearance
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             if case let .thanked(account) = request.state {
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
@@ -210,7 +211,7 @@ struct StarRequestLine: View {
             .help(isThanked ? "Close" : "Don't ask again")
             .accessibilityLabel(isThanked ? "Close" : "Don't ask again")
         }
-    }
+    } }
 
     private var isThanked: Bool {
         if case .thanked = request.state { true } else { false }

@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -42,7 +43,7 @@ extension WidgetContent {
 }
 
 struct WidgetsView: View {
-    @Bindable var editor: ConfigurationEditor
+    @Perception.Bindable var editor: ConfigurationEditor
     @State private var setup: WidgetSetup
     @State private var dragSession = WidgetDragSession()
     @State private var drag = GroupDragController()
@@ -72,7 +73,7 @@ struct WidgetsView: View {
     private var showsXRay: Bool { editor.xray || (editor.showsValueSources && optionHeld) }
     private var springy: Animation { reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.3, dampingFraction: 0.78) }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let names = WidgetDisplayName.names(for: widgets, packageNames: store.widgetPackageNames, providers: store.configuration?.providers ?? [:])
         let provenance = provenanceCache.provenance(of: store)
         let displays = NSScreen.screens.map(BarDisplay.init)
@@ -119,15 +120,15 @@ struct WidgetsView: View {
             }
             .modifier(OptionKeyWatch(held: $optionHeld))
             .task { await setup.load() }
-            .onChange(of: editor.searchTarget, initial: true) { showSearchTarget() }
-            .onChange(of: dragSession.active) { if dragSession.active == nil { drag.cancel() } }
-            .onChange(of: widgets.map(\.id)) {
+            .onChanged(of: editor.searchTarget, initial: true) { showSearchTarget() }
+            .onChanged(of: dragSession.active) { if dragSession.active == nil { drag.cancel() } }
+            .onChanged(of: widgets.map(\.id)) {
                 let ids = Set(widgets.map(\.id))
                 if !selection.isSubset(of: ids) { selection.formIntersection(ids) }
             }
-            .onChange(of: editor.barItem) { if editor.barItem != .widget, !selection.isEmpty { selection = [] } }
+            .onChanged(of: editor.barItem) { if editor.barItem != .widget, !selection.isEmpty { selection = [] } }
         }
-    }
+    } }
 
     // MARK: - Stage
 
@@ -304,7 +305,7 @@ struct WidgetsView: View {
                     .padding(.bottom, 10)
                     .animation(springy, value: collapsedGroups)
                 }
-                .onChange(of: selectedWidget, initial: true) {
+                .onChanged(of: selectedWidget, initial: true) {
                     guard let selectedWidget else { return }
                     if let group = widgets.first(where: { $0.id == selectedWidget })?.group, collapsedGroups.remove(group) != nil {
                         // The widget's row exists only once the expanded group draws.
@@ -313,7 +314,7 @@ struct WidgetsView: View {
                         proxy.scrollTo(selectedWidget)
                     }
                 }
-                .onChange(of: selectedGroup, initial: true) {
+                .onChanged(of: selectedGroup, initial: true) {
                     if let selectedGroup, let unit = BarUnit.make(widgets: shown, groups: groups)
                         .first(where: { $0.widgets[0].group == selectedGroup }) {
                         proxy.scrollTo(unit.id)
@@ -754,7 +755,7 @@ private struct GroupCardHeader: View {
     let selected: Bool
     let targeted: Bool
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: 7) {
             Text(title).font(.system(size: 13, weight: .semibold))
             if let collapsedCount {
@@ -776,7 +777,7 @@ private struct GroupCardHeader: View {
         .background(selected ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(targeted ? Color.accentColor.opacity(0.12) : .clear),
                     in: RoundedRectangle(cornerRadius: 7))
         .contentShape(Rectangle())
-    }
+    } }
 }
 
 /// The provenance of the bar's groups, read again only when the configuration changes rather than on every redraw of a
@@ -809,7 +810,7 @@ struct OptionKeyWatch: ViewModifier {
     @Binding var held: Bool
     @State private var monitor: Any?
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         if #available(macOS 15, *) {
             content.onModifierKeysChanged(mask: .option) { _, keys in held = keys.contains(.option) }
         } else {
@@ -826,7 +827,7 @@ struct OptionKeyWatch: ViewModifier {
                     held = false
                 }
         }
-    }
+    } }
 }
 
 /// A section's title in a Settings list.
@@ -835,14 +836,14 @@ struct ListTitle: View {
 
     init(_ title: String) { self.title = title }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Text(title)
             .font(.system(size: 11, weight: .semibold))
             .foregroundStyle(.tertiary)
             .padding(.horizontal, 6)
             .padding(.top, 10)
             .padding(.bottom, 4)
-    }
+    } }
 }
 
 struct ListRow<Content: View>: View {
@@ -855,7 +856,7 @@ struct ListRow<Content: View>: View {
     @ViewBuilder let content: (Bool) -> Content
     @State private var hovering = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: 0) {
             content(hovering)
             if let eye {
@@ -891,7 +892,7 @@ struct ListRow<Content: View>: View {
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.12), value: selected)
-    }
+    } }
 }
 
 struct WidgetRowLabel: View {
@@ -906,7 +907,7 @@ struct WidgetRowLabel: View {
     var lineLimit = 1
     var compact = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let iconSize: CGFloat = compact ? 22 : 24
         HStack(spacing: 8) {
             Image(systemName: "line.3.horizontal")
@@ -938,5 +939,5 @@ struct WidgetRowLabel: View {
         .padding(.vertical, compact ? 2 : 4)
         .frame(maxWidth: .infinity, minHeight: compact ? 30 : 34, alignment: .leading)
         .contentShape(Rectangle())
-    }
+    } }
 }

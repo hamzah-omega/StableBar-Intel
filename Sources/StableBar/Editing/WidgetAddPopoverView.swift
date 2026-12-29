@@ -1,7 +1,7 @@
 import SwiftUI
-import Observation
+import Perception
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class WidgetAddPopoverModel {
     let setup: WidgetSetup
     let position: WidgetPosition
@@ -10,9 +10,9 @@ final class WidgetAddPopoverModel {
     var checked: Set<ScreenKind>
     var search = "" { didSet { selected = choices.first?.id; pointerLocation = NSEvent.mouseLocation } }
     var selected: String?
-    @ObservationIgnored private var request: Task<Void, Never>?
-    @ObservationIgnored private let added: (String) -> Void
-    @ObservationIgnored private var pointerLocation = NSEvent.mouseLocation
+    @PerceptionIgnored private var request: Task<Void, Never>?
+    @PerceptionIgnored private let added: (String) -> Void
+    @PerceptionIgnored private var pointerLocation = NSEvent.mouseLocation
 
     init(setup: WidgetSetup, position: WidgetPosition, before: String?, kinds: [ScreenKind] = [], added: @escaping (String) -> Void) {
         self.setup = setup
@@ -84,7 +84,7 @@ final class WidgetAddPopoverModel {
 }
 
 struct WidgetAddPopoverView: View {
-    @Bindable var model: WidgetAddPopoverModel
+    @Perception.Bindable var model: WidgetAddPopoverModel
     let store: BarStore
     var availableSize = CGSize(width: 540, height: 620)
     var changed: () -> Void = {}
@@ -94,7 +94,7 @@ struct WidgetAddPopoverView: View {
     @FocusState private var searchFocused: Bool
     @State private var addedID: String?
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 10) {
             if showsTitle { Text(title).font(.system(size: 10, weight: .bold)).foregroundStyle(.secondary) }
             if let review = model.setup.review {
@@ -110,10 +110,10 @@ struct WidgetAddPopoverView: View {
                     .textFieldStyle(.roundedBorder).focused($searchFocused)
                     .accessibilityLabel("Search widgets")
                     .onSubmit { model.addSelected() }
-                    .onKeyPress(.upArrow) { model.move(by: -1); return .handled }
-                    .onKeyPress(.downArrow) { model.move(by: 1); return .handled }
-                    .onKeyPress(.leftArrow) { model.moveColumn(by: -1) ? .handled : .ignored }
-                    .onKeyPress(.rightArrow) { model.moveColumn(by: 1) ? .handled : .ignored }
+                    .onKeyDown(.upArrow) { model.move(by: -1); return .handled }
+                    .onKeyDown(.downArrow) { model.move(by: 1); return .handled }
+                    .onKeyDown(.leftArrow) { model.moveColumn(by: -1) ? .handled : .ignored }
+                    .onKeyDown(.rightArrow) { model.moveColumn(by: 1) ? .handled : .ignored }
                 if model.kinds.count > 1 {
                     HStack(spacing: 12) {
                         Text("Add to").font(.system(size: 12))
@@ -145,7 +145,7 @@ struct WidgetAddPopoverView: View {
                     }
                     .frame(height: min(CGFloat(max(1, model.rowCount)) * 44 + CGFloat(max(0, model.rowCount - 1)) * 6,
                                        max(44, availableSize.height - 140)))
-                    .onChange(of: model.selected) { _, id in
+                    .onChanged(of: model.selected) { _, id in
                         if let id { proxy.scrollTo(id) }
                     }
                 }
@@ -175,14 +175,14 @@ struct WidgetAddPopoverView: View {
             model.selected = model.choices.first?.id
             changed()
         }
-        .onChange(of: model.search) { _, _ in changed() }
-        .onChange(of: model.setup.review?.id) { _, id in
+        .onChanged(of: model.search) { _, _ in changed() }
+        .onChanged(of: model.setup.review?.id) { _, id in
             if id == nil { searchFocused = true }
             changed()
         }
-        .onChange(of: model.setup.error) { _, _ in changed() }
-        .onChange(of: model.setup.isAdding) { _, _ in changed() }
-    }
+        .onChanged(of: model.setup.error) { _, _ in changed() }
+        .onChanged(of: model.setup.isAdding) { _, _ in changed() }
+    } }
 
     private func choiceButton(_ choice: WidgetAddChoice) -> some View {
         Button { model.add(choice) } label: {

@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -242,7 +243,7 @@ struct BarPreview: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.showsHandleBand) private var showsHandleBand
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let look = store.configuration?.onScreen(kind)
         GeometryReader { geometry in
             let band = showsHandleBand ? BarStageLayout.handleBand : 0
@@ -299,7 +300,7 @@ struct BarPreview: View {
         .animation(reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.32, dampingFraction: 0.8), value: selection.count >= 2)
         .animation(.easeOut(duration: 0.15), value: xray)
         .help("Click a widget or a pill’s handle to edit it. Drag widgets onto each other to group them, or out of a pill to take them out.")
-    }
+    } }
 }
 
 /// What the stage draws over the bar: outlines, the pills' handles, X-Ray's tags and the cues of a drag.
@@ -321,7 +322,7 @@ private struct BarStageOverlay: View {
 
     private var motion: Animation { reduceMotion ? .easeOut(duration: 0.12) : .snappy(duration: 0.2) }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let subject = drag.subject
         let selectedPillGroup = layout.widgets.first { $0.id == selected }?.group
         ZStack(alignment: .topLeading) {
@@ -386,7 +387,7 @@ private struct BarStageOverlay: View {
         }
         .animation(motion, value: selectedGroup)
         .animation(motion, value: subject == nil)
-    }
+    } }
 
     private func zoneBox(_ zone: CGRect) -> some View {
         RoundedRectangle(cornerRadius: 6).pixelBorder(.white.opacity(0.55), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
@@ -449,7 +450,7 @@ private struct PillHandle: View {
     let origin: GroupOrigin
     let selected: Bool
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let shape = UnevenRoundedRectangle(topLeadingRadius: 5, bottomLeadingRadius: 3, bottomTrailingRadius: 3, topTrailingRadius: 5)
         HStack(spacing: 4) {
             if selected {
@@ -466,7 +467,7 @@ private struct PillHandle: View {
         .overlay(shape.pixelBorder(selected ? .clear : origin.tint.opacity(0.55)))
         .shadow(color: .black.opacity(0.18), radius: 1.5, y: 0.5)
         .fixedSize()
-    }
+    } }
 }
 
 /// A small label on the wallpaper, readable on any picture.
@@ -475,7 +476,7 @@ private struct Tag: View {
 
     let text: String
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Text(text)
             .font(.system(size: 8.5, weight: .medium, design: .monospaced))
             .foregroundStyle(.white)
@@ -486,7 +487,7 @@ private struct Tag: View {
             .fixedSize()
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-    }
+    } }
 }
 
 /// What a drop would do, drawn as the pointer moves: the slot it lands in, the pill it joins, the widget it fuses with.
@@ -499,7 +500,7 @@ private struct DragCues: View {
     let dwell: GroupDragStateMachine.Dwell
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let moving = layout.moving(subject)
         let ready = dwell == .ready
         ZStack(alignment: .topLeading) {
@@ -563,7 +564,7 @@ private struct DragCues: View {
         .animation(reduceMotion ? .easeOut(duration: 0.12) : .spring(response: 0.26, dampingFraction: 0.72), value: target)
         .animation(reduceMotion ? .easeOut(duration: 0.12) : .spring(response: 0.3, dampingFraction: 0.55), value: dwell)
         .accessibilityHidden(true)
-    }
+    } }
 
     private var sourceGroup: String? {
         if case let .widget(_, source, _) = subject { source } else { nil }
@@ -665,7 +666,7 @@ private struct StageLabelRow: Layout {
 
 /// X-Ray's key to the pills' outlines.
 struct StageLegend: View {
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: 9) {
             item(GroupOrigin(.user), "Your group")
             item(GroupOrigin(.theme(themeID: "", themeName: "", customized: false)), "Theme rule")
@@ -677,7 +678,7 @@ struct StageLegend: View {
         .background(.regularMaterial, in: Capsule())
         .overlay(Capsule().pixelBorder(SettingsPalette.groupBorder))
         .allowsHitTesting(false)
-    }
+    } }
 
     private func item(_ origin: GroupOrigin, _ title: String) -> some View {
         HStack(spacing: 4) {
@@ -693,7 +694,7 @@ private struct SelectionDock: View {
     let group: () -> Void
     let clear: () -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: 8) {
             Text("\(count) widgets selected").font(.system(size: 11.5, weight: .medium)).foregroundStyle(.secondary).fixedSize()
             Button(action: group) {
@@ -719,7 +720,7 @@ private struct SelectionDock: View {
         .background(.regularMaterial, in: Capsule())
         .overlay(Capsule().pixelBorder(SettingsPalette.groupBorder))
         .shadow(color: .black.opacity(0.18), radius: 6, y: 2)
-    }
+    } }
 }
 
 private struct BarPreviewInteraction<Content: View>: NSViewRepresentable {

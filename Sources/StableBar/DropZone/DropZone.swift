@@ -1,10 +1,11 @@
+import Perception
 import AppKit
 import SwiftUI
 
 /// Runs the drop zone for all of StableBar: the bar passes it drags from other apps, it shows the overlay of targets
 /// under the bar and the shelf, has `DropZoneStateMachine` decide, and runs the target dropped on. Callers can mask the
 /// shelf with `maskShelf` during a screen share.
-@MainActor @Observable
+@MainActor @Perceptible
 final class DropZone {
     static var shared = DropZone()
     /// What the bar takes from a drag: files, links, text and images.
@@ -22,42 +23,42 @@ final class DropZone {
     private(set) var screenshotWatcherError: String?
     /// Whether the shelf panel currently opens above a bottom bar.
     private(set) var shelfAtBottom = false
-    @ObservationIgnored weak var store: BarStore?
-    @ObservationIgnored private var overlay: DropZoneOverlayPanel?
-    @ObservationIgnored private var shelf: DropShelfPanel?
-    @ObservationIgnored private var edgeTabs: [CGDirectDisplayID: EdgeTab] = [:]
-    @ObservationIgnored private let overlayMotion = PanelMotion()
-    @ObservationIgnored private let shelfMotion = PanelMotion(reducedMotionFade: 0.12)
-    @ObservationIgnored private var overlayAtBottom = false
+    @PerceptionIgnored weak var store: BarStore?
+    @PerceptionIgnored private var overlay: DropZoneOverlayPanel?
+    @PerceptionIgnored private var shelf: DropShelfPanel?
+    @PerceptionIgnored private var edgeTabs: [CGDirectDisplayID: EdgeTab] = [:]
+    @PerceptionIgnored private let overlayMotion = PanelMotion()
+    @PerceptionIgnored private let shelfMotion = PanelMotion(reducedMotionFade: 0.12)
+    @PerceptionIgnored private var overlayAtBottom = false
     /// Where the edge tab that opened or received a drop lives, so the shelf opens aligned beneath it.
-    @ObservationIgnored private var edgeTabOrigin: (displayID: CGDirectDisplayID, x: CGFloat?)?
+    @PerceptionIgnored private var edgeTabOrigin: (displayID: CGDirectDisplayID, x: CGFloat?)?
     /// Horizontal screen coordinate of the most recent drop overlay, so the shelf stays aligned with it.
-    @ObservationIgnored private var lastDropX: CGFloat?
-    @ObservationIgnored private weak var bar: NSWindow?
+    @PerceptionIgnored private var lastDropX: CGFloat?
+    @PerceptionIgnored private weak var bar: NSWindow?
     /// The bar the finished drop landed on; a later drag may have moved `bar` to another display meanwhile.
-    @ObservationIgnored private weak var droppedOnBar: NSWindow?
+    @PerceptionIgnored private weak var droppedOnBar: NSWindow?
     /// Where the pointer let go of the finished drop; it may have moved on while the target ran.
-    @ObservationIgnored private var droppedAtX: CGFloat?
-    @ObservationIgnored private var shelfAnchors: [ObjectIdentifier: WeakView] = [:]
+    @PerceptionIgnored private var droppedAtX: CGFloat?
+    @PerceptionIgnored private var shelfAnchors: [ObjectIdentifier: WeakView] = [:]
     /// Only set for an explicit click on a Shelf pill, so later CLI or palette opens don't reuse an earlier screen.
-    @ObservationIgnored private weak var requestedShelfAnchor: NSView?
-    @ObservationIgnored private weak var openShelfAnchor: NSView?
+    @PerceptionIgnored private weak var requestedShelfAnchor: NSView?
+    @PerceptionIgnored private weak var openShelfAnchor: NSView?
     /// Whether the shelf opens from the edge tab, at the tab, rather than under a Shelf pill.
-    @ObservationIgnored private var opensAtEdgeTab = false
-    @ObservationIgnored private var pendingBarsRefresh: Task<Void, Never>?
-    @ObservationIgnored private var graceTimer: Task<Void, Never>?
-    @ObservationIgnored private var outsideClicks: [Any] = []
-    @ObservationIgnored private let sensor = DragSensor()
-    @ObservationIgnored private let bulge = DropZoneBulge()
-    @ObservationIgnored private var bulgePanel: DropZoneBulgePanel?
+    @PerceptionIgnored private var opensAtEdgeTab = false
+    @PerceptionIgnored private var pendingBarsRefresh: Task<Void, Never>?
+    @PerceptionIgnored private var graceTimer: Task<Void, Never>?
+    @PerceptionIgnored private var outsideClicks: [Any] = []
+    @PerceptionIgnored private let sensor = DragSensor()
+    @PerceptionIgnored private let bulge = DropZoneBulge()
+    @PerceptionIgnored private var bulgePanel: DropZoneBulgePanel?
     /// The bar's edge the bulge hangs from, once it shows.
-    @ObservationIgnored private var bulgeEdge: CGRect?
+    @PerceptionIgnored private var bulgeEdge: CGRect?
     /// The look the bulge is drawn in, which a script can change during a drag.
-    @ObservationIgnored private var bulgeLook: DropZoneLook?
+    @PerceptionIgnored private var bulgeLook: DropZoneLook?
     /// The bar a drag from another app is nearing.
-    @ObservationIgnored private var approach: Approach?
-    @ObservationIgnored private let screenshotWatcher = DropShelfScreenshotWatcher()
-    @ObservationIgnored private var isShowingShelfSharePicker = false
+    @PerceptionIgnored private var approach: Approach?
+    @PerceptionIgnored private let screenshotWatcher = DropShelfScreenshotWatcher()
+    @PerceptionIgnored private var isShowingShelfSharePicker = false
 
     private struct WeakView {
         weak var view: NSView?
@@ -1129,7 +1130,7 @@ struct DropZoneOverlayContent: View {
     private var zone: DropZone { .shared }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: DropZoneLayout.gap) {
             ForEach(zone.targets, id: \.id) { target in
                 let slot = DropSlot.target(target.id)
@@ -1170,7 +1171,7 @@ struct DropZoneOverlayContent: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous).pixelBorder(Color.primary.opacity(0.14)))
-    }
+    } }
 
     static func look(of target: DropTarget, payload: DropPayload, image: DropImageSettings) -> (symbol: String, title: String) {
         switch target {
@@ -1196,12 +1197,12 @@ struct DropShelfPillView: View {
     private var shelf: DropShelfStore { .shared }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if !shelf.isMasked {
             HStack(spacing: 4) {
                 Image(systemName: shelf.items.isEmpty ? "tray" : "tray.full")
                     .font(.system(size: appearance.iconSize))
-                    .contentTransition(.symbolEffect(.replace))
+                    .replacesSymbol()
                 if !shelf.items.isEmpty {
                     Text("\(shelf.items.count)")
                         .font(appearance.font)
@@ -1215,11 +1216,11 @@ struct DropShelfPillView: View {
             .animation(reduceMotion ? nil : .easeInOutCubic(duration: 0.22), value: shelf.items.count)
             .accessibilityLabel(shelf.items.isEmpty ? "Shelf" : "Shelf, \(shelf.items.count) items")
         }
-    }
+    } }
 }
 
 /// Per-display presentation state for one tucked bar-edge Shelf tab.
-@MainActor @Observable
+@MainActor @Perceptible
 final class DropShelfEdgeTabState {
     var style: DropShelfEdgeTabPlacement.Style
     var topInset: CGFloat
@@ -1290,7 +1291,7 @@ struct DropShelfEdgeTabContent: View {
     @State private var hovered = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let active = hovered || state.targeted
         let underNotch = state.style == .underNotch
         Button {
@@ -1300,7 +1301,7 @@ struct DropShelfEdgeTabContent: View {
                 Image(systemName: state.targeted ? "tray.and.arrow.down.fill" : "tray.full")
                     .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(state.targeted ? Color.accentColor : (underNotch ? Color.white.opacity(0.92) : Color.primary))
-                    .contentTransition(.symbolEffect(.replace))
+                    .replacesSymbol()
                 Text("Shelf")
                     .font(.system(size: 11.5, weight: .semibold))
                     .lineLimit(1)
@@ -1333,7 +1334,7 @@ struct DropShelfEdgeTabContent: View {
             Button("Clear Shelf") { zone.clearShelf() }
         }
         .accessibilityLabel("Shelf, \(shelf.items.count) items")
-    }
+    } }
 
     @ViewBuilder
     private func background(underNotch: Bool, active: Bool) -> some View {

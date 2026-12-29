@@ -1,16 +1,17 @@
+import Perception
 import AppKit
 
 /// Runs the configuration's reflexes for all of StableBar: it follows the facts their triggers check, has
 /// `AutopilotStateMachine` decide which run, changes the Mac as they say, and puts each change back once no reflex
 /// asks for it, unless the person changed it since. There is one, since the Mac it changes is shared by every bar.
-@MainActor @Observable
+@MainActor @Perceptible
 final class Autopilot {
     static var shared = Autopilot()
 
-    @ObservationIgnored weak var store: BarStore?
+    @PerceptionIgnored weak var store: BarStore?
     private(set) var machine = AutopilotStateMachine()
     private(set) var configuration = AutopilotConfiguration()
-    @ObservationIgnored private lazy var sensors = AutopilotSensors { [weak self] in self?.sense() }
+    @PerceptionIgnored private lazy var sensors = AutopilotSensors { [weak self] in self?.sense() }
     /// The reflexes' commands, each waiting for the one before.
     let commands = AutopilotWork()
     /// Finder's desktop-icons toggles, so a quick restore waits for Finder's relaunch instead of being dropped.
@@ -18,13 +19,13 @@ final class Autopilot {
     /// Pausing and playing music, so a quick restore decides once the pause has gone out.
     let media = AutopilotWork()
     /// Deferred profile refresh so `.setProfiles` never re-enters `perform` or loops synchronously on `configure`.
-    @ObservationIgnored private var profileRefreshTask: Task<Void, Never>?
+    @PerceptionIgnored private var profileRefreshTask: Task<Void, Never>?
     /// Call apps from the configuration without Autopilot profile overrides, preventing profile-reload trigger cycles.
-    @ObservationIgnored private var baseCallApps: [String] = DuckingRule.callApps
+    @PerceptionIgnored private var baseCallApps: [String] = DuckingRule.callApps
     /// Guards against synchronous reentry while performing effects.
-    @ObservationIgnored private var isPerforming = false
+    @PerceptionIgnored private var isPerforming = false
     /// Avoids toast popups during initial startup configuration.
-    @ObservationIgnored private var hasConfigured = false
+    @PerceptionIgnored private var hasConfigured = false
 
     /// The profiles the running reflexes use, which the bar applies on top of those whose conditions match.
     var profiles: [String] { machine.profiles }

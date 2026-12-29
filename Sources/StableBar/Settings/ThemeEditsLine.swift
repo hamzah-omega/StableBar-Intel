@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// Customize's heading for the selected theme, with its edits on the same row: how many there are, Save as Theme and
@@ -15,7 +16,7 @@ struct ThemeEditsLine: View {
     private var edits: ThemeEdits { gallery.edits }
     private var name: String { theme.manifest.name }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let listed = showsEdits && !(edits.changes.isEmpty && edits.everyTheme.isEmpty)
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
@@ -96,7 +97,7 @@ struct ThemeEditsLine: View {
         .sheet(item: $naming) { saving in
             SaveAsThemeSheet(gallery: gallery, saving: saving, everyBar: editor.themeChangesEveryBar) { naming = nil }
         }
-    }
+    } }
 
     private func count(_ number: Int, of noun: String = "change") -> String {
         "\(number) \(noun)\(number == 1 ? "" : "s")"
@@ -111,7 +112,7 @@ private struct ThemeEditList<Actions: View>: View {
     let revert: (ThemeEdit) -> Void
     @ViewBuilder let actions: (ThemeEdit) -> Actions
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let sections = changes.reduce(into: [String]()) { if !$0.contains($1.section) { $0.append($1.section) } }
         let tokens = store.themeTokenColors
         Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 0) {
@@ -166,7 +167,7 @@ private struct ThemeEditList<Actions: View>: View {
             }
         }
         .font(.system(size: 13))
-    }
+    } }
 }
 
 /// A value in one line: a theme color as its swatches and name, another color as each side's swatch and hex, anything
@@ -176,7 +177,7 @@ struct ThemeEditValue: View {
     let value: ConfigurationValue
     let tokens: [ThemeTokenColor]
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: 5) {
             if let sides = colorSides(value) {
                 if case let .string(text) = value, text.hasPrefix("@token.") {
@@ -194,7 +195,7 @@ struct ThemeEditValue: View {
         }
         .lineLimit(1)
         .help(value.sourceDescription)
-    }
+    } }
 
     private func swatch(_ rgba: UInt32) -> some View {
         RoundedRectangle(cornerRadius: 3).fill(HexColor(rgba).color).frame(width: 12, height: 12)
@@ -234,7 +235,7 @@ private struct RevertThemeSheet: View {
     let revert: () -> Void
     @Environment(\.dismiss) private var dismiss
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let sections = edits.changes.reduce(into: [String]()) { if !$0.contains($1.section) { $0.append($1.section) } }
         VStack(alignment: .leading, spacing: 12) {
             Text("Revert \(theme)?").font(.headline)
@@ -266,7 +267,7 @@ private struct RevertThemeSheet: View {
         }
         .padding(20)
         .frame(width: 440)
-    }
+    } }
 }
 
 struct SaveAsTheme: Identifiable {
@@ -283,7 +284,7 @@ private struct SaveAsThemeSheet: View {
     let close: () -> Void
     @State private var name = ""
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 16) {
             Text("Save as Theme").font(.headline)
             TextField("Name", text: $name).frame(width: 360)
@@ -303,5 +304,5 @@ private struct SaveAsThemeSheet: View {
             let manifest = saving.theme.manifest
             name = saving.theme.isBundled || manifest.repository != nil ? "My \(manifest.name)" : manifest.name
         }
-    }
+    } }
 }

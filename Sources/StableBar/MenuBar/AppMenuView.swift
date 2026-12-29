@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 extension AppMenuView {
@@ -82,7 +83,7 @@ struct AppMenuView: View {
         return widths.count == items.count ? widths : nil
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let collapsed = expandOnHover && !expanded
         let count = collapsed ? min(items.count, 1)
             : shrink > 0.5 && !isAppleMenu ? widths.map { Self.visibleCount(widths: $0, available: $0.reduce(0, +) - shrink, overflowWidth: overflowWidth) } ?? items.count
@@ -131,9 +132,9 @@ struct AppMenuView: View {
         .clipped()
         .background { measuringRow }
         .onHover { if $0 { appMenu.refresh() } }
-        .onChange(of: hovering || openAnchor != nil, initial: true) { _, expanded in expansionChanged(expanded) }
+        .onChanged(of: hovering || openAnchor != nil, initial: true) { _, expanded in expansionChanged(expanded) }
         .onDisappear { expansionChanged(false) }
-    }
+    } }
 }
 
 extension AppMenuView {
@@ -180,7 +181,7 @@ private struct AppMenuOverflowButton: View {
             .padding(padding)
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button(action: open) {
             Self.label(padding: padding)
                 .frame(height: appearance.height)
@@ -195,7 +196,7 @@ private struct AppMenuOverflowButton: View {
         .help("More menus")
         .accessibilityRepresentation { PopupButtonAccessibility(label: "More menus", value: { "" }, expanded: isOpen, press: open) }
         .animation(hoverAnimation(highlighted, reduceMotion: reduceMotion), value: highlighted)
-    }
+    } }
 }
 
 private struct AppMenuTitle: View {
@@ -214,7 +215,7 @@ private struct AppMenuTitle: View {
     @State private var anchor = AppMenuTitleView()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let foreground = highlighted ? appearance.hoverForeground : appearance.foreground
         Button(action: open) {
             Group {
@@ -241,7 +242,7 @@ private struct AppMenuTitle: View {
         .accessibilityRepresentation { PopupButtonAccessibility(label: item.title, value: { "" }, expanded: isOpen, press: open) }
         .animation(hoverAnimation(highlighted, reduceMotion: reduceMotion), value: highlighted)
         .onAppear { anchors[index] = anchor }
-    }
+    } }
 }
 
 /// Places a menu title's view, which the open menu finds its neighbors by.

@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// The surface of a bar whose tooltips and popups grow out of it. A window behind the bar draws the bar's glass, which
@@ -227,7 +228,7 @@ final class FlowTooltip {
 }
 
 /// Where the flow surface's tongue is: four springs for its sides, depth and corners, and two for the tooltip's text.
-@Observable @MainActor
+@Perceptible @MainActor
 final class FlowMotion {
     /// The tongue drawn in, for a strip that nothing hangs from.
     static let still = FlowMotion()
@@ -245,10 +246,10 @@ final class FlowMotion {
     /// Which way the tongue last travelled along the bar: 1 to the right, -1 to the left.
     private(set) var direction: CGFloat = 1
     /// The widget the tongue grew from, where it goes back in.
-    @ObservationIgnored private var source = CGRect.zero
-    @ObservationIgnored private let clock: SpringClock
+    @PerceptionIgnored private var source = CGRect.zero
+    @PerceptionIgnored private let clock: SpringClock
     /// Runs once a frame while the tongue moves, after all its springs have.
-    @ObservationIgnored var onFrame: (() -> Void)?
+    @PerceptionIgnored var onFrame: (() -> Void)?
 
     init(clock: SpringClock = .shared) {
         self.clock = clock
@@ -431,13 +432,13 @@ private struct FlowWindowView: View {
     let recolor: (ColorScheme?) -> Void
     @Environment(\.colorScheme) private var system
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if editing.setupCoversDisplay != display {
             let menuBar = MenuBarAppearance.shared.schemes[display]
             surface.environment(\.colorScheme, settings.colorScheme(menuBar: menuBar, system: system))
-                .onChange(of: settings.ownColorScheme(menuBar: menuBar), initial: true) { recolor($1) }
+                .onChanged(of: settings.ownColorScheme(menuBar: menuBar), initial: true) { recolor($1) }
         }
-    }
+    } }
 }
 
 struct FlowSurface: View {
@@ -458,7 +459,7 @@ struct FlowSurface: View {
     @Environment(\.accessibilityReduceTransparency) private var solid
     @Environment(\.colorScheme) private var scheme
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         // The glass lights its rim all around, so where the strip reaches the screen's edge it runs on past it out of sight.
         let past = EdgeInsets(top: room.top == 0 ? Self.margin : 0, leading: room.leading == 0 ? Self.margin : 0, bottom: 0,
                               trailing: room.trailing == 0 ? Self.margin : 0)
@@ -528,7 +529,7 @@ struct FlowSurface: View {
         .frame(height: strip + tongue.height + 30, alignment: .topLeading)
         .padding(room)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
+    } }
 
     /// The tooltip's text riding in the tongue: it settles out of a blur as the tongue drops, and slides through from the
     /// previous tooltip's text the way the tongue travels.

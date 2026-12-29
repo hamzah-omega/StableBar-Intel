@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// The bar building itself on Make it yours' stage, over the stage bar, which shows the person's own bar at its end.
@@ -54,7 +55,7 @@ struct SetupDemo: View {
         time < SetupDemoTimeline.closing ? SetupDemoTimeline.clicks.lastIndex { time >= $0 + 0.05 } : nil
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let swapped = time >= SetupDemoTimeline.swap
         let order: [Part?] = [.workspaces, .app, nil, swapped ? .battery : .cpu, swapped ? .cpu : .battery, .clock]
         ZStack {
@@ -89,7 +90,7 @@ struct SetupDemo: View {
             .frame(width: size.width, height: size.height + Self.below, alignment: .topLeading)
         }
         .coordinateSpace(.named("demo"))
-    }
+    } }
 
     /// A fine grid around the bar, lined up with its edges and fading toward its own.
     private var grid: some View {
@@ -472,7 +473,7 @@ private struct Unfolding: ViewModifier, Animatable {
         set { shown = newValue }
     }
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         content.mask { Rectangle().scaleEffect(x: 1, y: shown, anchor: UnitPoint(x: 0.5, y: edge.y)) }
-    }
+    } }
 }

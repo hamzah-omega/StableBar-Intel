@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import Carbon
 import SwiftUI
@@ -29,7 +30,7 @@ struct PaletteEntry {
 /// Runs the command palette for all of StableBar: it opens the panel from its shortcut, the command line, the StableBar
 /// menu or the HUD, gathers the commands of its sources, has `CommandPaletteStateMachine` search them and runs the one
 /// chosen. Autopilot adds its reflexes with `register(source:_:)`.
-@MainActor @Observable
+@MainActor @Perceptible
 final class CommandPalette {
     static var shared = CommandPalette()
     static let usageKey = "commandPaletteUsage"
@@ -41,54 +42,54 @@ final class CommandPalette {
     private(set) var clipboardDoublePressConflict: String?
     /// The bar theme's popup style on the screen the palette last opened on.
     private(set) var look = PaletteLook()
-    @ObservationIgnored private var lookScreen = ScreenKind.laptop
-    @ObservationIgnored weak var store: BarStore?
-    @ObservationIgnored private(set) var configuration = CommandPaletteConfiguration()
-    @ObservationIgnored private var actions: [String: @MainActor () -> Void] = [:]
-    @ObservationIgnored private var flips: [String: @MainActor (Bool) -> Task<String?, Never>?] = [:]
-    @ObservationIgnored private var performers: [String: @MainActor (String) -> Void] = [:]
-    @ObservationIgnored private var inputs: [String: @MainActor (String) -> Void] = [:]
-    @ObservationIgnored private var usage: PaletteUsage
+    @PerceptionIgnored private var lookScreen = ScreenKind.laptop
+    @PerceptionIgnored weak var store: BarStore?
+    @PerceptionIgnored private(set) var configuration = CommandPaletteConfiguration()
+    @PerceptionIgnored private var actions: [String: @MainActor () -> Void] = [:]
+    @PerceptionIgnored private var flips: [String: @MainActor (Bool) -> Task<String?, Never>?] = [:]
+    @PerceptionIgnored private var performers: [String: @MainActor (String) -> Void] = [:]
+    @PerceptionIgnored private var inputs: [String: @MainActor (String) -> Void] = [:]
+    @PerceptionIgnored private var usage: PaletteUsage
     /// What was typed last, and when the palette closed on it.
-    @ObservationIgnored private var typed = ""
-    @ObservationIgnored private var lastSearch: (query: String, closed: Date)?
+    @PerceptionIgnored private var typed = ""
+    @PerceptionIgnored private var lastSearch: (query: String, closed: Date)?
     /// Whether the search field selects what it holds when it next takes the keyboard, as it does for the last search.
     var selectsQuery = false
     /// The meeting the world clock strip shows, read while the palette is open.
     let meeting = HUDMeeting()
     /// The menus last read of each app, by process, listed at once while they're read again.
-    @ObservationIgnored private var menus: [pid_t: [PaletteEntry]] = [:]
-    @ObservationIgnored private var answering: Task<Void, Never>?
-    @ObservationIgnored private var commandHotKeys: [PaletteHotKeyRegistration] = []
+    @PerceptionIgnored private var menus: [pid_t: [PaletteEntry]] = [:]
+    @PerceptionIgnored private var answering: Task<Void, Never>?
+    @PerceptionIgnored private var commandHotKeys: [PaletteHotKeyRegistration] = []
     /// The commands whose hotkey another app or macOS already has.
-    @ObservationIgnored private var hotkeyConflicts: Set<String> = []
-    @ObservationIgnored private let fileSearch = PaletteFileSearch()
-    @ObservationIgnored private var searching: Task<Void, Never>?
+    @PerceptionIgnored private var hotkeyConflicts: Set<String> = []
+    @PerceptionIgnored private let fileSearch = PaletteFileSearch()
+    @PerceptionIgnored private var searching: Task<Void, Never>?
     /// The files found for the search, which stay listed while other sources answer.
-    @ObservationIgnored private var foundFiles: [PaletteEntry] = []
-    @ObservationIgnored private var loadingRates: Task<Void, Never>?
-    @ObservationIgnored private var sources: [String: @MainActor () -> [PaletteEntry]] = [:]
-    @ObservationIgnored private var panel: CommandPalettePanel?
-    @ObservationIgnored private var loading: Task<Void, Never>?
+    @PerceptionIgnored private var foundFiles: [PaletteEntry] = []
+    @PerceptionIgnored private var loadingRates: Task<Void, Never>?
+    @PerceptionIgnored private var sources: [String: @MainActor () -> [PaletteEntry]] = [:]
+    @PerceptionIgnored private var panel: CommandPalettePanel?
+    @PerceptionIgnored private var loading: Task<Void, Never>?
     /// The entries last listed, so the clipboard history's commands can change without reading the rest again.
-    @ObservationIgnored private var published: [PaletteEntry] = []
+    @PerceptionIgnored private var published: [PaletteEntry] = []
     /// Last microphone mute state observed, so frame 0 skips synchronous CoreAudio IPC without flashing stale state.
-    @ObservationIgnored private var lastMicrophoneMuted: Bool?
-    @ObservationIgnored private var launchDelay: Task<Void, Never>?
-    @ObservationIgnored private var announcement: Task<Void, Never>?
-    @ObservationIgnored private var keys: Any?
-    @ObservationIgnored private let hotKey = PaletteHotKeyRegistration(id: 1)
-    @ObservationIgnored private let clipboardHotKey = PaletteHotKeyRegistration(id: 2)
-    @ObservationIgnored let doublePress = PaletteDoublePress()
+    @PerceptionIgnored private var lastMicrophoneMuted: Bool?
+    @PerceptionIgnored private var launchDelay: Task<Void, Never>?
+    @PerceptionIgnored private var announcement: Task<Void, Never>?
+    @PerceptionIgnored private var keys: Any?
+    @PerceptionIgnored private let hotKey = PaletteHotKeyRegistration(id: 1)
+    @PerceptionIgnored private let clipboardHotKey = PaletteHotKeyRegistration(id: 2)
+    @PerceptionIgnored let doublePress = PaletteDoublePress()
     /// Whether Settings is recording a shortcut, which the palette's own shortcuts would otherwise take.
-    @ObservationIgnored private var shortcutsPaused = false
+    @PerceptionIgnored private var shortcutsPaused = false
     /// The app in front when the palette opened, whose menus it lists.
-    @ObservationIgnored private(set) var target: NSRunningApplication?
+    @PerceptionIgnored private(set) var target: NSRunningApplication?
     /// The last app other than StableBar in front, whose menus the palette lists when it opens from StableBar's own
     /// windows, such as Settings.
-    @ObservationIgnored private var lastApp: NSRunningApplication?
-    @ObservationIgnored private var activation: NSObjectProtocol?
-    @ObservationIgnored private let defaults: UserDefaults
+    @PerceptionIgnored private var lastApp: NSRunningApplication?
+    @PerceptionIgnored private var activation: NSObjectProtocol?
+    @PerceptionIgnored private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard, clock: SpringClock = .shared) {
         self.defaults = defaults

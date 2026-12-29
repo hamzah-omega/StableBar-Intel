@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 @preconcurrency import ApplicationServices
 
@@ -134,16 +135,16 @@ struct CIStatus: Equatable, Sendable {
 /// The git branch and GitHub Actions state of the project in the front window, for the contextual HUD's `git` and `ci`
 /// buttons. It follows the window every few seconds, since a tab or a `cd` changes it without the app changing, and
 /// asks GitHub through `gh` at most once a minute, more often while a run is going.
-@MainActor @Observable
+@MainActor @Perceptible
 final class HUDProject {
     private(set) var folder: URL?
     private(set) var git: GitStatus?
     private(set) var ci: CIStatus?
     /// The repository's root, which a click on the branch opens.
     private(set) var root: URL?
-    @ObservationIgnored private var watching: (pid: pid_t, ci: Bool)?
-    @ObservationIgnored private var task: Task<Void, Never>?
-    @ObservationIgnored private var repoMeta: (folder: URL, root: URL, repository: String?, expiresAt: ContinuousClock.Instant)?
+    @PerceptionIgnored private var watching: (pid: pid_t, ci: Bool)?
+    @PerceptionIgnored private var task: Task<Void, Never>?
+    @PerceptionIgnored private var repoMeta: (folder: URL, root: URL, repository: String?, expiresAt: ContinuousClock.Instant)?
 
     /// Follows the front window of the app `pid`, asking GitHub too when `ci`; nil stops.
     func watch(pid: pid_t?, ci: Bool) {

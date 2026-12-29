@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -39,7 +40,7 @@ struct ScreenBand: View {
     let screen: ScreenKind
     private var store: BarStore { editor.store }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let title = Group {
             if kinds.count > 1 {
                 HStack(alignment: .bottom, spacing: 6) {
@@ -68,7 +69,7 @@ struct ScreenBand: View {
                 HStack { scope; Spacer(); editButton }
             }
         }
-    }
+    } }
 
     private var shareButton: some View {
         Button("Share My Bar…") { barShare.show(store: store, screen: screen.screens[0]) }
@@ -136,7 +137,7 @@ struct ScreensSettings<Preview: View>: View {
 
     private var configuration: ConfigurationStore { editor.store.configurationStore }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let displays = NSScreen.screens.map(BarDisplay.init)
         let connected = ScreenSetup(displays)
         let setups = configuration.screenSetupsToEdit(connected: displays)
@@ -187,7 +188,7 @@ struct ScreensSettings<Preview: View>: View {
                 .padding(.bottom, 28)
             }
         }
-        .onChange(of: editor.searchTarget, initial: true) {
+        .onChanged(of: editor.searchTarget, initial: true) {
             if editor.searchTarget == SettingsSearchResult.screenSetups.id { editor.searchTarget = nil }
         }
         .confirmationDialog("Use the shared bar for \(sharing?.title.lowercased() ?? "")?", isPresented: Binding(
@@ -201,7 +202,7 @@ struct ScreensSettings<Preview: View>: View {
         } message: { _ in
             Text("The separate bar for this setup will move to the Trash.")
         }
-    }
+    } }
 
     private func barOptions(_ setup: ScreenSetup) -> some View {
         let own = configuration.configurationURL != configuration.sharedConfigurationURL
@@ -242,7 +243,7 @@ private struct ScreenThumbnail: View {
     let select: () -> Void
     @State private var hovering = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let size = switch kind {
         case .laptop: CGSize(width: 82, height: 52)
         case .monitor: CGSize(width: 96, height: 54)
@@ -305,7 +306,7 @@ private struct ScreenThumbnail: View {
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
         .contextMenu { menu }
-    }
+    } }
 
     @ViewBuilder private var menu: some View {
         let setup = WidgetSetup(store: store)

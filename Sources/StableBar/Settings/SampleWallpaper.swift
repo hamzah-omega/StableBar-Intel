@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -9,7 +10,7 @@ struct SampleWallpaper: View {
     @Environment(\.sceneWallpaper) private var sceneWallpaper
     @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let dark = colorScheme == .dark
         Group {
             if let image = offscreen ? sceneWallpaper ?? OffscreenSnapshot.wallpaper : DesktopWallpaper.shared.image {
@@ -20,7 +21,7 @@ struct SampleWallpaper: View {
         }
         // Clipping the scaled image only limits its drawing, not its hit area.
         .allowsHitTesting(false)
-    }
+    } }
 }
 
 /// StableBar's own wallpaper, where it can't read the Mac's and in offscreen drawings: Walton Lighthouse by Paulius
@@ -29,7 +30,7 @@ let bundledWallpaperURL = Bundle.main.url(forResource: "SetupWallpaper", withExt
 
 /// The main screen's wallpaper, or StableBar's own, read once, off the main thread, at a size that many previews draw
 /// quickly.
-@MainActor @Observable private final class DesktopWallpaper {
+@MainActor @Perceptible private final class DesktopWallpaper {
     static let shared = DesktopWallpaper()
     private(set) var image: NSImage?
 

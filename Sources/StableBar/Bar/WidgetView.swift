@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 @MainActor
@@ -180,7 +181,7 @@ struct WidgetView: View {
             element
                 .focusable(focusesWidgets)
                 .focused(barFocus, equals: widget.id)
-                .onKeyPress(keys: [.return, .space]) { _ in
+                .onKeyDown(keys: [.return, .space]) { _ in
                     guard let click else { return .ignored }
                     click()
                     return .handled
@@ -268,7 +269,7 @@ struct WidgetView: View {
                     animation: store.widgetScripts.scripts[widget.id]?.chrome.animation ?? widget.animation ?? defaultAnimation)
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let script = store.widgetScripts.scripts[widget.id]
         let chrome = script?.chrome
         let tooltip = script?.error ?? widget.tooltip ?? chrome?.tooltip
@@ -401,14 +402,14 @@ struct WidgetView: View {
                 DropZone.shared.register(shelfAnchor: popupAnchor)
             }
         }
-        .onChange(of: expanded) { _, expanded in if !expanded { hold.expansionRevoked() } }
+        .onChanged(of: expanded) { _, expanded in if !expanded { hold.expansionRevoked() } }
         .onDisappear {
             hold.reset()
             if widget.content == .dropShelf, !measuring {
                 DropZone.shared.unregister(shelfAnchor: popupAnchor)
             }
         }
-    }
+    } }
 
     private func showMenuRow(appearance: WidgetAppearance, padding: EdgeInsets) {
         // The tile's own side padding, so the row's titles line up with the widget's.
@@ -520,7 +521,7 @@ struct WidgetView: View {
                     store.barPresentation.presentations[widget.id]?.setExpanded(expanded, on: monitor, animation: reduceMotion ? nil : motion.animation)
                 }
             }, openOverflow: openAppMenus)
-            .onChange(of: barExpansion == .cramped && hovered) { _, cramped in
+            .onChanged(of: barExpansion == .cramped && hovered) { _, cramped in
                 if cramped { showMenuRow(appearance: appearance, padding: padding) }
             }
         case let .appleMenu(click) where widget.layout == nil:
@@ -648,7 +649,7 @@ struct HoverControls: View {
     var motion = BlockMotion()
     let runAction: (BlockAction, [String: String]) -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Group {
             if let layout = widget.hoverLayout {
                 WidgetBlocks(widget: widget, store: store, style: style, block: layout, inline: false, motion: motion, runAction: runAction)
@@ -658,7 +659,7 @@ struct HoverControls: View {
         }
         .controlSize(.small)
         .controlLabelsHidden()
-    }
+    } }
 }
 
 /// One of a widget's block trees drawn with its data: `block` when given, such as its overlay,
@@ -680,7 +681,7 @@ struct WidgetBlocks: View {
     @Environment(\.pointedWidget) private var pointedWidget
     @Environment(\.measuringBarWidths) private var measuring
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let script = store.widgetScripts.scripts[widget.id]
         let path = pointedWidget == widget.id && block == nil && !measuring ? BlockPath(root: widget.layout == nil ? .tile : .layout) : nil
         let temporaryFields = store.barPresentation.presentations[widget.id]?.temporaryFields
@@ -758,7 +759,7 @@ struct WidgetBlocks: View {
                 }
             }
         }
-    }
+    } }
 
     private func narrowFields(for script: ScriptWidget, needs: BlockDataNeeds, temporaryFields: [String: String]?) -> [String: String] {
         if needs.readsAll {
@@ -798,10 +799,10 @@ private struct WidgetScriptAccessibilityValue: ViewModifier {
     let script: ScriptWidget
     let temporaryText: String?
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         let text = temporaryText ?? script.text
         content.accessibilityValue(text.isEmpty ? script.valuePercent : text)
-    }
+    } }
 }
 
 private struct ActiveAppAnimation: ViewModifier {
@@ -810,13 +811,13 @@ private struct ActiveAppAnimation: ViewModifier {
     let app: NSRunningApplication?
 
     @ViewBuilder
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         if enabled {
             content.animation(animation.value, value: app)
         } else {
             content
         }
-    }
+    } }
 }
 
 struct Sparkline: Shape {
@@ -840,7 +841,7 @@ private struct AppMenuRow: View {
     let appearance: WidgetAppearance
     let padding: EdgeInsets
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         AppMenuView(appMenu: store.appMenu, items: store.appMenu.items,
                     displayMode: widget.appMenuDisplayMode, appIcon: store.appMenu.menuOwnerIcon,
                     appearance: appearance, padding: padding,
@@ -848,7 +849,7 @@ private struct AppMenuRow: View {
             guard let popup = store.appMenu.popup(for: item) else { return }
             store.innerPopup.toggle(popup, widget: widget, defaults: defaults, store: store, anchor: anchor)
         }, requestAccess: store.windowClearance.requestAccess)
-    }
+    } }
 }
 
 /// The Apple logo as a button, drawn like the Apple menu's logo, for clicks that don't open the menu and until the menu is read.
@@ -863,7 +864,7 @@ private struct AppleLogoButton: View {
     @State private var hovered = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button(action: action) {
             Image(systemName: logo).accessibilityLabel(label)
                 .foregroundStyle(hovered ? appearance.hoverForeground : appearance.foreground)
@@ -881,5 +882,5 @@ private struct AppleLogoButton: View {
             hovered = inside
             if inside { hover() }
         }
-    }
+    } }
 }

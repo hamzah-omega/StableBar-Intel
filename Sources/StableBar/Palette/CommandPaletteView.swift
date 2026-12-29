@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -19,7 +20,7 @@ struct CommandPaletteView: View {
     /// Reduce Motion or `bar.motion` set to none.
     private var reducesMotion: Bool { palette.motion.feel.reduced }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let motion = palette.motion
         let machine = palette.machine
 
@@ -56,19 +57,19 @@ struct CommandPaletteView: View {
                         icons: icons
                     )
                 }
-                .onChange(of: palette.mode) { _, _ in palette.followTheme() }
+                .onChanged(of: palette.mode) { _, _ in palette.followTheme() }
             } else {
                 Color.clear
                     .frame(width: insetsForMotion ? PaletteCardLayout.panelSize.width : PaletteCardLayout.width,
                            height: insetsForMotion ? PaletteCardLayout.panelSize.height : PaletteCardLayout.headerHeight + PaletteCardLayout.footerHeight)
             }
         }
-        .onChange(of: palette.machine.mode) { _, mode in
+        .onChanged(of: palette.machine.mode) { _, mode in
             if mode == .open {
                 openGeneration &+= 1
             }
         }
-    }
+    } }
 
     /// Subtle match emphasis without bold weight: matched characters stay full brightness while unmatched letters soften.
     static func highlighted(_ title: String, _ matches: [Int], font: Font, foreground: Color,
@@ -132,7 +133,7 @@ private struct PaletteCardMotionShell<Content: View>: View {
         self.content = content()
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let pose = motion.cardTransform
         let lift = motion.lift.value
         let foreground = look.foreground
@@ -167,7 +168,7 @@ private struct PaletteCardMotionShell<Content: View>: View {
             .padding(.horizontal, insetsForMotion ? PaletteCardLayout.horizontalInset : 0)
             .frame(width: insetsForMotion ? PaletteCardLayout.panelSize.width : PaletteCardLayout.width,
                    height: insetsForMotion ? PaletteCardLayout.panelSize.height : cardHeight, alignment: .top)
-    }
+    } }
 }
 
 /// Observes only `motion.specularX` and `motion.lift` so continuous hover tracking redraws just the top rim sheen.
@@ -175,7 +176,7 @@ private struct PaletteSpecularRimOverlay: View {
     let motion: PaletteMotion
     let shape: RoundedRectangle
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let sheen = 0.18 + 0.14 * motion.lift.value
         let center = min(max(motion.specularX, 0.1), 0.9)
         let left = max(0, center - 0.28)
@@ -199,7 +200,7 @@ private struct PaletteSpecularRimOverlay: View {
                 .frame(height: 36)
         }
         .allowsHitTesting(false)
-    }
+    } }
 }
 
 private struct PaletteWallImpactOverlay: View {
@@ -207,7 +208,7 @@ private struct PaletteWallImpactOverlay: View {
     let shape: RoundedRectangle
     let accent: Color
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let glow = motion.impactGlow.value
         if let edge = motion.impactEdge, glow > 0.005 {
             let (start, end): (UnitPoint, UnitPoint) = switch edge {
@@ -228,14 +229,14 @@ private struct PaletteWallImpactOverlay: View {
                 ))
                 .allowsHitTesting(false)
         }
-    }
+    } }
 }
 
 private struct PaletteCenterMagnetOverlay: View {
     let motion: PaletteMotion
     let accent: Color
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if motion.snappedToCenter {
             VStack {
                 Capsule()
@@ -248,7 +249,7 @@ private struct PaletteCenterMagnetOverlay: View {
             .allowsHitTesting(false)
             .transition(.opacity)
         }
-    }
+    } }
 }
 
 private struct PaletteBorderOverlay: View {
@@ -257,7 +258,7 @@ private struct PaletteBorderOverlay: View {
     let shape: RoundedRectangle
     let contrast: ColorSchemeContrast
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let foreground = look.foreground
         if let border = look.border {
             shape.pixelBorder(contrast == .increased ? foreground : border.color,
@@ -268,20 +269,20 @@ private struct PaletteBorderOverlay: View {
             shape.pixelBorder(foreground.opacity(borderOpacity))
                 .allowsHitTesting(false)
         }
-    }
+    } }
 }
 
 private struct PaletteRefusalOverlay: View {
     let motion: PaletteMotion
     let shape: RoundedRectangle
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let glow = motion.refusalGlow.value
         if glow > 0.005 {
             shape.pixelBorder(Color.red.opacity(0.55 * glow), width: 1.5)
                 .allowsHitTesting(false)
         }
-    }
+    } }
 }
 
 // MARK: - Card content (observes no springs directly)
@@ -300,7 +301,7 @@ private struct PaletteCardContent: View {
     let focusOnAppear: Bool
     let icons: WorkspaceAppIcons
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(spacing: 0) {
             PaletteSearchHeader(
                 scope: machine.scope,
@@ -349,7 +350,7 @@ private struct PaletteCardContent: View {
             }
             .animation(reducesMotion ? .easeOut(duration: 0.12) : .snappy(duration: 0.18), value: machine.actionSelection == nil)
         }
-    }
+    } }
 
     /// The copy whose preview shows beside the clipboard history's rows.
     private var previewed: ClipboardHistoryStateMachine.Entry? {
@@ -439,7 +440,7 @@ private struct PaletteSearchHeader: View {
     let onQueryChange: (String) -> Void
     @FocusState private var focused: Bool
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let accent = look.accent
         let foreground = look.foreground
         let showClear = !query.isEmpty
@@ -448,7 +449,7 @@ private struct PaletteSearchHeader: View {
             Image(systemName: scope == .clipboard ? "doc.on.clipboard" : "magnifyingglass")
                 .font(.system(size: 16.5, weight: .medium))
                 .foregroundStyle(query.isEmpty && scope == .everything ? AnyShapeStyle(.secondary) : AnyShapeStyle(accent))
-                .contentTransition(.symbolEffect(.replace))
+                .replacesSymbol()
                 .frame(width: 20, height: 20)
             if let chip {
                 Text(chip)
@@ -466,7 +467,7 @@ private struct PaletteSearchHeader: View {
                 .font(look.font(size: 18))
                 .focused($focused)
                 .onAppear { if focusOnAppear { focused = true } }
-                .onChange(of: openGeneration) { _, _ in
+                .onChanged(of: openGeneration) { _, _ in
                     guard focusOnAppear else { return }
                     focused = true
                     // The field takes the keyboard on the next pass, and only then can select its text.
@@ -498,7 +499,7 @@ private struct PaletteSearchHeader: View {
         .frame(height: PaletteCardLayout.headerHeight)
         .animation(reducesMotion ? .easeOut(duration: 0.12) : .snappy(duration: 0.18), value: isLoading)
         .animation(reducesMotion ? .easeOut(duration: 0.12) : .snappy(duration: 0.2), value: chip)
-    }
+    } }
 }
 
 // MARK: - Idle world clock strip
@@ -510,7 +511,7 @@ private struct PaletteWorldClockStrip: View {
     let onCopyClock: (Int) -> Void
     let onJoin: (URL) -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if let fixedClockDate {
             worldClockRow(at: fixedClockDate)
         } else {
@@ -518,7 +519,7 @@ private struct PaletteWorldClockStrip: View {
                 worldClockRow(at: context.date)
             }
         }
-    }
+    } }
 
     private func worldClockRow(at date: Date) -> some View {
         let places = CommandPalette.clockPlaces(at: date)
@@ -603,7 +604,7 @@ private struct PaletteHeroAnswerView: View {
     let onCopyAnswer: (Int) -> Void
     @Environment(\.colorSchemeContrast) private var contrast
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let choices = answer.choices
         let activeChip = min(chip, max(choices.count - 1, 0))
         let chosenAnswer = answer.choosing(activeChip)
@@ -684,7 +685,7 @@ private struct PaletteHeroAnswerView: View {
         .padding(.horizontal, PaletteCardLayout.listHorizontalPadding)
         .padding(.vertical, 6)
         .frame(height: height)
-    }
+    } }
 
     private func notationChip(_ choice: String, kind: PaletteAnswer.Kind, index: Int, active: Bool,
                               accent: Color, foreground: Color) -> some View {
@@ -847,7 +848,7 @@ private struct PaletteResultsListView: View {
         return elements
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let start = machine.listStartIndex
         let listCount = max(machine.results.count - start, 0)
         let elements = listElements()
@@ -918,7 +919,7 @@ private struct PaletteResultsListView: View {
                                              listStart: start)
                             }
                     )
-                    .onChange(of: scrubbing) { _, active in
+                    .onChanged(of: scrubbing) { _, active in
                         guard !active else { return }
                         // A release has already ended the scrub; anything else that ends the gesture cancels it.
                         Task { @MainActor in performScrub(.cancelled, listStart: start) }
@@ -929,14 +930,14 @@ private struct PaletteResultsListView: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
                 scrollMetrics.viewportHeight = $0
             }
-            .onChange(of: openGeneration) { _, _ in
+            .onChanged(of: openGeneration) { _, _ in
                 _ = scrub.handle(.reset)
                 pointer = NSEvent.mouseLocation
             }
-            .onChange(of: machine.query) { _, _ in
+            .onChanged(of: machine.query) { _, _ in
                 scroll.scrollTo("paletteTop", anchor: .top)
             }
-            .onChange(of: machine.selection) { _, selection in
+            .onChanged(of: machine.selection) { _, selection in
                 guard let selection, machine.results.indices.contains(selection) else { return }
                 if selection <= machine.listStartIndex {
                     scroll.scrollTo("paletteTop", anchor: .top)
@@ -960,7 +961,7 @@ private struct PaletteResultsListView: View {
                 }
             }
         }
-    }
+    } }
 
     private func sectionHeader(_ section: CommandPaletteStateMachine.Section, count: Int) -> some View {
         HStack(spacing: 6) {
@@ -1027,7 +1028,7 @@ private struct PaletteRowView: View, Equatable {
             && lhs.reducesMotion == rhs.reducesMotion
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let command = result.command
         let accent = look.accent
         let foreground = look.foreground
@@ -1114,7 +1115,7 @@ private struct PaletteRowView: View, Equatable {
         .accessibilityAddTraits(command.isOn != nil ? [.isToggle] : (selected ? [.isButton, .isSelected] : .isButton))
         .accessibilityValue(command.isOn.map { $0 ? "On" : "Off" } ?? "")
         .accessibilityAction { onChoose() }
-    }
+    } }
 
     private func liveSwitch(on: Bool, accent: Color, foreground: Color) -> some View {
         let track = Capsule()
@@ -1192,7 +1193,7 @@ private struct PaletteFooterView: View {
 
     @State private var footerHovered = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let actionLabel = replied ? "Copy" : offersSignIn ? "Sign in" : selectedCommand?.action ?? (scope == .clipboard ? "Paste" : "Run")
         let showsMove = resultCount > 1 && !replied
         let tabLabel = canCycleChips ? "Format" : scope == .clipboard ? "Filter"
@@ -1237,7 +1238,7 @@ private struct PaletteFooterView: View {
         }
         .contentShape(Rectangle())
         .onHover { footerHovered = $0 }
-    }
+    } }
 }
 
 private struct PaletteFooterGripView: View {
@@ -1249,7 +1250,7 @@ private struct PaletteFooterGripView: View {
     let showsMove: Bool
     let canCycleChips: Bool
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let gripActive = footerHovered || motion.isDragging
         let snapped = motion.snappedToCenter
         let gripWidth: CGFloat = snapped ? 48 : (gripActive ? 42 : 32)
@@ -1265,7 +1266,7 @@ private struct PaletteFooterGripView: View {
                 .animation(reducesMotion ? .easeOut(duration: 0.1) : .snappy(duration: 0.18), value: snapped)
                 .allowsHitTesting(false)
         }
-    }
+    } }
 }
 
 private struct PaletteKeycapHintView: View {
@@ -1273,7 +1274,7 @@ private struct PaletteKeycapHintView: View {
     let label: String
     let look: PaletteLook
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let foreground = look.foreground
         HStack(spacing: 4) {
             Text(key)
@@ -1288,7 +1289,7 @@ private struct PaletteKeycapHintView: View {
                 .font(look.font(size: 11))
                 .foregroundStyle(.tertiary)
         }
-    }
+    } }
 }
 
 // MARK: - Actions, an agent's answer and a copy's preview
@@ -1300,7 +1301,7 @@ private struct PaletteActionsView: View {
     let look: PaletteLook
     let onChoose: (String) -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         VStack(spacing: 2) {
             ForEach(Array(actions.enumerated()), id: \.element.id) { index, action in
@@ -1335,7 +1336,7 @@ private struct PaletteActionsView: View {
         .overlay(shape.pixelBorder(look.foreground.opacity(0.12)))
         .clipShape(shape)
         .shadow(color: .black.opacity(0.22), radius: 12, y: 4)
-    }
+    } }
 }
 
 /// A coding agent's answer to a question asked from the palette, which Return copies and ⌘Return pastes.
@@ -1343,7 +1344,7 @@ private struct PaletteReplyView: View {
     let reply: CommandPaletteStateMachine.Reply
     let look: PaletteLook
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 10) {
             Label(reply.agent, systemImage: "sparkles")
                 .font(look.font(size: 11, weight: .semibold))
@@ -1373,7 +1374,7 @@ private struct PaletteReplyView: View {
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .animation(.easeOut(duration: 0.15), value: reply)
-    }
+    } }
 }
 
 /// The copy selected in the clipboard history, whole: its text, its image or its files.
@@ -1391,7 +1392,7 @@ private struct PaletteClipboardPreview: View {
         }
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Group {
             switch entry.content {
             case let .text(text, _):
@@ -1422,5 +1423,5 @@ private struct PaletteClipboardPreview: View {
         }
         .padding(12)
         .frame(maxHeight: .infinity, alignment: .top)
-    }
+    } }
 }

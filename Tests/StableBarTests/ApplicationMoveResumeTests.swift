@@ -162,7 +162,7 @@ func applicationMoveManualSetupOpenBeforeAutomaticResumeUsesSavedChoices(ownBar:
     system.setMenuBarHidden = { _ in Issue.record("Preparing a window must not change this Mac’s menu bar") }
     system.setOpenAtLogin = { _ in Issue.record("Preparing a window must not register a login item") }
     system.isTrusted = { true }
-    system.calendarAccess = { .fullAccess }
+    system.calendarAccess = { .allowed }
     system.workspaceSource = { _ in .spaces }
     // Exercise the first-open path without displaying a window or changing this Mac's settings.
     let session = window.prepareSession(store: store, system: system)
@@ -223,7 +223,7 @@ func applicationMoveResumesSetupChoicesWithoutSavingThem(step: Int) async throws
     system.setMenuBarHidden = { hides = $0 }
     system.menuBarHides = { hides }
     system.isTrusted = { true }
-    system.calendarAccess = { .fullAccess }
+    system.calendarAccess = { .allowed }
     system.isInApplications = { true }
     system.loginStatus = { .notRegistered }
     system.setOpenAtLogin = { _ in Issue.record("Register only at Done") }
@@ -283,7 +283,7 @@ func applicationMoveRestoresOpenAtLoginOnlyInApplications(inApplications: Bool) 
     var system = SetupSystem()
     system.defaults = defaults
     system.isTrusted = { true }
-    system.calendarAccess = { .fullAccess }
+    system.calendarAccess = { .allowed }
     system.isInApplications = { inApplications }
     system.loginStatus = { .notRegistered }
     system.setOpenAtLogin = { logins.append($0) }

@@ -1,8 +1,8 @@
 import AppKit
-import Observation
+import Perception
 
 /// An app menu or submenu on screen, and the row the pointer or the keyboard is on.
-@MainActor @Observable
+@MainActor @Perceptible
 final class OpenAppMenu {
     let entries: [AppMenuEntry]
     var optionHeld = false {
@@ -11,14 +11,14 @@ final class OpenAppMenu {
     fileprivate(set) var selected: Int?
     /// The row whose submenu is open.
     fileprivate(set) var opened: Int?
-    @ObservationIgnored var rowViews: [Int: NSView] = [:]
-    @ObservationIgnored var press: (AppMenuEntry) -> Void = { _ in }
+    @PerceptionIgnored var rowViews: [Int: NSView] = [:]
+    @PerceptionIgnored var press: (AppMenuEntry) -> Void = { _ in }
     /// Opens an entry's submenu beside a row, or without an entry, closes the one open beside this menu.
-    @ObservationIgnored var openSubmenu: (AXUIElement?, NSView) -> OpenAppMenu? = { _, _ in nil }
-    @ObservationIgnored fileprivate var rowsChanged: () -> Void = {}
-    @ObservationIgnored fileprivate(set) var send: (AppMenuTrackingStateMachine.Event) -> Void = { _ in }
+    @PerceptionIgnored var openSubmenu: (AXUIElement?, NSView) -> OpenAppMenu? = { _, _ in nil }
+    @PerceptionIgnored fileprivate var rowsChanged: () -> Void = {}
+    @PerceptionIgnored fileprivate(set) var send: (AppMenuTrackingStateMachine.Event) -> Void = { _ in }
     /// This menu's place among those open: 0, or a submenu's depth.
-    @ObservationIgnored fileprivate(set) var depth = 0
+    @PerceptionIgnored fileprivate(set) var depth = 0
 
     init(_ entries: [AppMenuEntry]) {
         self.entries = entries

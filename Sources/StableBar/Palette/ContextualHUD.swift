@@ -1,10 +1,11 @@
+import Perception
 import AppKit
 import SwiftUI
 
 /// Runs the contextual HUD widget for all of StableBar: it follows the app in front and the microphone and camera while
 /// a strip that shows them is out, has `ContextualHUDStateMachine` decide which strip shows, and runs its buttons.
 /// Callers can put an override strip over the rules' with `setOverride`.
-@MainActor @Observable
+@MainActor @Perceptible
 final class ContextualHUD {
     static var shared = ContextualHUD()
 
@@ -16,24 +17,24 @@ final class ContextualHUD {
     /// Whether the last read, since the monitor started, saw another app recording from the default input device, which
     /// the meter listens to. Only this opens the microphone for the meter, while `microphoneInUse` keeps what an earlier
     /// read saw for the indicators.
-    @ObservationIgnored private var recordingSeen = false
+    @PerceptionIgnored private var recordingSeen = false
     private(set) var cameraInUse = false
     private(set) var inputMuted = false
     /// The branch and CI of the project in the front window, for `git` and `ci`.
     let project = HUDProject()
     let meeting = HUDMeeting()
     let microphoneLevel = HUDMicrophone()
-    @ObservationIgnored weak var store: BarStore?
+    @PerceptionIgnored weak var store: BarStore?
     /// The palette that the `palette` button opens, shown only while it's turned on.
-    @ObservationIgnored var palette = CommandPalette.shared
-    @ObservationIgnored private var activation: NSObjectProtocol?
-    @ObservationIgnored private var settleTimer: Task<Void, Never>?
-    @ObservationIgnored private var categories: [String: String] = [:]
-    @ObservationIgnored private var microphone: AudioMonitor?
-    @ObservationIgnored private var camera: CameraMonitor?
-    @ObservationIgnored private var privacyReadTask: Task<Void, Never>?
-    @ObservationIgnored private var privacyReadPending = false
-    @ObservationIgnored private var privacyGeneration = 0
+    @PerceptionIgnored var palette = CommandPalette.shared
+    @PerceptionIgnored private var activation: NSObjectProtocol?
+    @PerceptionIgnored private var settleTimer: Task<Void, Never>?
+    @PerceptionIgnored private var categories: [String: String] = [:]
+    @PerceptionIgnored private var microphone: AudioMonitor?
+    @PerceptionIgnored private var camera: CameraMonitor?
+    @PerceptionIgnored private var privacyReadTask: Task<Void, Never>?
+    @PerceptionIgnored private var privacyReadPending = false
+    @PerceptionIgnored private var privacyGeneration = 0
 
     var strip: ContextualHUDStrip? { machine.strip }
 
@@ -358,7 +359,7 @@ struct ContextualHUDStripView: View {
     private var hud: ContextualHUD { .shared }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if let strip = hud.strip {
             let shown = strip.items.filter(hud.shows)
             HStack(spacing: max(appearance.spacing, 3)) {
@@ -374,7 +375,7 @@ struct ContextualHUDStripView: View {
             .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.94)))
             .animation(reduceMotion ? .easeOut(duration: 0.12) : .easeInOutCubic(duration: 0.24), value: strip.id)
         }
-    }
+    } }
 
     /// A button with an id that holds while the buttons beside it come and go; the same item twice gets one each.
     struct Shown: Identifiable {
@@ -401,7 +402,7 @@ private struct ContextualHUDButton: View {
     @State private var pulsing = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let look = hud.look(of: item)
         let isPrivacy = item == .builtIn(.privacy)
         let isOnAir = item == .builtIn(.onAir)
@@ -446,8 +447,8 @@ private struct ContextualHUDButton: View {
                 } else {
                     Image(systemName: look.symbol)
                         .font(.system(size: appearance.iconSize))
-                        .contentTransition(.symbolEffect(.replace))
-                        .symbolEffect(.pulse, isActive: ci == .running && !reduceMotion)
+                        .replacesSymbol()
+                        .pulsesSymbol(ci == .running && !reduceMotion)
                 }
                 if let text = look.text {
                     // A long branch keeps its start and its end.
@@ -483,7 +484,7 @@ private struct ContextualHUDButton: View {
         .help(look.title)
         .accessibilityLabel(look.title)
         .accessibilityValue(isMeter && !hud.inputMuted ? "\(MicrophoneLevelMeter.lit(hud.microphoneLevel.level)) of 5 bars" : "")
-    }
+    } }
 }
 
 /// The microphone's level as five bars rising with it, all dimmed while it's muted.
@@ -494,7 +495,7 @@ struct MicrophoneLevelMeter: View {
     let color: Color
     let reduceMotion: Bool
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(alignment: .center, spacing: 1.5) {
             ForEach(0..<5, id: \.self) { bar in
                 let lit = !muted && bar < Self.lit(level)
@@ -506,7 +507,7 @@ struct MicrophoneLevelMeter: View {
         .frame(height: height)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: level)
         .accessibilityHidden(true)
-    }
+    } }
 
     /// How many bars `level` lights.
     nonisolated static func lit(_ level: Double) -> Int {

@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 struct SettingsGroup<Content: View>: View {
@@ -14,7 +15,7 @@ struct SettingsGroup<Content: View>: View {
         self.content = content()
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 heading
@@ -40,7 +41,7 @@ struct SettingsGroup<Content: View>: View {
         }
         .padding(.top, 22)
         .id(title)
-    }
+    } }
 
     private var heading: some View {
         HStack(spacing: 4) {
@@ -52,7 +53,7 @@ struct SettingsGroup<Content: View>: View {
 }
 
 struct GroupRowStyle: LabeledContentStyle {
-    func makeBody(configuration: LabeledContentStyleConfiguration) -> some View {
+    func makeBody(configuration: LabeledContentStyleConfiguration) -> some View { WithPerceptionTracking {
         HStack(spacing: 10) {
             configuration.label.frame(maxWidth: .infinity, alignment: .leading)
             configuration.content
@@ -61,7 +62,7 @@ struct GroupRowStyle: LabeledContentStyle {
         .padding(.vertical, 9)
         .frame(minHeight: 46)
         .overlay(alignment: .top) { SettingsPalette.separator.frame(height: 1) }
-    }
+    } }
 }
 
 extension View {

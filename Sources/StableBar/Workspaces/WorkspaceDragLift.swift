@@ -1,5 +1,5 @@
 import AppKit
-import Observation
+import Perception
 import SwiftUI
 
 /// Draws the dragged workspace icon above every window. AppKit draws a dragging session's image itself and only slides
@@ -8,7 +8,7 @@ import SwiftUI
 /// separate Spaces, macOS clips a single window spanning displays to one of them.
 @MainActor
 final class WorkspaceDragLift {
-    @MainActor @Observable
+    @MainActor @Perceptible
     final class Model {
         var image: NSImage?
         /// The app's icon a tile from a preview minimizes into, and its size, lifted over the bar.
@@ -131,7 +131,7 @@ final class WorkspaceDragLift {
         let generation = generation
         glides += 1
         let glide = glides
-        withAnimation(.spring(spring), completionCriteria: .logicallyComplete) {
+        withAnimation(.spring(spring), settles: 0.35) {
             model.center = held(around: CGPoint(x: frame.midX, y: frame.midY), size: size)
             model.size = size
             if minimized == 1 { model.iconSize = size }
@@ -146,7 +146,7 @@ final class WorkspaceDragLift {
 
     func fadeOut() {
         let generation = generation
-        withAnimation(.easeOut(duration: 0.15), completionCriteria: .logicallyComplete) {
+        withAnimation(.easeOut(duration: 0.15), settles: 0.15) {
             model.opacity = 0
         } completion: { [weak self] in
             if self?.generation == generation { self?.hide() }
@@ -232,7 +232,7 @@ private struct WorkspaceDragLiftView: View {
     /// This panel's frame in AppKit screen coordinates.
     let screen: CGRect
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         ZStack(alignment: .topLeading) {
             if let image = model.image {
                 let center = CGPoint(x: model.center.x - screen.minX, y: screen.maxY - model.center.y)
@@ -247,7 +247,7 @@ private struct WorkspaceDragLiftView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .allowsHitTesting(false)
-    }
+    } }
 }
 
 /// The carried image, `minimized` of the way from its still to its app's icon: the still shrinks until it fits inside
@@ -267,7 +267,7 @@ private struct WorkspaceDragImage: View, Animatable {
         set { (size.animatableData, iconSize.animatableData, minimized) = (newValue.first.first, newValue.first.second, newValue.second) }
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let fit = min(iconSize.width / size.width, iconSize.height / size.height)
         let shrink = fades ? 1 : 1 + (fit - 1) * minimized
         let last = min(max((minimized - 0.6) / 0.35, 0), 1)
@@ -280,7 +280,7 @@ private struct WorkspaceDragImage: View, Animatable {
                     .opacity(swap)
             }
         }
-    }
+    } }
 
     /// Sized rather than scaled, so an app's icon is drawn sharp at every size it passes through.
     private func layer(_ image: NSImage, _ size: CGSize) -> some View {

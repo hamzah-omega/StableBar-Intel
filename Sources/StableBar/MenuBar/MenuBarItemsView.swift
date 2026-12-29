@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 struct MenuBarItemsView: View {
@@ -12,7 +13,7 @@ struct MenuBarItemsView: View {
     let toggleRow: (NSView) -> Void
     let hoverRow: (Bool, NSView) -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let shown = widget.shownMenuBarItems
         let openAnchor = store.barPresentation.presentations[widget.id]?.popupAnchor
         HStack(spacing: 0) {
@@ -37,7 +38,7 @@ struct MenuBarItemsView: View {
         }
         .fixedSize(horizontal: true, vertical: false)
         .onHover { if $0 { Task { await store.appMenu.readMenuBarItems(requestingAccess: false) } } }
-    }
+    } }
 
     /// Half the widget's own `spacing` on each side of an icon, 14 between icons without it. Not `defaults.spacing`,
     /// which sets the gaps inside other widgets.
@@ -114,7 +115,7 @@ struct MenuBarItemCommands: View {
     let isSymbol: Bool
     let move: (MenuBarItemPlacement, Int?) -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         if case let .shown(position) = source {
             Button("Move Left") { move(.bar, position - 1) }.disabled(position == 0)
             Button("Move Right") { move(.bar, position + 2) }.disabled(position == shownCount - 1)
@@ -123,7 +124,7 @@ struct MenuBarItemCommands: View {
         if source.placement != .bar { Button("Show on Bar") { move(.bar, nil) } }
         if source.placement != .row && !isSymbol { Button("Move to Row") { move(.row, nil) } }
         if source.placement != .hidden { Button("Hide") { move(.hidden, nil) } }
-    }
+    } }
 }
 
 private struct MenuBarItemCell<Label: View>: View {
@@ -140,7 +141,7 @@ private struct MenuBarItemCell<Label: View>: View {
     @State private var anchor = NSView()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let highlighted = openAnchor.map { $0 == ObjectIdentifier(anchor) } ?? hovered
         let button = Button { click(anchor) } label: {
             ZStack {
@@ -164,13 +165,13 @@ private struct MenuBarItemCell<Label: View>: View {
             hovered = inside
             hover(anchor, inside)
         }
-    }
+    } }
 }
 
 struct MouseDownButtonStyle: PrimitiveButtonStyle {
-    func makeBody(configuration: PrimitiveButtonStyleConfiguration) -> some View {
+    func makeBody(configuration: PrimitiveButtonStyleConfiguration) -> some View { WithPerceptionTracking {
         configuration.label.overlay { MouseDownCapture { configuration.trigger() } }
-    }
+    } }
 }
 
 /// Runs `action` when the mouse button goes down over the view. A SwiftUI gesture reports the press only with some SDKs.

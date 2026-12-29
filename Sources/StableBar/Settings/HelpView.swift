@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -7,9 +8,9 @@ enum HelpSelection: Hashable {
 
 /// Settings › Help: the guide's questions, Send feedback, links to the guide and setup, and Status.
 struct HelpView: View {
-    @Bindable var editor: ConfigurationEditor
+    @Perception.Bindable var editor: ConfigurationEditor
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(spacing: 0) {
             SettingsPageHeader(CustomizationSection.help.rawValue)
             Divider()
@@ -32,7 +33,7 @@ struct HelpView: View {
             }
             editor.searchTarget = nil
         }
-    }
+    } }
 
     private var sidebar: some View {
         List(selection: $editor.helpSelection) {
@@ -64,10 +65,10 @@ struct HelpView: View {
 
 /// Settings › Help › Questions: the guide's Questions page, searchable, one answer open at a time.
 private struct QuestionsView: View {
-    @Bindable var editor: ConfigurationEditor
+    @Perception.Bindable var editor: ConfigurationEditor
     @State private var search = ""
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let shown = HelpQuestion.all.filter { $0.matches(search) }
         ScrollViewReader { proxy in
             Form {
@@ -102,14 +103,14 @@ private struct QuestionsView: View {
                 if let id = editor.expandedQuestion { proxy.scrollTo(id) }
             }
         }
-    }
+    } }
 }
 
 /// An answer from the Questions page: paragraphs, one-line bullet lists and fenced code, with inline Markdown.
 private struct HelpAnswer: View {
     let markdown: String
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(Array(markdown.components(separatedBy: "\n\n").enumerated()), id: \.offset) { _, block in
                 if block.hasPrefix("```") {
@@ -133,7 +134,7 @@ private struct HelpAnswer: View {
         }
         .padding(.vertical, 4)
         .textSelection(.enabled)
-    }
+    } }
 
     /// Links to the guide's pages point at the guide on GitHub.
     private static func inline(_ text: String) -> some View {

@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -78,7 +79,7 @@ struct DesktopShortcutSettings: View {
     let workspaces: WorkspaceStore
     @State private var error: String?
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading) {
             HStack(alignment: .firstTextBaseline, spacing: 7) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -98,5 +99,5 @@ struct DesktopShortcutSettings: View {
             if let error { Text(error).font(.callout).foregroundStyle(.red).textSelection(.enabled) }
         }
         .onAppear { workspaces.refreshDesktopShortcuts() }
-    }
+    } }
 }

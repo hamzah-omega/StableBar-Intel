@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// How large an item's picture is on the bar: its tile, and its popup open under it. A theme's picture is its bar with a
@@ -65,7 +66,7 @@ struct StorePictureView: View {
     /// How far it's lifted off the wall, from 0 to 1, which its shadow shows.
     let lift: CGFloat
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(spacing: scale.gap) {
             if let tile = size.tile { part(picture.images?.tile, size: tile, scale: scale.tile, radius: tile.height / 2) }
             if let popup = size.popup {
@@ -96,7 +97,7 @@ struct StorePictureView: View {
                     }
             }
         }
-    }
+    } }
 
     private func part(_ image: CGImage?, size: CGSize, scale: CGFloat, radius: CGFloat) -> some View {
         ZStack {
@@ -128,7 +129,7 @@ struct StoreCard<Caption: View>: View {
 
     static var radius: CGFloat { 16 }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let size = picture.size!
         let inset = size.inset
         VStack(alignment: .leading, spacing: 0) {
@@ -166,7 +167,7 @@ struct StoreCard<Caption: View>: View {
                              width: isSelected ? 2 : 1)
         }
         .animation(.easeOut(duration: 0.12), value: hovering)
-    }
+    } }
 }
 
 /// A row of the Store's list: an item's tile on a small stage, its name and what it does, and at the end what `offer` puts there.
@@ -183,7 +184,7 @@ struct StoreRow<Marks: View, Offer: View>: View {
     @ViewBuilder let marks: Marks
     @ViewBuilder let offer: Offer
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let size = picture.size!
         let plate = StoreRowPlate.size(size)
         HStack(spacing: 12) {
@@ -214,7 +215,7 @@ struct StoreRow<Marks: View, Offer: View>: View {
         .overlay {
             if isSelected { RoundedRectangle(cornerRadius: 8).pixelBorder(Color.accentColor, width: 2).padding(2) }
         }
-    }
+    } }
 }
 
 /// The stage of a row's picture.
@@ -299,12 +300,12 @@ struct StoreThemeScene: View {
     let theme: ThemePreview
     let scheme: ColorScheme
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         ThemeScene(theme: theme, scheme: scheme)
             .frame(width: Self.size.width, height: Self.size.height)
             .storeSamples(scheme)
             .environment(\.glassBackdrop, .clear)
-    }
+    } }
 }
 
 extension GlassBackdrop {

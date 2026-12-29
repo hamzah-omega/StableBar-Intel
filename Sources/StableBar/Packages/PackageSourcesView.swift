@@ -1,8 +1,9 @@
+import Perception
 import AppKit
 import SwiftUI
 
 /// The Add and Edit forms of a package source. The token stays in memory until the source is saved.
-@MainActor @Observable
+@MainActor @Perceptible
 final class PackageSourceDraft {
     enum State: Equatable {
         case idle, checking, found(widgets: Int, themes: Int), failed(String), duplicate(String)
@@ -125,7 +126,7 @@ struct PackageSourcesView: View {
         let draft: PackageSourceDraft
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(spacing: 0) {
             HStack {
                 Text("Package sources").font(.headline)
@@ -164,7 +165,7 @@ struct PackageSourcesView: View {
         .background(SettingsPalette.background)
         .task(id: library.sources) { savedTokens = await library.savedTokens() }
         .onAppear(perform: openLink)
-        .onChange(of: link) { openLink() }
+        .onChanged(of: link) { openLink() }
         .sheet(item: $form) { form in
             let editing = form.draft.editing
             PackageSourceForm(library: library, draft: form.draft,
@@ -174,7 +175,7 @@ struct PackageSourcesView: View {
                 Task { savedTokens = await library.savedTokens() }
             }
         }
-    }
+    } }
 
     private func openLink() {
         guard let link else { return }
@@ -253,7 +254,7 @@ struct PackageSourcesView: View {
 
 private struct PackageSourceForm: View {
     let library: PackageLibrary
-    @Bindable var draft: PackageSourceDraft
+    @Perception.Bindable var draft: PackageSourceDraft
     let tokenSaved: Bool
     /// False for a source from an include: only its token can change here.
     let editable: Bool
@@ -263,7 +264,7 @@ private struct PackageSourceForm: View {
     @State private var error: String?
     @Environment(\.dismiss) private var dismiss
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 14) {
             Text(draft.editing.map { "Edit \($0.name)" } ?? "Add a package source").font(.headline)
             Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 12, verticalSpacing: 10) {
@@ -327,7 +328,7 @@ private struct PackageSourceForm: View {
             do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
             await draft.check(using: library)
         }
-    }
+    } }
 
     private var tokenHint: String {
         "Optional. Kept in the login Keychain and sent only to \(draft.host ?? "the host of the index URL")."

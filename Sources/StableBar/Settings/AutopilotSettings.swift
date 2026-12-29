@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// Labs › Autopilot: whether reflexes run, a switch for each preset, each reflex's state with a button to run or stop
@@ -8,7 +9,7 @@ struct AutopilotSettings: View {
     private var autopilot: Autopilot { Autopilot.shared }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let fields = StyleFields(store: store, path: "autopilot",
                                  values: (try? store.effectiveDocument["autopilot"]?.decoded([String: ConfigurationValue].self)) ?? [:],
                                  set: { editor.change(ConfigurationEdit(action: .autopilot, properties: $0)) },
@@ -39,7 +40,7 @@ struct AutopilotSettings: View {
             Toggle("Screen is shared", isOn: Binding(get: { autopilot.screenSharing }, set: { autopilot.setScreenSharing($0) }))
                 .labelsHidden().toggleStyle(.switch).controlSize(.small)
         }
-    }
+    } }
 
     /// Whether `reflex` runs, said by a dot and its state, with a button to run or stop it.
     private func controls(for reflex: AutopilotReflex) -> some View {

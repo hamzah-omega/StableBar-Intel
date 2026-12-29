@@ -1,30 +1,30 @@
 import Foundation
-import Observation
+import Perception
 
 /// What the popup sliders share: a spring that carries what the pointer let go of, and a squash that follows its speed.
 /// While the pointer drags, the spring jumps to it, except for a short glide after the first press or a transition.
-@Observable @MainActor
+@Perceptible @MainActor
 final class SliderMotion {
     let spring: Spring
     let squash: Spring
-    @ObservationIgnored private(set) var dragging = false
+    @PerceptionIgnored private(set) var dragging = false
     /// Where the pointer last was, for projecting a flick from the finger rather than from a lagging spring.
-    @ObservationIgnored private(set) var pointerX = 0.0
-    @ObservationIgnored private var placed = false
-    @ObservationIgnored private var rest = 0.0
+    @PerceptionIgnored private(set) var pointerX = 0.0
+    @PerceptionIgnored private var placed = false
+    @PerceptionIgnored private var rest = 0.0
     /// Set from a transition until the spring is near its target or `glideTime` passes: drag events retarget it instead of
     /// jumping to the pointer.
-    @ObservationIgnored private var gliding = false
-    @ObservationIgnored private var glideTimer: Int?
+    @PerceptionIgnored private var gliding = false
+    @PerceptionIgnored private var glideTimer: Int?
     private static let glideTime = 0.15
-    @ObservationIgnored private var pointer: PointerVelocity
-    @ObservationIgnored private let clock: SpringClock
-    @ObservationIgnored private var idle: Int?
-    @ObservationIgnored private var wall: (target: Double, rising: Bool)?
+    @PerceptionIgnored private var pointer: PointerVelocity
+    @PerceptionIgnored private let clock: SpringClock
+    @PerceptionIgnored private var idle: Int?
+    @PerceptionIgnored private var wall: (target: Double, rising: Bool)?
     /// Runs once when a flick first reaches the wall it was thrown at, with the spring's velocity there.
-    @ObservationIgnored var onWall: ((Double) -> Void)?
+    @PerceptionIgnored var onWall: ((Double) -> Void)?
     /// Runs after every step of the spring, also while the pointer drags it.
-    @ObservationIgnored var onMove: (() -> Void)?
+    @PerceptionIgnored var onMove: (() -> Void)?
 
     init(epsilon: Double, clock: SpringClock) {
         self.clock = clock

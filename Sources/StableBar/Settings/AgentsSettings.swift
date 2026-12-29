@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// Labs › Coding agents, and the Agents widget's settings: connects the coding agents on this Mac to the widget through
@@ -18,7 +19,7 @@ struct AgentsSettings: View {
     private static let clearDelays: [Double] = [300, 900, 3600]
     private static let home = FileManager.default.homeDirectoryForCurrentUser
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let fields = StyleFields(store: store, path: "agents",
                                  values: (try? store.effectiveDocument["agents"]?.decoded([String: ConfigurationValue].self)) ?? [:],
                                  set: { editor.change(ConfigurationEdit(action: .agents, properties: $0)) },
@@ -68,7 +69,7 @@ struct AgentsSettings: View {
                 connecting = nil
             }
         }
-    }
+    } }
 
     private func shortcutRow(_ fields: StyleFields) -> some View {
         let current = fields.values["hotkey"].flatMap { try? $0.decoded(String.self) }
@@ -185,7 +186,7 @@ private struct AgentConnectSheet: View {
     let connect: () -> Void
     let cancel: () -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let result = (try? installer.adding(to: current)).map { String(decoding: $0, as: UTF8.self) }
         let agent = installer.agent
         VStack(alignment: .leading, spacing: 12) {
@@ -212,7 +213,7 @@ private struct AgentConnectSheet: View {
         }
         .padding(20)
         .frame(width: 560)
-    }
+    } }
 
     private var explanation: String {
         let agent = installer.agent

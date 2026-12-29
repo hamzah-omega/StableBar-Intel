@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 struct PopupView: View {
@@ -22,7 +23,7 @@ struct PopupView: View {
 
     var presentationStyle: WidgetStyle { style.resolved(for: StyleStates(mode: mode)) }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let script = store.widgetScripts.scripts[widget.id]
         let states = StyleStates(mode: mode)
         let appearance = WidgetAppearance(presentationStyle, defaults: WidgetStyle(spacing: PopupConfiguration.blockSpacing))
@@ -119,7 +120,7 @@ struct PopupView: View {
                     Text(error).foregroundStyle(.red).textSelection(.enabled)
                 }
             }
-            .onChange(of: error == nil) { _, works in
+            .onChanged(of: error == nil) { _, works in
                 guard works, navigation.view == nil, popup.layout.isBlank(fields: fields, values: script?.output.values ?? [:]) else { return }
                 if store.popup.pins.ids.contains(widget.id) { store.popup.closePinned(widget.id) } else { store.popup.close() }
             }
@@ -163,9 +164,9 @@ struct PopupView: View {
         .modifier(PopupBackground(style: presentationStyle, glass: store.configuration?.bar(on: screenKind).glass ?? GlassSettings(),
                                   backgrounds: backgrounds ?? store.popup.backgrounds))
         .tint(appearance.accent)
-        .focusEffectDisabled()
+        .hidesFocusEffect()
         .accessibilityIdentifier("\(widget.id)-popup")
-    }
+    } }
 }
 
 /// `popup` as `widget` opens it from the bar: as wide as its style asks, and as tall as its `height` or its content.
@@ -175,13 +176,13 @@ struct OpenedPopup: View {
     let store: BarStore
     @Environment(\.screenKind) private var screenKind
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let look = store.configuration!.look(on: screenKind)
         PopupView(popup: popup, style: popup.baseStyle(widget: widget, defaults: look.popupDefaults.popupStyle(over: look.defaults)),
                   store: store, widget: widget)
             .frame(width: CGFloat(popup.style.width ?? 360), height: popup.height.map { CGFloat($0) })
             .fixedSize(horizontal: false, vertical: popup.height == nil)
-    }
+    } }
 }
 
 struct PopupBackground: ViewModifier {
@@ -190,7 +191,7 @@ struct PopupBackground: ViewModifier {
     let backgrounds: PopupBackgrounds
     @Environment(\.colorSchemeContrast) private var contrast
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         let appearance = WidgetAppearance(style, defaults: WidgetStyle())
         let hidden = backgrounds.hidden
         content
@@ -202,7 +203,7 @@ struct PopupBackground: ViewModifier {
                     .pixelBorder(hidden ? .clear : appearance.border(increasedContrast: contrast == .increased),
                                  width: contrast == .increased ? max(appearance.borderWidth, 1) : appearance.borderWidth)
             }
-    }
+    } }
 }
 
 /// Sizes its scroll view directly to its content up to `maxHeight` while an inner spring moves, and otherwise passes
@@ -253,18 +254,18 @@ private struct PinControls: View {
     let togglePin: () -> Void
     let close: () -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: 0) {
             if pinned {
                 CornerButton(symbol: "xmark", label: "Close", foreground: foreground, action: close)
                     .transition(.scale(scale: 0.4).combined(with: .opacity))
             }
             CornerButton(symbol: pinned ? "pin.fill" : "pin", label: pinned ? "Unpin" : "Pin", foreground: foreground, action: togglePin)
-                .symbolEffect(.bounce, value: pinned)
+                .bouncesSymbol(pinned)
         }
         .padding(4)
         .animation(.snappy(duration: 0.3), value: pinned)
-    }
+    } }
 }
 
 struct CornerButton: View {
@@ -275,10 +276,10 @@ struct CornerButton: View {
     @State private var hovered = false
     @FocusState private var focused: Bool
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Button(action: action) {
             Image(systemName: symbol)
-                .contentTransition(.symbolEffect(.replace))
+                .replacesSymbol()
                 .font(.system(size: 11, weight: .semibold))
                 .frame(width: 22, height: 22)
                 .background(foreground.opacity(hovered ? 0.12 : 0), in: Circle())
@@ -292,5 +293,5 @@ struct CornerButton: View {
         .accessibilityLabel(label)
         .onHover { hovered = $0 }
         .hoverFade(hovered)
-    }
+    } }
 }

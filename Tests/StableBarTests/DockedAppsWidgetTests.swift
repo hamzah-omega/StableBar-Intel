@@ -1,3 +1,4 @@
+import Perception
 import CoreGraphics
 import Foundation
 @testable import StableBar
@@ -50,12 +51,12 @@ private func docked(_ apps: String) throws -> Configuration {
     let widgets = try docked(#","apps":[{"app":"com.example.notes"},{"app":"com.example.terminal"}]"#).widgets
     let apps = DockedApps(sample: widgets, open: [], revealed: ["com.example.terminal"])
     await confirmation("The docked apps stay as they were", expectedCount: 0) { changed in
-        withObservationTracking { _ = apps.machines } onChange: { changed() }
+        withPerceptionTracking { _ = apps.machines } onChange: { changed() }
         apps.configure(widgets)
     }
     let wider = try docked(#","apps":[{"app":"com.example.notes"},{"app":"com.example.terminal","width":800}]"#).widgets
     await confirmation("A changed app redraws", expectedCount: 1) { changed in
-        withObservationTracking { _ = apps.machines } onChange: { changed() }
+        withPerceptionTracking { _ = apps.machines } onChange: { changed() }
         apps.configure(wider)
     }
     #expect(apps.machines["dock/com.example.terminal"]?.settings.width == 800)

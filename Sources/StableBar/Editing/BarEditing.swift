@@ -1,5 +1,5 @@
 import AppKit
-import Observation
+import Perception
 import SwiftUI
 
 /// Presence in the normal bar, kept separate from the temporary edit-mode reveal.
@@ -29,7 +29,7 @@ struct BarEditInsertion: Equatable {
 }
 
 /// Editing never changes visibility, actions or enabled flags in the configuration.
-@MainActor @Observable
+@MainActor @Perceptible
 final class BarEditing {
     private weak var store: BarStore?
     private(set) var isActive = false
@@ -42,7 +42,7 @@ final class BarEditing {
     var error: String?
     private(set) var errorDisplayID: Int?
     private var queuedEdits = 0
-    @ObservationIgnored private(set) var editTask: Task<Void, Never>?
+    @PerceptionIgnored private(set) var editTask: Task<Void, Never>?
 
     init(store: BarStore, addPopover: BarEditAddPopover = BarEditAddPopover()) {
         self.store = store

@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 struct NativeWidgetSettings: View {
@@ -5,7 +6,7 @@ struct NativeWidgetSettings: View {
     let widget: WidgetConfiguration
     let provider: ProviderConfiguration
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Group {
             switch provider.type {
             case "system":
@@ -91,7 +92,7 @@ struct NativeWidgetSettings: View {
                     .padding(.top, 12)
             }
         }
-    }
+    } }
 
     private func number(_ title: String, _ key: String, _ value: Double, in range: ClosedRange<Double>,
                         unit: String = "", scale: Double = 1, hint: String? = nil) -> some View {

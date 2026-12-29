@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// How a pressed tile leans toward the pointer.
@@ -54,7 +55,7 @@ struct PopupSpringResizePreference: PreferenceKey {
 
 /// A details card growing out of its tile and shrinking back into it, sizing its slot directly from its springs.
 /// `DetailsGrowthState` decides; this moves the springs it asks for.
-@Observable @MainActor
+@Perceptible @MainActor
 final class DetailsGrowth {
     typealias Phase = DetailsGrowthState.Mode
 
@@ -63,7 +64,7 @@ final class DetailsGrowth {
     /// Drives the slot's layout height directly in points so shifting the slot's origin mid-flight never jumps its height.
     let height: Spring
     let fade: Spring
-    @ObservationIgnored private var state: DetailsGrowthState
+    @PerceptionIgnored private var state: DetailsGrowthState
     private let clock: SpringClock
 
     init(open: Bool, clock: SpringClock = .shared) {
@@ -229,7 +230,7 @@ struct ExpandingDetails<Content: View>: View {
         return CGRect(x: slotFrame.minX, y: slotFrame.minY, width: slotFrame.width, height: naturalHeight)
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let resize = springResize
         Group {
             if growth.mounted { card }
@@ -239,7 +240,7 @@ struct ExpandingDetails<Content: View>: View {
             value.active = value.active || resize.active
             value.extraReach += resize.extraReach
         }
-        .onChange(of: open) { _, open in
+        .onChanged(of: open) { _, open in
             let current = slot
             if open {
                 growth.open(slot: current, tile: originRect(for: current))
@@ -247,10 +248,10 @@ struct ExpandingDetails<Content: View>: View {
                 growth.close(slot: current, tile: originRect(for: current))
             }
         }
-        .onChange(of: growth.phase) { _, phase in
+        .onChanged(of: growth.phase) { _, phase in
             if phase == .open, let latestHeight { naturalHeight = latestHeight }
         }
-    }
+    } }
 
     private var springResize: PopupSpringResize {
         guard growth.drivesHeight else { return PopupSpringResize() }
@@ -353,9 +354,9 @@ struct CollapsibleDetails<Content: View>: View {
     var topGap: Double = 0
     @ViewBuilder let content: () -> Content
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         ExpandingDetails(open: open, radius: radius, topGap: topGap, content: content)
-    }
+    } }
 }
 
 /// Tilts a pressed tile toward the pointer on top of the press it already has.
@@ -365,7 +366,7 @@ private struct TileTiltEffect: ViewModifier {
     @State private var y = Spring(0, role: .press, epsilon: 0.01)
     @GestureState private var pressed = false
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         content
             .rotation3DEffect(.degrees(x.value), axis: (1, 0, 0), perspective: 0.5)
             .rotation3DEffect(.degrees(y.value), axis: (0, 1, 0), perspective: 0.5)
@@ -374,9 +375,9 @@ private struct TileTiltEffect: ViewModifier {
                 .updating($pressed) { _, state, _ in state = true }
                 .onChanged { tilt(toward: $0.location) })
             // SwiftUI skips `onEnded` for a cancelled gesture, but the gesture state still resets.
-            .onChange(of: pressed) { _, down in if !down { level() } }
+            .onChanged(of: pressed) { _, down in if !down { level() } }
             .onDisappear { level() }
-    }
+    } }
 
     private func level() {
         x.to(0)

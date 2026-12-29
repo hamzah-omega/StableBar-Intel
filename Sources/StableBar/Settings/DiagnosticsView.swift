@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 enum WidgetStatus: Equatable {
@@ -65,7 +66,7 @@ enum DiagnosticsSelection: Hashable {
 
 /// Status's rows in Help's sidebar: the overview, crashes, unexpected quits and each widget, those needing attention first.
 struct DiagnosticsSidebarRows: View {
-    @Bindable var editor: ConfigurationEditor
+    @Perception.Bindable var editor: ConfigurationEditor
     /// Taken each time Status is shown, so a widget doesn't jump in the list while it's being fixed.
     @State private var needingAttention: Set<String>
 
@@ -80,13 +81,13 @@ struct DiagnosticsSidebarRows: View {
 
     private var store: BarStore { editor.store }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let widgets = store.configuration?.widgets ?? []
         let names = WidgetDisplayName.names(for: widgets, packageNames: store.widgetPackageNames, providers: store.configuration?.providers ?? [:])
         let crashes = store.crashReports
         Label("All widgets", systemImage: "list.bullet").foregroundStyle(.primary).tag(HelpSelection.status(.overview))
             // These rows stay in Help's sidebar on Questions and Send feedback too.
-            .onChange(of: editor.diagnosticSelection == nil) { _, outside in
+            .onChanged(of: editor.diagnosticSelection == nil) { _, outside in
                 if !outside { needingAttention = Self.needingAttention(store) }
             }
         Label {
@@ -123,12 +124,12 @@ struct DiagnosticsSidebarRows: View {
             }
             .tag(HelpSelection.status(.widget(widget.id)))
         }
-    }
+    } }
 }
 
 struct DiagnosticsView: View {
     @Environment(\.macOSVersion) private var macOSVersion
-    @Bindable var editor: ConfigurationEditor
+    @Perception.Bindable var editor: ConfigurationEditor
     @State private var event = "manual"
     @State private var notice: String?
     @State private var error: String?
@@ -149,7 +150,7 @@ struct DiagnosticsView: View {
         WidgetDisplayName.names(for: widgets, packageNames: store.widgetPackageNames, providers: store.configuration?.providers ?? [:])
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(spacing: 0) {
             if let error = error ?? store.configurationError {
                 Label(error, systemImage: "exclamationmark.triangle.fill")
@@ -177,12 +178,12 @@ struct DiagnosticsView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onChange(of: editor.diagnosticSelection) { clearSelection() }
-        .onChange(of: widgets.map(\.id)) {
+        .onChanged(of: editor.diagnosticSelection) { clearSelection() }
+        .onChanged(of: widgets.map(\.id)) {
             if let selectedID, !widgets.contains(where: { $0.id == selectedID }) { editor.diagnosticSelection = .overview }
         }
         .onDisappear { clearSelection() }
-    }
+    } }
 
     private var overview: some View {
         let attention = widgets.filter { store.widgetScripts.widgetStatus(for: $0).needsAttention }

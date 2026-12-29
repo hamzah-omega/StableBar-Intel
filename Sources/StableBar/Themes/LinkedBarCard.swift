@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 struct LinkedBarCard: View {
@@ -11,7 +12,7 @@ struct LinkedBarCard: View {
     private var trying: Bool { candidate.state == .trying }
     private var chosen: Bool { candidate.appliesLook || candidate.replacesWidgets }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 Image(systemName: "menubar.rectangle")
@@ -65,12 +66,12 @@ struct LinkedBarCard: View {
         .disabled(candidate.working)
         .task { await candidate.loadStore() }
         // With a review, Use this bar finishes after it, so the card goes when the bar is used rather than when the button returns.
-        .onChange(of: candidate.state) { if candidate.state == .used { dismiss() } }
+        .onChanged(of: candidate.state) { if candidate.state == .used { dismiss() } }
         .sheet(isPresented: Binding(get: { !candidate.reviews.isEmpty }, set: { _ in })) {
             BarLinkReview(candidate: candidate, store: store)
                 .frame(width: 540, height: 540)
         }
-    }
+    } }
 
     private var note: String {
         switch (candidate.appliesLook, candidate.replacesWidgets) {
@@ -207,7 +208,7 @@ struct BarLinkReview: View {
         _library = State(initialValue: PackageLibrary(store: store, reviewing: true))
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let trial = if case .tryOnBar? = candidate.pending { true } else { false }
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 4) {
@@ -248,7 +249,7 @@ struct BarLinkReview: View {
                 drafts.append(draft)
             }
         }
-    }
+    } }
 
     /// What the packages will run, reach and need, between them.
     private var intro: String {

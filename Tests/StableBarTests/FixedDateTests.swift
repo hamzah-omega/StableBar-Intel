@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 import Testing
@@ -68,10 +69,10 @@ private struct FixedVersionProbe: View {
     let report: @MainActor (AppVersion?) -> Void
     @Environment(\.fixedVersion) private var fixedVersion
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let _ = report(fixedVersion)
         Color.clear
-    }
+    } }
 }
 
 @Test @MainActor func offscreenDrawingsShowTheSampleVersion() async throws {

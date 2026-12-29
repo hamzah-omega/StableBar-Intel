@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// The Store's large preview of a widget package, an included widget or a theme: the bar across a desktop at its real
@@ -36,7 +37,7 @@ struct StoreStage: View {
         _stateIndex = State(initialValue: state)
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let scheme = chosenScheme ?? colorScheme
         let samples = samples
         // The controls sit at the edge the bar isn't on.
@@ -61,7 +62,7 @@ struct StoreStage: View {
         .background { StageBackdrop() }
         .storeSamples(scheme)
         .clipShape(RoundedRectangle(cornerRadius: 12))
-    }
+    } }
 
     @ViewBuilder private func scene(_ scheme: ColorScheme, samples: [WidgetSample]) -> some View {
         switch content {
@@ -232,14 +233,14 @@ struct ThemeScene: View {
     let theme: ThemePreview
     let scheme: ColorScheme
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let look = theme.configuration(for: scheme == .dark ? .dark : .light)
         let system = ThemeSampleBar.sampleWidgets.first { $0.id == "system" }!
         let store = StoreStage.store(showing: ThemeSampleBar.sampleWidgets, outputs: ["system": providerSample(type: "system")!,
                                                                                        "battery": providerSample(type: "battery")!], in: look)
         PopupScene(store: store, widget: system, popup: widgetPopup(system, store: store)!)
             .environment(\.colorScheme, look.bar.appearance?.colorScheme ?? scheme)
-    }
+    } }
 }
 
 /// The bar across the stage at its real size, at the edge it's on, with `widget`'s popup open where the bar opens it. The whole
@@ -255,7 +256,7 @@ private struct PopupScene: View {
     /// The room beyond the popup, where the stage's controls sit.
     private static let controls: CGFloat = 48
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let configuration = store.configuration!
         let geometry = configuration.barGeometry(for: StoreStage.display)
         let distance = geometry.drawingBottom + popup.gap(below: configuration.bar)
@@ -290,7 +291,7 @@ private struct PopupScene: View {
         .onAppear {
             withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .spring(duration: 0.4, bounce: 0.2)) { opened = true }
         }
-    }
+    } }
 }
 
 /// The bar across the stage at its real size, at the edge it's on, and beside it a loupe over `widget`: the same bar, twice as
@@ -300,7 +301,7 @@ private struct CloseUpScene: View {
     let widget: String
     @State private var frame = CGRect.zero
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let configuration = store.configuration!
         let geometry = configuration.barGeometry(for: StoreStage.display)
         let radius = configuration.bar.style.resolved(for: StyleStates()).cornerRadius ?? 0
@@ -314,7 +315,7 @@ private struct CloseUpScene: View {
                 .overlayPreferenceValue(BarAnchorPreference.self) { anchors in
                     GeometryReader { bar in
                         let shown = anchors.widgets[widget].flatMap { anchors.viewports[$0.unit] }.map { bar[$0] } ?? .zero
-                        Color.clear.onChange(of: shown, initial: true) { frame = shown }
+                        Color.clear.onChanged(of: shown, initial: true) { frame = shown }
                     }
                 }
             VStack(spacing: 0) {
@@ -332,16 +333,16 @@ private struct CloseUpScene: View {
             }
         }
         .accessibilityElement(children: .ignore)
-    }
+    } }
 }
 
 /// The desktop the stage's bar sits on: the Mac's wallpaper, softened so the bar and popup stand out.
 struct StageBackdrop: View {
     @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         SampleWallpaper().overlay(Color.black.opacity(colorScheme == .dark ? 0.3 : 0.1))
-    }
+    } }
 }
 
 /// A short note in the stage's corner on what it shows, or on what's being done to it.
@@ -349,7 +350,7 @@ struct StageCaption: View {
     let text: String
     var isWorking = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: 6) {
             if isWorking { ProgressView().controlSize(.mini) }
             Text(text)
@@ -360,7 +361,7 @@ struct StageCaption: View {
         .background(.regularMaterial, in: Capsule())
         .overlay(Capsule().pixelBorder(SettingsPalette.groupBorder))
         .shadow(color: .black.opacity(0.18), radius: 6, y: 2)
-    }
+    } }
 }
 
 /// Choices in a small glass pill, the chosen one lit.
@@ -371,7 +372,7 @@ struct StagePicker: View {
     @Binding var selection: Int
     @Namespace private var lit
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         HStack(spacing: 0) {
             ForEach(titles.indices, id: \.self) { index in
                 Button { selection = index } label: {
@@ -402,5 +403,5 @@ struct StagePicker: View {
         .shadow(color: .black.opacity(0.18), radius: 6, y: 2)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)
-    }
+    } }
 }

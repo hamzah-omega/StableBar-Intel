@@ -212,7 +212,7 @@ actor AutopilotCalendar {
     private lazy var store = EKEventStore()
 
     func meetingInProgress() -> Bool {
-        guard EKEventStore.authorizationStatus(for: .event) == .fullAccess else { return false }
+        guard EKEventStore.authorizationStatus(for: .event) == .allowed else { return false }
         let now = Date()
         let events = store.events(matching: store.predicateForEvents(withStart: now.addingTimeInterval(-12 * 3600), end: now.addingTimeInterval(60),
                                                                      calendars: nil))

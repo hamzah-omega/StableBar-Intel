@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -33,7 +34,7 @@ struct LaterTimePicker: View {
         _week = State(initialValue: max(days, 0) / 7)
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(spacing: 9) {
             if kind == .timer { timer } else { reminder }
             HStack(spacing: 4) {
@@ -48,7 +49,7 @@ struct LaterTimePicker: View {
             }
         }
         .padding(.top, 2)
-    }
+    } }
 
     private static let timerRepeats: [(name: String, repeats: LaterRepeat?)] = [("Once", nil), ("Starts over when done", LaterRepeat(unit: .second))]
     private static let reminderRepeats: [(name: String, repeats: LaterRepeat?)] = [
@@ -160,7 +161,7 @@ private struct LaterChoice<Label: View>: View {
     @ViewBuilder let label: Label
     @State private var hovered = false
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
         Button {
             Haptic.detent()
@@ -178,7 +179,7 @@ private struct LaterChoice<Label: View>: View {
         .buttonStyle(PressButtonStyle(depth: 0.06))
         .onHover { hovered = $0 }
         .accessibilityAddTraits(isChosen ? .isSelected : [])
-    }
+    } }
 }
 
 /// A scale that slides under a fixed mark as it's dragged or scrolled, and comes to rest on a tick.
@@ -210,7 +211,7 @@ private struct LaterRuler: View {
         _offset = State(initialValue: Spring(Double(position), role: .follow, epsilon: 0.01))
     }
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         Canvas { context, size in
             let middle = size.width / 2, reach = Int(middle / Self.spacing) + 4, center = Int(offset.value.rounded())
             for tick in max(center - reach, 0)..<min(max(center + reach, 1), ticks) {
@@ -244,12 +245,12 @@ private struct LaterRuler: View {
                 settle(at: start - value.predictedEndTranslation.width / Self.spacing, velocity: -value.velocity.width / Self.spacing)
             }
         })
-        .onChange(of: position) {
+        .onChanged(of: position) {
             if grabbed == nil, abs(offset.target - Double(position)) > 0.5 { offset.to(Double(position)) }
         }
         .accessibilityElement()
         .accessibilityAdjustableAction { settle(at: Double(position + ($0 == .increment ? 1 : -1))) }
-    }
+    } }
 
     private func within(_ value: Double) -> Double { min(max(value, Double(lowest)), Double(ticks - 1)) }
 
@@ -289,13 +290,13 @@ struct LaterScroll: ViewModifier {
     let onScroll: (NSEvent) -> Void
     @State private var monitor = LaterScrollMonitor()
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         // Each event starts from what the one before changed.
         monitor.onScroll = onScroll
         return content
-            .onChange(of: isHovered) { isHovered ? monitor.start() : monitor.stop() }
+            .onChanged(of: isHovered) { isHovered ? monitor.start() : monitor.stop() }
             .onDisappear { monitor.stop() }
-    }
+    } }
 }
 
 @MainActor

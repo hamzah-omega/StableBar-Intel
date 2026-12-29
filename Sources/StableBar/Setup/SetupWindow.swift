@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import EventKit
 import ServiceManagement
@@ -190,7 +191,7 @@ enum SetupPermission: CaseIterable, Hashable {
     }
 }
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class SetupSession {
     let store: BarStore
     /// Windows and banners follow the bar from before setup's previews, including earlier session edits.
@@ -266,9 +267,9 @@ final class SetupSession {
     /// The placement that waits for Automation access, while the bar sits below the menu bar.
     var placementAwaitingAccess: SetupPreferences.Placement? { placing.awaitingAccess }
     private var accessRequest: Task<MenuBarAutoHide.Access, Never>?
-    @ObservationIgnored let system: SetupSystem
+    @PerceptionIgnored let system: SetupSystem
     /// The menu bar change System Events is still making, if any.
-    @ObservationIgnored private var menuBarChange: Task<Void, Error>?
+    @PerceptionIgnored private var menuBarChange: Task<Void, Error>?
     /// macOS is asking whether StableBar may control System Events.
     var waitingForMenuBarAccess: Bool { accessRequest != nil }
     var error: String?
@@ -283,7 +284,7 @@ final class SetupSession {
         return current.starts(with: previewEdits) ? current.dropFirst(previewEdits.count) : current[...]
     }
     /// The choices setup opened with, to tell whether skipping would lose any.
-    @ObservationIgnored private var initialPreferences = SetupPreferences()
+    @PerceptionIgnored private var initialPreferences = SetupPreferences()
 
     init(store: BarStore, system: SetupSystem = SetupSystem(), resume: ApplicationMoveResume? = nil,
          applicationMove: ApplicationMoveController? = nil) {
@@ -497,7 +498,7 @@ final class SetupSession {
     var showsSpacesGuidance: Bool { store.configuration?.usesSpacesWorkspaces == true }
 
     var needsCalendarSetup: Bool {
-        preferences.widgetSets.contains(.meetings) && calendarAccess != .fullAccess
+        preferences.widgetSets.contains(.meetings) && calendarAccess != .allowed
     }
 
     /// What setup previews and saves: the choices, with window clearance when setup recommends it.
@@ -549,7 +550,7 @@ final class SetupSession {
     func isAllowed(_ permission: SetupPermission) -> Bool {
         switch permission {
         case .accessibility: accessibilityAccess
-        case .calendars: calendarAccess == .fullAccess
+        case .calendars: calendarAccess == .allowed
         }
     }
 
@@ -674,7 +675,7 @@ final class SetupSession {
 
     func requestCalendarAccess() async {
         do {
-            _ = try await EKEventStore().requestFullAccessToEvents()
+            _ = try await EKEventStore().requestCalendarAccess()
         } catch {
             self.error = errorMessage(error)
         }
@@ -688,7 +689,7 @@ final class SetupSession {
         menuBarHides = system.menuBarHides()
         accessibilityAccess = system.isTrusted()
         guard !finished else { return }
-        if calendarAccess == .fullAccess, preferences.deferMeetings {
+        if calendarAccess == .allowed, preferences.deferMeetings {
             preferences.deferMeetings = false
         }
         refreshPlacement()

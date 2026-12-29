@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -130,7 +131,7 @@ struct EndStopSliderTrack: Equatable {
 
 /// The knob's motion: it jumps to the pointer while one drags and bows the notch, pops through it onto the end stop,
 /// and carries a flick on to where its speed leads.
-@Observable @MainActor
+@Perceptible @MainActor
 final class EndStopSliderModel {
     let motion: SliderMotion
     let hairline: NotchHairline
@@ -231,13 +232,13 @@ struct EndStopSlider: View {
     }
 
     /// Its title beside it, as the native slider shows its label, unless labels are hidden, as in hover controls.
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         LabeledContent {
             slider
         } label: {
             Text(title).accessibilityHidden(true)
         }
-    }
+    } }
 
     private var slider: some View {
         let metrics = metrics
@@ -279,7 +280,7 @@ struct EndStopSlider: View {
                     .offset(x: knob - metrics.knob.width / 2, y: middle - metrics.knob.height / 2)
             }
             .frame(width: geometry.size.width, height: geometry.size.height, alignment: .topLeading)
-            .onChange(of: track.center(of: shown), initial: true) { _, rest in model.place(rest) }
+            .onChanged(of: track.center(of: shown), initial: true) { _, rest in model.place(rest) }
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0)
                 .updating($dragging) { _, active, _ in active = true }
@@ -292,9 +293,9 @@ struct EndStopSlider: View {
         }
         .frame(minWidth: metrics.knob.width * 3 + EndStopSliderTrack.notch, maxWidth: .infinity)
         .frame(height: metrics.height)
-        .focusable(interactions: .activate)
+        .focusableControl(.activate)
         .focused($focused)
-        .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { press in
+        .onKeyDown(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { press in
             commit(steps.stop(after: shown, forward: press.key == .rightArrow || press.key == .upArrow))
             return .handled
         }
@@ -308,9 +309,9 @@ struct EndStopSlider: View {
             @unknown default: break
             }
         }
-        .onChange(of: value) { if !editing { dragged = nil } }
+        .onChanged(of: value) { if !editing { dragged = nil } }
         // A drag that ended without `onEnded` was cancelled: drop its value rather than keep showing it.
-        .onChange(of: dragging) { _, active in
+        .onChanged(of: dragging) { _, active in
             if !active, editing {
                 editing = false
                 dragged = nil
@@ -368,7 +369,7 @@ struct EndStopSlider: View {
 }
 
 /// The hairline in an end stop's notch: a knob or fill pressing into it bows it, and it twangs as one breaks through.
-@Observable @MainActor
+@Perceptible @MainActor
 final class NotchHairline {
     /// The bow it springs back with once nothing presses it.
     let spring: Spring

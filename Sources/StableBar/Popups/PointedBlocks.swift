@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// Where a block of a previewed widget is in its configuration.
@@ -36,13 +37,13 @@ struct ReportsPointedBlock: ViewModifier {
     let path: BlockPath?
 
     @ViewBuilder
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         if let path, let name = path.root == .tile ? "On the bar" : block.partName {
             content.anchorPreference(key: PointedBlocks.self, value: .bounds) { [PointedBlock(path: path, name: name, bounds: $0)] }
         } else {
             content
         }
-    }
+    } }
 }
 
 private extension PopupBlock {

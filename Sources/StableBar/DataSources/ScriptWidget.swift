@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import Observation
+import Perception
 import os
 
 /// The variables StableBar sets for each command, which neither `environment` nor event data can replace.
@@ -123,7 +123,7 @@ struct TemporaryOutput: Decodable, Equatable, Sendable {
 }
 
 /// One observable value that notifies observers only when its value changes.
-@MainActor @Observable
+@MainActor @Perceptible
 final class ObservableCell<Value: Equatable> {
     private(set) var value: Value
 
@@ -233,7 +233,7 @@ final class ScriptOutputSlices {
     }
 }
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class ScriptWidget {
     var output = ScriptOutput(text: "…") {
         didSet { slices.update(output) }
@@ -243,7 +243,7 @@ final class ScriptWidget {
     private(set) var unreadOutput: String?
     var samples: [Double] = []
     var diagnostics = ScriptDiagnostics()
-    @ObservationIgnored private let slices = ScriptOutputSlices(ScriptOutput(text: "…"))
+    @PerceptionIgnored private let slices = ScriptOutputSlices(ScriptOutput(text: "…"))
 
     var chrome: WidgetChrome { slices.chrome.value }
     var text: String { slices.text.value }
@@ -266,13 +266,13 @@ final class ScriptWidget {
     func list(_ name: String) -> [[String: String]]? { slices.list(name) }
     /// Called when the output or the error changes, so the store can re-resolve the styles it affects,
     /// and for each output with a `temporary`, which the store shows again after it ran out.
-    @ObservationIgnored var onUpdate: (() -> Void)?
+    @PerceptionIgnored var onUpdate: (() -> Void)?
     /// Called when an output replaces an earlier one, so the store can send the events that a data
     /// source's changes stand for, such as `powerSourceChange`.
-    @ObservationIgnored var onOutputChange: ((_ previous: ScriptOutput, _ output: ScriptOutput) -> Void)?
+    @PerceptionIgnored var onOutputChange: ((_ previous: ScriptOutput, _ output: ScriptOutput) -> Void)?
     /// Numbers each accepted output, unique across scripts, so the store can tell a new output from
     /// one it applies again. 0 before the first.
-    @ObservationIgnored private(set) var outputNumber = 0
+    @PerceptionIgnored private(set) var outputNumber = 0
     /// The last `temporary` accepted, with its output's `outputNumber`. A merge observes it, since an output
     /// that repeats the current one isn't assigned, and a later output without one clears `output.temporary`.
     private(set) var lastTemporary: (number: Int, output: TemporaryOutput)?
@@ -287,15 +287,15 @@ final class ScriptWidget {
     private var schedule = SourceSchedule()
     private var changeObservers: [any NSObjectProtocol] = []
     /// Whether sources with optional detail reads (such as `system` process lists) should include them.
-    @ObservationIgnored private var detailedReads = true
+    @PerceptionIgnored private var detailedReads = true
     /// A continuous run open this long is steady: an update it sends, or the failure that ends it,
     /// starts a new failure streak. Tests shorten it.
-    @ObservationIgnored var steadyRun: Duration = .seconds(10)
+    @PerceptionIgnored var steadyRun: Duration = .seconds(10)
     /// For described widgets, whose code nobody may have read: the least number of seconds from one run to the next, unless
     /// someone waits for it. Runs are also far enough apart to use at most 5% of one processor core on average.
-    @ObservationIgnored var leastInterval: Double?
+    @PerceptionIgnored var leastInterval: Double?
     /// What runs are timed with and the next run waits on; tests set a clock they advance themselves.
-    @ObservationIgnored var clock: any Clock<Duration> = ContinuousClock()
+    @PerceptionIgnored var clock: any Clock<Duration> = ContinuousClock()
 
     func start(command: String, interval: Double?, timeout: Double = 10, environment: [String: String] = [:]) {
         start(schedule: SourceSchedule(interval: interval)) {

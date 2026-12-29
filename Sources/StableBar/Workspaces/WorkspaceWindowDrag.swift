@@ -1,8 +1,8 @@
 import AppKit
-import Observation
+import Perception
 import SwiftUI
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class WorkspaceWindowDragSession {
     struct Payload: Equatable {
         let token = UUID()
@@ -25,13 +25,13 @@ final class WorkspaceWindowDragSession {
     private(set) var room: (workspace: String, amount: Double)?
     /// From a drop until the window manager has moved its windows, or the icon is back home.
     var isSettling: Bool { lifted != nil && active == nil }
-    @ObservationIgnored private var motion = WorkspaceDragMotion()
-    @ObservationIgnored private var lift: WorkspaceDragLift?
-    @ObservationIgnored private weak var home: WorkspaceWindowDragSourceView?
-    @ObservationIgnored private let cells = NSHashTable<WorkspaceWindowDropTargetView>.weakObjects()
-    @ObservationIgnored private let slots = NSHashTable<WorkspaceDropSlotView>.weakObjects()
+    @PerceptionIgnored private var motion = WorkspaceDragMotion()
+    @PerceptionIgnored private var lift: WorkspaceDragLift?
+    @PerceptionIgnored private weak var home: WorkspaceWindowDragSourceView?
+    @PerceptionIgnored private let cells = NSHashTable<WorkspaceWindowDropTargetView>.weakObjects()
+    @PerceptionIgnored private let slots = NSHashTable<WorkspaceDropSlotView>.weakObjects()
     /// Counts drops, so a move that finishes after the next drop began leaves that one alone.
-    @ObservationIgnored private var drops = 0
+    @PerceptionIgnored private var drops = 0
 
     func begin(source: WorkspaceSource, windows: [WorkspaceWindow], fromPreview: Bool = false) -> Payload? {
         guard source.supportsWindowMoves, let workspace = windows.first?.app.workspace,
@@ -306,13 +306,13 @@ struct WorkspaceWindowDrop: ViewModifier {
     let enabled: Bool
 
     @ViewBuilder
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some View { WithPerceptionTracking {
         if enabled && store.source.supportsWindowMoves {
             WorkspaceWindowDropTarget(store: store, workspace: workspace, iconSize: iconSize) { content }
         } else {
             content
         }
-    }
+    } }
 
 }
 

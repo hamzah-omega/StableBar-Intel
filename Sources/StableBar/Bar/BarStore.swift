@@ -1,5 +1,5 @@
 import AppKit
-import Observation
+import Perception
 
 enum WindowRequest {
     case customize
@@ -16,7 +16,7 @@ enum WindowRequest {
     case setBarHidden(Bool)
 }
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class BarStore: NSObject {
     var configuration: Configuration?
     var configurationError: String?
@@ -50,14 +50,14 @@ final class BarStore: NSObject {
     var profiles: [ConfigurationProfile] = []
     var pinnedProfile: String?
     private let customizationSaveDelay: Duration
-    @ObservationIgnored lazy var customizationHistory = ConfigurationHistory(store: self, saveDelay: customizationSaveDelay)
-    @ObservationIgnored lazy var barEditing = BarEditing(store: self)
-    @ObservationIgnored lazy var widgetScripts = WidgetScripts(store: self)
-    @ObservationIgnored lazy var barPresentation = BarPresentation(store: self)
-    @ObservationIgnored lazy var packageStoreClient = PackageStoreClient(
+    @PerceptionIgnored lazy var customizationHistory = ConfigurationHistory(store: self, saveDelay: customizationSaveDelay)
+    @PerceptionIgnored lazy var barEditing = BarEditing(store: self)
+    @PerceptionIgnored lazy var widgetScripts = WidgetScripts(store: self)
+    @PerceptionIgnored lazy var barPresentation = BarPresentation(store: self)
+    @PerceptionIgnored lazy var packageStoreClient = PackageStoreClient(
         packages: WidgetPackageStore(directory: configurationStore.configurationURL.deletingLastPathComponent().appending(path: "packages")),
         sources: configurationStore.packageSources.filter { !$0.isStore })
-    @ObservationIgnored lazy var packageLibrary = PackageLibrary(store: self)
+    @PerceptionIgnored lazy var packageLibrary = PackageLibrary(store: self)
     var profileContext: ConfigurationContext { configurationStore.configurationLoader.profileContext }
     private(set) var managesConnections = false
     private var reloadObserver: NSObjectProtocol?

@@ -1,10 +1,11 @@
+import Perception
 import AppKit
 import SwiftUI
 
 /// Runs the floating notes window: a panel above every app and Space that takes typing without bringing StableBar to
 /// the front. `FloatingNotesStateMachine` decides what it shows and when to save; this owner holds the panel, the save
 /// timer and the files in `FloatingNotesFolder`.
-@MainActor @Observable
+@MainActor @Perceptible
 final class FloatingNotes {
     static var shared = FloatingNotes()
     /// The window's size until it's resized.
@@ -16,13 +17,13 @@ final class FloatingNotes {
     /// Squeezes the card, and lets it spring back, when switching notes runs past the first or the last; with Reduce
     /// Motion it dims the card instead.
     private(set) var edgePush: CGFloat = 0
-    @ObservationIgnored private let folder: FloatingNotesFolder
-    @ObservationIgnored private var panel: PopupPanel?
-    @ObservationIgnored private var keys: Any?
-    @ObservationIgnored private var saveTimer: Task<Void, Never>?
-    @ObservationIgnored private var saving = LatestWrite<FloatingNotesStateMachine.Changes>()
+    @PerceptionIgnored private let folder: FloatingNotesFolder
+    @PerceptionIgnored private var panel: PopupPanel?
+    @PerceptionIgnored private var keys: Any?
+    @PerceptionIgnored private var saveTimer: Task<Void, Never>?
+    @PerceptionIgnored private var saving = LatestWrite<FloatingNotesStateMachine.Changes>()
     /// Called once the saves under way have finished, so StableBar can quit.
-    @ObservationIgnored private var saved: (@MainActor () -> Void)?
+    @PerceptionIgnored private var saved: (@MainActor () -> Void)?
 
     init(folder: FloatingNotesFolder = FloatingNotesFolder(url: FloatingNotesFolder.root)) {
         self.folder = folder
@@ -92,7 +93,7 @@ final class FloatingNotes {
                 save(saving.handle(.set(changes)))
             case .edge:
                 NSHapticFeedbackManager.defaultPerformer.perform(.generic, performanceTime: .now)
-                withAnimation(.snappy(duration: 0.12)) { edgePush = 1 } completion: {
+                withAnimation(.snappy(duration: 0.12), settles: 0.12) { edgePush = 1 } completion: {
                     withAnimation(.spring(duration: 0.3, bounce: 0.4)) { self.edgePush = 0 }
                 }
             }
@@ -138,7 +139,7 @@ final class FloatingNotes {
     private func hide() {
         if let keys { NSEvent.removeMonitor(keys) }
         keys = nil
-        withAnimation(animation) { presented = false } completion: {
+        withAnimation(animation, settles: 0.3) { presented = false } completion: {
             // Shown again while it faded out.
             guard !self.machine.isShown else { return }
             self.panel?.orderOut(nil)

@@ -560,7 +560,7 @@ func applicationMoveCapturesSessionEditsAfterCopying(setup: Bool) async throws {
     system.menuBarHides = { false }
     system.setMenuBarHidden = { _ in Issue.record("The move must not change this Mac’s menu bar") }
     system.isTrusted = { true }
-    system.calendarAccess = { .fullAccess }
+    system.calendarAccess = { .allowed }
     system.isInApplications = { false }
     system.loginStatus = { .notRegistered }
     system.setOpenAtLogin = { _ in Issue.record("The move must not register a login item") }

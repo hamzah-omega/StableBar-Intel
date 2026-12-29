@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 import SwiftUI
 
@@ -140,7 +141,7 @@ private struct ThemeTrialView: View {
     let trial: ThemeTrial
     let changed: () -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(spacing: 12) {
             HStack(spacing: 12) {
                 Button { trial.previous(); changed() } label: { Image(systemName: "chevron.left") }
@@ -172,5 +173,5 @@ private struct ThemeTrialView: View {
         .padding(16)
         .frame(width: 340)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
-    }
+    } }
 }

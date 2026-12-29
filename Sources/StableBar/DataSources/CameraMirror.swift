@@ -1,14 +1,15 @@
+import Perception
 import AVFoundation
 import AppKit
 
 /// The Quick toggles' camera mirror: a small window over every app that shows the camera as a mirror does, to check
 /// yourself before a call. The camera turns off as soon as the window closes.
-@MainActor @Observable
+@MainActor @Perceptible
 final class CameraMirror {
     private(set) var isOpen = false
-    @ObservationIgnored private var panel: NSPanel?
-    @ObservationIgnored private var session: AVCaptureSession?
-    @ObservationIgnored private var starting: Task<Void, Error>?
+    @PerceptionIgnored private var panel: NSPanel?
+    @PerceptionIgnored private var session: AVCaptureSession?
+    @PerceptionIgnored private var starting: Task<Void, Error>?
 
     /// Opens the window, asking for camera access the first time, or closes it.
     func toggle() async throws {

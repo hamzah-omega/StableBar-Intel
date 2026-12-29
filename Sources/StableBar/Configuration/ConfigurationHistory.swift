@@ -1,7 +1,7 @@
 import Foundation
-import Observation
+import Perception
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class ConfigurationHistory {
     struct Step {
         let before: Data
@@ -20,8 +20,8 @@ final class ConfigurationHistory {
     private var lastFile: Data?
     private var pendingControl: Control?
     private var pendingEveryBar = false
-    @ObservationIgnored private var pendingEdit: (() throws -> [ConfigurationEdit])?
-    @ObservationIgnored private(set) var writeTask: Task<Void, Never>?
+    @PerceptionIgnored private var pendingEdit: (() throws -> [ConfigurationEdit])?
+    @PerceptionIgnored private(set) var writeTask: Task<Void, Never>?
 
     private struct Control: Equatable {
         let action: ConfigurationEdit.Action

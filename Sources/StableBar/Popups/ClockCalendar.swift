@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 struct ClockMonth {
@@ -42,7 +43,7 @@ struct ClockCalendar: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.fixedDate) private var fixedDate
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         TimelineView(.periodic(from: .now, by: 60)) { context in
             let now = fixedDate ?? context.date
             let zone = timeZone.flatMap(TimeZone.init(identifier:)) ?? .autoupdatingCurrent
@@ -110,7 +111,7 @@ struct ClockCalendar: View {
                 .buttonStyle(.borderless).font(.system(size: 12, weight: .medium)).imageScale(.small)
             }
         }
-    }
+    } }
 
     private static let weekColumnWidth: CGFloat = 26
 

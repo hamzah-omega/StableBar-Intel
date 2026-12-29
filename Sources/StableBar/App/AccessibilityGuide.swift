@@ -1,3 +1,4 @@
+import Perception
 import AppKit
 @preconcurrency import ApplicationServices
 import SwiftUI
@@ -116,7 +117,7 @@ private func windows(of pid: pid_t) -> [CGRect] {
 struct AccessibilityGuideView: View {
     let close: () -> Void
 
-    var body: some View {
+    var body: some View { WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Label("Drag StableBar into the list above", systemImage: "arrow.up").font(.headline)
@@ -143,7 +144,7 @@ struct AccessibilityGuideView: View {
         .padding(14)
         .frame(width: 360)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
-    }
+    } }
 }
 
 private struct AppBundleDragSource: NSViewRepresentable {

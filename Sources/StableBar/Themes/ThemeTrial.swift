@@ -1,7 +1,7 @@
 import Foundation
-import Observation
+import Perception
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class ThemeTrial {
     private let store: BarStore
     let choices: [ThemeChoice]
