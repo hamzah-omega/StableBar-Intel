@@ -55,8 +55,10 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/scenes" "$RUNNER_TEMP/out"
           cp scenes/{crowded-edit-bar,quick-toggles-popup,system-monitor-split-warning-bar,command-palette-start}.json "$RUNNER_TEMP/scenes/"
-          "$BAR" --render-scenes "$RUNNER_TEMP/out" "$RUNNER_TEMP/scenes"
+          "$BAR" --render-scenes "$RUNNER_TEMP/out" "$RUNNER_TEMP/scenes" || failed=1
+          cat "$RUNNER_TEMP/out/scenes.json"
           for image in "$RUNNER_TEMP"/out/*.png; do
             sips -Z 1400 "$image" > /dev/null
             echo "IMAGE $(basename "$image") $(base64 -i "$image" | tr -d '\n')"
           done
+          exit "${failed:-0}"
