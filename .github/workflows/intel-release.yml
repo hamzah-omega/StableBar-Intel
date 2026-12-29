@@ -28,5 +28,6 @@ jobs:
       - run: |
           gh run download "$RUN" --name StableBar-Intel --dir dist
           commit=$(gh run view "$RUN" --json headSha --jq .headSha)
-          gh release create "$TAG" --target "$commit" --title "StableBar $TAG" \
-            --notes "Build tidak resmi untuk Mac Intel, macOS 14 atau lebih baru. Cara pasang ada di INTEL.md." dist/*
+          # The token may not tag a commit whose workflows differ from main's, so main is tagged and the notes name the commit.
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "StableBar $TAG" \
+            --notes "Build tidak resmi untuk Mac Intel, macOS 14 atau lebih baru. Cara pasang ada di INTEL.md. Dibuat dari commit $commit." dist/*
