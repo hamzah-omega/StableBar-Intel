@@ -157,6 +157,10 @@ enum PrivateAPI {
         return symbol("IOAVServiceWriteI2C", in: iokit, as: (@convention(c) (CFTypeRef, UInt32, UInt32, UnsafeMutableRawPointer, UInt32) -> IOReturn).self)
     }()
 
+    /// The framebuffer that drives a display on an Intel Mac, with a reference, or 0. Part of SkyLight.
+    static let serviceForDisplayNumber = symbol(
+        "CGSServiceForDisplayNumber", as: (@convention(c) (CGDirectDisplayID, UnsafeMutablePointer<io_service_t>) -> Void).self)
+
     // The Quick toggles' Bluetooth power, as Control Center turns it on and off: IOBluetooth's preference calls, which its
     // headers leave out. 1 is on.
     static let bluetoothPowerState: (@convention(c) () -> Int32)? = {

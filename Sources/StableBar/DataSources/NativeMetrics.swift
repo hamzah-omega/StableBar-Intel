@@ -593,7 +593,8 @@ final class NativeMetrics: Sendable {
         while service != 0 {
             let statistics = IORegistryEntryCreateCFProperty(service, "PerformanceStatistics" as CFString, kCFAllocatorDefault, 0)?
                 .takeRetainedValue() as? [String: Any]
-            if let percent = statistics?["Device Utilization %"] as? Double { usage = max(usage ?? 0, percent / 100) }
+            // Some Intel Macs' AMD graphics only report their activity.
+            if let percent = (statistics?["Device Utilization %"] ?? statistics?["GPU Activity(%)"]) as? Double { usage = max(usage ?? 0, percent / 100) }
             IOObjectRelease(service)
             service = IOIteratorNext(services)
         }

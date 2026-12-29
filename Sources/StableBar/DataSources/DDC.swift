@@ -3,8 +3,8 @@ import Foundation
 import IOKit
 
 /// An external display's own brightness over DDC/CI, VESA's commands over the display cable, as MonitorControl and
-/// m1ddc send them on Apple silicon through IOKit's IOAVService. A display behind a dock, or on some Macs' built-in
-/// HDMI port, doesn't answer.
+/// m1ddc send them on Apple silicon through IOKit's IOAVService, and on Intel through the display's framebuffer. A
+/// display behind a dock, or on some Macs' built-in HDMI port, doesn't answer.
 struct DDC: @unchecked Sendable {
     static let brightness: UInt8 = 0x10
 
@@ -12,8 +12,14 @@ struct DDC: @unchecked Sendable {
     private static let chip: UInt32 = 0x37
     private static let host: UInt32 = 0x51
 
-    /// The display's IOAVService, which `PrivateAPI` calls are only made through.
-    private let service: CFTypeRef
+    private enum Connection {
+        /// Apple silicon: the display's IOAVService, which `PrivateAPI` calls are only made through.
+        case avService(CFTypeRef)
+        /// Intel: the I2C bus of the display's framebuffer.
+        case framebuffer(IntelI2C)
+    }
+
+    private let connection: Connection
 
     /// "Set VCP feature" `code` to `value`.
     static func setPacket(_ code: UInt8, _ value: UInt16) -> [UInt8] {
@@ -43,13 +49,23 @@ struct DDC: @unchecked Sendable {
     /// twice and asks up to four times.
     func read(_ code: UInt8) throws -> (value: UInt16, maximum: UInt16) {
         for _ in 0..<4 {
-            try send(Self.getPacket(code))
-            // DDC/CI gives a display 40 ms to answer.
-            usleep(50_000)
-            var answer = [UInt8](repeating: 0, count: 12)
-            if PrivateAPI.avServiceReadI2C?(service, Self.chip, Self.host, &answer, UInt32(answer.count)) == 0,
-               let reply = Self.reply(answer, for: code) {
-                return reply
+            switch connection {
+            case let .avService(service):
+                try send(Self.getPacket(code))
+                // DDC/CI gives a display 40 ms to answer.
+                usleep(50_000)
+                var answer = [UInt8](repeating: 0, count: 12)
+                if PrivateAPI.avServiceReadI2C?(service, Self.chip, Self.host, &answer, UInt32(answer.count)) == 0,
+                   let reply = Self.reply(answer, for: code) {
+                    return reply
+                }
+            case let .framebuffer(bus):
+                usleep(10_000)
+                if let answer = bus.ask(Self.getPacket(code), length: 11), let reply = Self.reply(answer, for: code) {
+                    return reply
+                }
+                // A display needs a moment after a command it didn't answer.
+                usleep(40_000)
             }
         }
         throw CommandFailure(message: "The display doesn't answer DDC/CI.")
@@ -65,16 +81,26 @@ struct DDC: @unchecked Sendable {
         var packet = packet
         for _ in 0..<2 {
             usleep(10_000)
-            guard PrivateAPI.avServiceWriteI2C?(service, Self.chip, Self.host, &packet, UInt32(packet.count)) == 0 else {
-                throw CommandFailure(message: "The display doesn't answer DDC/CI.")
+            let sent = switch connection {
+            case let .avService(service):
+                PrivateAPI.avServiceWriteI2C?(service, Self.chip, Self.host, &packet, UInt32(packet.count)) == 0
+            case let .framebuffer(bus):
+                bus.send(packet)
             }
+            guard sent else { throw CommandFailure(message: "The display doesn't answer DDC/CI.") }
         }
     }
 
-    /// The external `displays`' services. Each framebuffer in the registry names its display's maker, model and serial
-    /// number, as CoreGraphics does, and the external AV service after it is that display's. Blocking: it walks the
-    /// whole registry.
+    /// The external `displays`' connections, whichever kind this Mac has. Blocking: it walks the registry.
     static func services(for displays: [CGDirectDisplayID]) -> [CGDirectDisplayID: DDC] {
+        let found = avServices(for: displays)
+        let buses = IntelI2C.buses(for: displays.filter { found[$0] == nil })
+        return found.merging(buses.mapValues { DDC(connection: .framebuffer($0)) }) { service, _ in service }
+    }
+
+    /// The external `displays`' IOAVServices, on Apple silicon. Each framebuffer in the registry names its display's
+    /// maker, model and serial number, as CoreGraphics does, and the external AV service after it is that display's.
+    private static func avServices(for displays: [CGDirectDisplayID]) -> [CGDirectDisplayID: DDC] {
         guard let create = PrivateAPI.avServiceCreateWithService, PrivateAPI.avServiceReadI2C != nil, PrivateAPI.avServiceWriteI2C != nil else {
             return [:]
         }
@@ -100,7 +126,7 @@ struct DDC: @unchecked Sendable {
                       let product = framebuffer,
                       let display = unclaimed.first(where: { matches(product, $0) }),
                       let service = create(kCFAllocatorDefault, entry)?.takeRetainedValue() else { continue }
-                services[display] = DDC(service: service)
+                services[display] = DDC(connection: .avService(service))
                 unclaimed.removeAll { $0 == display }
                 framebuffer = nil
             default:

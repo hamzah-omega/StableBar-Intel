@@ -1,0 +1,66 @@
+name: Intel
+
+# Builds, tests and packages StableBar on an Intel Mac. The build is ad-hoc signed and has no update feed, so the
+# official Apple silicon release never replaces it.
+on:
+  push:
+    branches: [intel]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+  HOMEBREW_NO_AUTO_UPDATE: "1"
+
+jobs:
+  package:
+    name: Build StableBar-Intel.dmg
+    runs-on: macos-26-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Package
+        run: |
+          brew install create-dmg
+          ./scripts/package.sh
+          mv dist/StableBar.dmg dist/StableBar-Intel.dmg
+      - name: Check that everything runs on Intel
+        run: |
+          hdiutil attach dist/StableBar-Intel.dmg -nobrowse -mountpoint "$RUNNER_TEMP/dmg"
+          cp -R "$RUNNER_TEMP/dmg/StableBar.app" "$RUNNER_TEMP/StableBar.app"
+          hdiutil detach "$RUNNER_TEMP/dmg"
+          app="$RUNNER_TEMP/StableBar.app/Contents"
+          for binary in MacOS/StableBar Frameworks/libStableBarNowPlaying.dylib Frameworks/Sparkle.framework/Sparkle; do
+            lipo "$app/$binary" -verify_arch x86_64
+          done
+          codesign --verify --deep --strict "$RUNNER_TEMP/StableBar.app"
+      - name: Start it
+        run: |
+          "$RUNNER_TEMP/StableBar.app/Contents/MacOS/StableBar" > "$RUNNER_TEMP/app.log" 2>&1 &
+          pid=$!
+          sleep 20
+          screencapture -x dist/screen.png || true
+          cat "$RUNNER_TEMP/app.log"
+          kill -0 "$pid"
+          kill "$pid"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: StableBar-Intel
+          path: dist/*.*g
+
+  test:
+    name: Test
+    runs-on: macos-26-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: swift build --build-tests
+      - run: swift test --skip-build
