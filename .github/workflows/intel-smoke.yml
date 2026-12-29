@@ -45,7 +45,18 @@ jobs:
           SWIFT
           swift "$RUNNER_TEMP/windows.swift" "$pid" | tr '\n' ' ' | sed 's/WINDOW/\nWINDOW/g'
           echo
-          "$BAR" --config "$RUNNER_TEMP/config.json" --query | head -c 6000 || true
+          # A main thread that stays busy shows in the samples, seconds apart, and in the CPU time.
+          for round in 1 2 3; do
+            ps -o time=,%cpu= -p "$pid"
+            time "$BAR" --config "$RUNNER_TEMP/config.json" --query > "$RUNNER_TEMP/query.txt" 2>&1 &
+            query=$!
+            sample "$pid" 3 -file "$RUNNER_TEMP/sample.txt" > /dev/null 2>&1 || true
+            wait "$query" || true
+            head -c 600 "$RUNNER_TEMP/query.txt"
+            echo "--- main thread, round $round"
+            grep -A60 'DispatchQueue_1: com.apple.main-thread' "$RUNNER_TEMP/sample.txt" | cut -c1-230 || true
+            sleep 8
+          done
           echo "--- app log"
           cat "$RUNNER_TEMP/app.log"
           kill -0 "$pid"
