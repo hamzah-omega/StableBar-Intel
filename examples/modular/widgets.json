@@ -1,0 +1,44 @@
+{
+  "widgets": [
+    {
+      "id": "status",
+      "template": "metric",
+      "position": "left",
+      "interval": null,
+      "events": ["demo"],
+      "icon": "bolt.circle",
+      "transition": "fade",
+      "command": "printf '%s' \"${INFO:-$STATUS_TEXT}\"",
+      "onClick": "open \"$CONFIG_DIR/config.json\""
+    },
+    {
+      "id": "volume",
+      "template": "metric",
+      "icon": "speaker.wave.2",
+      "events": ["volumeChange"],
+      "command": "/bin/sh \"$CONFIG_DIR/volume.sh\"",
+      "onClick": "osascript -e 'set volume output muted not (output muted of (get volume settings))'",
+      "actions": {
+        "scrollUp": "osascript -e 'set volume output volume ((output volume of (get volume settings)) + 2)'",
+        "scrollDown": "osascript -e 'set volume output volume ((output volume of (get volume settings)) - 2)'"
+      }
+    },
+    {
+      "id": "cpu",
+      "type": "system",
+      "position": "right",
+      "rules": [
+        { "when": { "value": "cpu", "above": 0.9 }, "state": "critical" },
+        { "when": { "value": "cpu", "above": 0.7 }, "state": "warning" }
+      ]
+    },
+    {
+      "id": "clock",
+      "type": "clock",
+      "position": "right",
+      "format": "EEE HH:mm",
+      "transition": "numeric",
+      "onClick": "open -a Calendar"
+    }
+  ]
+}

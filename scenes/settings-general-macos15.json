@@ -1,0 +1,38 @@
+{
+  "$schema": "../scene.schema.json",
+  "configuration": {
+    "includes": [
+      "../Resources/config.json"
+    ],
+    "bar": {
+      "keepNotificationsClear": true
+    }
+  },
+  "outputs": {
+    "audio": {
+      "text": "45%",
+      "icon": "speaker.wave.2.fill",
+      "value": 0.45,
+      "fields": {
+        "volumeAvailable": "true",
+        "muted": "false"
+      },
+      "values": {
+        "volume": 0.45
+      },
+      "lists": {
+        "devices": [
+          {
+            "name": "MacBook Pro Speakers"
+          }
+        ]
+      }
+    }
+  },
+  "appearances": ["dark"],
+  "draw": "settings",
+  "section": "bar",
+  "tab": "placement",
+  "height": 1080,
+  "macOSMajorVersion": 15
+}

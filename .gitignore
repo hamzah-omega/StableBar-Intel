@@ -1,0 +1,10 @@
+.build/
+dist/
+.DS_Store
+artifacts/
+.env
+.env.*
+!.env.example
+*.local.json
+node_modules/
+.next-version

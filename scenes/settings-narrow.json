@@ -1,0 +1,9 @@
+{
+  "$schema": "../scene.schema.json",
+  "configuration": "../Resources/config.json",
+  "appearances": ["dark"],
+  "draw": "settings",
+  "section": "feedback",
+  "width": 732,
+  "height": 400
+}

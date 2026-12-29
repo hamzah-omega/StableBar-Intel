@@ -1,0 +1,49 @@
+{
+  "$schema": "../scene.schema.json",
+  "configuration": {
+    "widgets": [
+      { "id": "agents", "type": "agents", "position": "right" },
+      { "id": "clock", "type": "clock", "position": "right" }
+    ]
+  },
+  "agents": [
+    {
+      "project": "site", "branch": "redesign", "task": "Rework the pricing page", "minutes": 4,
+      "asks": [
+        {
+          "tool": "AskUserQuestion",
+          "input": {
+            "questions": [
+              {
+                "question": "Which layout should the plans use on mobile?", "header": "Layout", "multiSelect": false,
+                "options": [
+                  { "label": "Stacked cards", "description": "One plan per row, the recommended plan first" },
+                  { "label": "Swipeable carousel", "description": "One plan at a time, swiped sideways" }
+                ]
+              },
+              {
+                "question": "Should annual billing be selected by default?", "header": "Billing", "multiSelect": false,
+                "options": [
+                  { "label": "Annual", "description": "Highlight the yearly discount up front" },
+                  { "label": "Monthly", "description": "Show the lower entry price first" }
+                ]
+              },
+              {
+                "question": "Which trust elements belong below the grid?", "header": "Trust", "multiSelect": true,
+                "options": [
+                  { "label": "Customer logos", "description": "Monochrome strip of featured teams" },
+                  { "label": "FAQ accordion", "description": "Common billing and cancellation answers" }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    { "agent": "codex", "project": "api", "branch": "fix/timeouts", "task": "Retry the upload when S3 times out", "minutes": 9 }
+  ],
+  "appearances": ["dark"],
+  "draw": "popup",
+  "widget": "agents",
+  "height": 380
+}

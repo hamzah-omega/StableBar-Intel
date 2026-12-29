@@ -1,0 +1,7 @@
+Sources
+Resources
+Package.swift
+Package.resolved
+scripts
+:(exclude)scripts/set-site-version.sh
+:(exclude)scripts/check.sh

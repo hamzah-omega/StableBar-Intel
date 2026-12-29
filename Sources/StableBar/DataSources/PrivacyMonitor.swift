@@ -1,0 +1,42 @@
+import Foundation
+
+/// Whether an app uses the microphone or a camera, as macOS's privacy indicators show it: the
+/// microphones' use and mute state from `AudioMonitor`, and the cameras' from `CameraMonitor`.
+final class PrivacyMonitor: ChangeMonitor, @unchecked Sendable {
+    var readsOffMainActor: Bool { true }
+    private let microphone = AudioMonitor(input: true)
+    private let camera = CameraMonitor()
+
+    func read() throws -> ScriptOutput {
+        let input = try microphone.readInputUse()
+        let microphone = input.anyDevice
+        let camera = try camera.inUse()
+        var fields = ["microphone": String(microphone), "camera": String(camera)]
+        if let muted = input.shownMuted { fields["muted"] = String(muted) }
+        return ScriptOutput(text: "", tooltip: Self.tooltip(microphone: microphone, camera: camera), fields: fields)
+    }
+
+    private static func tooltip(microphone: Bool, camera: Bool) -> String {
+        switch (microphone, camera) {
+        case (true, true): "Microphone and camera in use"
+        case (true, false): "Microphone in use"
+        case (false, true): "Camera in use"
+        case (false, false): "Microphone and camera not in use"
+        }
+    }
+
+    func start(changed: @escaping @Sendable () -> Void) throws {
+        try microphone.start(changed: changed)
+        do {
+            try camera.start(changed: changed)
+        } catch {
+            microphone.stop()
+            throw error
+        }
+    }
+
+    func stop() {
+        microphone.stop()
+        camera.stop()
+    }
+}

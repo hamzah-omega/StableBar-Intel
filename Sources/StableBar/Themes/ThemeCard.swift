@@ -1,0 +1,318 @@
+import SwiftUI
+
+/// A theme in Appearance's gallery, drawn as the Store draws it.
+struct ThemeCard: View {
+    let title: String
+    let entry: StoreWallEntry
+    let width: CGFloat
+    var isSelected = false
+    var isEdited = false
+    var progress: String?
+    var isStore = false
+    var source: PackageOrigin? = .included
+    /// The context menu of an installed theme that isn't bundled. Delete… asks first, and is off while the theme is
+    /// selected or `inUse` on any screen.
+    var showInFinder: (() -> Void)?
+    var delete: (() -> Void)?
+    var inUse = false
+    let select: () -> Void
+    @State private var hovering = false
+    @State private var confirmingDelete = false
+
+    var body: some View {
+        Group {
+            if isStore {
+                card
+            } else {
+                Button(action: select) { card.contentShape(RoundedRectangle(cornerRadius: 16)) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(title) theme")
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+        .onHover { hovering = $0 }
+        .contextMenu {
+            if let showInFinder { Button("Show in Finder", action: showInFinder) }
+            if delete != nil {
+                Divider()
+                Button("Delete…", role: .destructive) { confirmingDelete = true }
+                    .disabled(isSelected || inUse)
+                    .help(isSelected || inUse ? "Choose another theme first" : "")
+            }
+        }
+        .confirmationDialog("Delete \(title)?", isPresented: $confirmingDelete) {
+            if let delete { Button("Delete", role: .destructive, action: delete) }
+        } message: {
+            Text("Every installed version of \(title) will be deleted. This cannot be undone.")
+        }
+    }
+
+    private var card: some View {
+        StoreCard(picture: entry.picture, name: title, detail: entry.item.tagline, width: width, fallbackSymbol: entry.fallbackSymbol,
+                  isSelected: isSelected, hovering: hovering) {
+            if isEdited {
+                Text("Edited")
+                    .font(.system(size: 10.5, weight: .semibold))
+                    .foregroundStyle(.teal)
+                    .padding(.horizontal, 6)
+                    .frame(height: 17)
+                    .background(Color.teal.opacity(0.15), in: RoundedRectangle(cornerRadius: 5))
+                    .fixedSize()
+            }
+            Spacer(minLength: 0)
+            // The gallery's Included section already says where those come from.
+            if let source, source != .included { PackageOriginBadge(source: source) }
+            if let progress {
+                ProgressView().controlSize(.mini).accessibilityLabel(progress)
+            } else if isStore {
+                Button("Get", action: select)
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
+                    .accessibilityLabel("Get \(title)")
+            } else if source == nil {
+                Text("Installed").font(.system(size: 11)).foregroundStyle(.tertiary)
+            }
+            if isSelected {
+                Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(Color.accentColor)
+            }
+        }
+        .animation(.snappy(duration: 0.2), value: isSelected)
+    }
+}
+
+struct ThemeSampleBar: View {
+    let look: Configuration
+    /// The widgets to draw with sample data, in their places, instead of `sampleWidgets`. They join the look's groups by
+    /// its members, and leave their own, which the look may not have.
+    let widgets: [WidgetConfiguration]?
+    let date: Date
+    /// Built-in widgets that need no permission, which join a theme's groups as on the bar.
+    static let sampleWidgets = try! JSONDecoder().decode([WidgetConfiguration].self, from: Data(#"""
+        [
+          { "id": "workspaces", "type": "workspaces", "position": "left" },
+          { "id": "app", "type": "activeApp", "position": "left" },
+          {
+            "id": "system", "type": "system", "position": "right", "details": true,
+            "layout": {
+              "type": "row", "style": { "spacing": 6 },
+              "children": [
+                { "type": "text", "text": "CPU", "role": "key", "style": { "fontWeight": "medium" } },
+                { "type": "field", "field": "text" },
+                { "type": "progress", "source": "cpu", "height": 4, "role": "meter", "style": { "width": 32 } }
+              ]
+            }
+          },
+          { "id": "battery", "type": "battery", "position": "right" },
+          { "id": "clock", "type": "clock", "position": "right", "format": "EEE d MMM  HH:mm" }
+        ]
+        """#.utf8))
+
+    var barStyle: WidgetStyle { look.bar.style.resolved(for: StyleStates()) }
+    var stripHeight: Double { max(0, look.bar.height - 2 * look.bar.verticalMargin) }
+    private let workspace: WorkspaceConfiguration?
+
+    init(look: Configuration, widgets: [WidgetConfiguration]? = nil, date: Date = WidgetSampleContent.sampleDate) {
+        self.look = look
+        self.widgets = widgets
+        self.date = date
+        workspace = try? look.workspaceDefaults.merging(nil)
+    }
+
+    var body: some View {
+        row
+            .background(background, in: RoundedRectangle(cornerRadius: barStyle.cornerRadius ?? 0))
+            .overlay { BarBorder(style: barStyle) }
+            .padding(.horizontal, look.bar.horizontalMargin)
+            .padding(.vertical, look.bar.verticalMargin)
+            .frame(minWidth: 0, maxWidth: .infinity)
+            .allowsHitTesting(false)
+    }
+
+    /// The bar's widgets across its strip, without the strip's background or border.
+    @ViewBuilder var row: some View {
+        let ungrouped = (widgets ?? Self.sampleWidgets).map { widget in
+            var widget = widget
+            widget.ownGroup = nil
+            return widget
+        }
+        let units = BarUnit.make(widgets: WidgetGroupConfiguration.joining(ungrouped, groups: look.groups), groups: look.groups)
+        HStack(spacing: look.bar.spacing) {
+            run(units.filter { $0.position == .left })
+            Spacer(minLength: 0)
+            run([WidgetPosition.notchLeft, .center, .notchRight].flatMap { position in units.filter { $0.position == position } })
+            Spacer(minLength: 0)
+            run(units.filter { $0.position == .right })
+        }
+        .lineLimit(1)
+        .padding(.horizontal, look.bar.inset)
+        .frame(minWidth: 0, maxWidth: .infinity)
+        .frame(height: stripHeight)
+    }
+
+    /// What fills the bar's strip.
+    var background: AnyShapeStyle {
+        (barStyle.background ?? look.bar.background).shapeStyle
+    }
+
+    func workspaces(active: Int, style: WidgetStyle) -> some View {
+        let appearance = WidgetAppearance(style, defaults: WidgetStyle())
+        let focused = workspace?.cellStyle(.focused) ?? WorkspaceCellStyle()
+        let underline = focused.underline
+        return HStack(spacing: appearance.spacing) {
+            ForEach(1...3, id: \.self) { number in
+                workspaceCell(number, focused: number == active, widgetStyle: style, appearance: appearance)
+            }
+        }
+        .modifier(ThemeSampleTile(style: style, verticalPadding: false))
+        .overlay {
+            // The tile is centred in the strip, so a strip-high frame around it ends where the strip ends.
+            Color.clear.frame(height: stripHeight).overlay(alignment: .bottomLeading) {
+                if workspace?.indicator == .underline && underline.placement == .belowBar {
+                    RoundedRectangle(cornerRadius: underline.cornerRadius ?? 0)
+                        .fill(underline.background?.firstColor.color ?? appearance.accent)
+                        .frame(width: underline.width ?? 24, height: max(0, underline.height ?? 2))
+                        .offset(x: (style.paddingLeading ?? appearance.paddingHorizontal) + (underline.offsetX ?? 0),
+                                y: max(0, underline.height ?? 2) + (underline.offsetY ?? 0))
+                }
+            }
+        }
+    }
+
+    private func workspaceCell(_ number: Int, focused: Bool, widgetStyle: WidgetStyle, appearance: WidgetAppearance) -> some View {
+        let cell = workspace?.cellStyle(focused ? .focused : .empty) ?? WorkspaceCellStyle()
+        let style = cell.resting
+        let underline = cell.underline
+        let show = style.show ?? .both
+        let label = HStack {
+            if show == .both || show == .label { Text("\(number)") }
+        }
+            .font(WidgetAppearance(style, defaults: look.defaults).font)
+            .foregroundStyle(style.foreground?.color ?? (focused ? appearance.accentText : appearance.foreground))
+            .padding(.leading, style.paddingLeading ?? style.paddingHorizontal ?? 7)
+            .padding(.trailing, style.paddingTrailing ?? style.paddingHorizontal ?? 7)
+            .frame(width: style.width.map { CGFloat($0) }, height: style.height.map { CGFloat($0) })
+            .background {
+                if workspace?.indicator == .cells {
+                    let shape = RoundedRectangle(cornerRadius: style.cornerRadius ?? max(appearance.cornerRadius - 4, 0))
+                    shape.fill(style.background?.shapeStyle ?? AnyShapeStyle(Color.clear))
+                        .overlay {
+                            if let border = style.borderColor { shape.pixelBorder(border.color, width: style.borderWidth ?? 1) }
+                        }
+                }
+            }
+            .overlay(alignment: .bottom) {
+                if focused && workspace?.indicator == .underline && underline.placement != .belowBar {
+                    RoundedRectangle(cornerRadius: underline.cornerRadius ?? 0)
+                        .fill(underline.background?.shapeStyle ?? AnyShapeStyle(appearance.accent))
+                        .frame(width: underline.width.map { CGFloat($0) }, height: max(0, underline.height ?? 2))
+                        .offset(x: underline.offsetX ?? 0, y: underline.offsetY ?? 0)
+                }
+            }
+        return label
+            .padding(.top, widgetStyle.paddingTop ?? appearance.paddingVertical)
+            .padding(.bottom, widgetStyle.paddingBottom ?? appearance.paddingVertical)
+            .background {
+                // As on the bar: no indicator means the background one, and `none` leaves the focused label alone.
+                if focused && (workspace?.indicator ?? .background) == .background {
+                    RoundedRectangle(cornerRadius: style.cornerRadius ?? max(appearance.cornerRadius - 4, 0))
+                        .fill(style.background?.shapeStyle ?? AnyShapeStyle(appearance.accent))
+                }
+            }
+    }
+
+    /// Units that sit side by side, with a divider in the gap between two of them, as on the bar.
+    private func run(_ units: [BarUnit]) -> some View {
+        ForEach(units.indices, id: \.self) { index in
+            unit(units[index]).overlay(alignment: .leading) {
+                if let divider = look.bar.divider, divider.background != nil, index > 0, !units[index].isSpacer, !units[index - 1].isSpacer {
+                    BarDividerLine(divider: divider).offset(x: -(look.bar.spacing + (divider.width ?? 1)) / 2)
+                }
+            }
+        }
+    }
+
+    private func unit(_ unit: BarUnit) -> some View {
+        BarUnitSurface(style: unit.style ?? WidgetStyle(), defaults: look.defaults, spacing: look.bar.spacing) {
+            ForEach(unit.widgets) { sample($0, group: look.groupStyle(of: $0)) }
+        }
+        .fixedSize()
+    }
+
+    @ViewBuilder private func sample(_ widget: WidgetConfiguration, group: WidgetStyle = WidgetStyle()) -> some View {
+        let style = resolveStyle([look.defaults, look.roleStyle(widget.role), group, widget.barStyle])
+        if widget.content == .workspaces {
+            workspaces(active: 1, style: style)
+        } else {
+            WidgetSampleContent(widget: widget, inheritedStyle: style.inheritedByBlocks, roles: look.roles, date: date)
+                .modifier(ThemeSampleTile(style: style))
+                .layoutPriority(1)
+        }
+    }
+
+    /// The style of `kind`'s popup in this look, before it's resolved.
+    func popupStyle(_ kind: EssentialsPopup) -> WidgetStyle {
+        kind.popup(timeZone: nil).baseStyle(widget: Self.sampleWidgets.first { $0.id == kind.rawValue }!,
+                                            defaults: look.popupDefaults.popupStyle(over: look.defaults))
+    }
+
+    /// The battery's, the clock's or the system's popup content in this look, with sample data, for the setup demo to draw
+    /// on its one background.
+    func popup(_ kind: EssentialsPopup) -> some View {
+        let popup = kind.popup(timeZone: nil)
+        let style = popupStyle(kind)
+        let resolved = style.resolved(for: StyleStates())
+        let appearance = WidgetAppearance(resolved, defaults: WidgetStyle(spacing: PopupConfiguration.blockSpacing))
+        let fields = ["percent": "82", "state": "battery", "timeRemaining": "312", "cpu": "14", "memory": "54", "cpuUser": "9",
+                      "cpuSystem": "5", "load": "1.42", "thermal": "nominal", "memoryUsed": "8.6 GB", "memoryCompressed": "1.2 GB",
+                      "swap": "0 KB", "pressure": "normal"]
+        let samples = (0..<40).map { (index: Int) -> Double in
+            let x = Double(index)
+            return 0.45 + 0.2 * sin(x / 3) + 0.1 * sin(x * 1.3)
+        }
+        return PopupBlockView(block: popup.layout, inheritedStyle: style, fields: fields,
+                              context: BlockContext(samples: samples, values: ["percent": 0.82, "memory": 0.54], roles: look.roles,
+                                                    open: { _ in }, runAction: { _, _ in }),
+                              topLevel: true)
+            .padding(.horizontal, appearance.paddingHorizontal)
+            .padding(.vertical, appearance.paddingVertical)
+            .frame(width: popup.style.width.map { CGFloat($0) })
+    }
+
+    func tile<Content: View>(role: PresentationRole, @ViewBuilder content: () -> Content) -> some View {
+        let style = look.roleStyle(role).inheriting(look.defaults).resolved(for: StyleStates())
+        return content().modifier(ThemeSampleTile(style: style))
+    }
+
+    /// The battery a battery widget draws in this look, at its value tiles' icon size.
+    var battery: some View {
+        let style = look.roleStyle(.value).inheriting(look.defaults).resolved(for: StyleStates())
+        return BatteryGlyph(level: 0.82, power: .battery, needsService: false, iconSize: WidgetAppearance(style, defaults: WidgetStyle()).iconSize)
+    }
+}
+
+private struct ThemeSampleTile: ViewModifier {
+    let style: WidgetStyle
+    var verticalPadding = true
+
+    func body(content: Content) -> some View {
+        let appearance = WidgetAppearance(style, defaults: WidgetStyle())
+        content
+            .font(appearance.font)
+            .foregroundStyle(appearance.foreground)
+            .padding(.leading, style.paddingLeading ?? appearance.paddingHorizontal)
+            .padding(.trailing, style.paddingTrailing ?? appearance.paddingHorizontal)
+            .padding(.top, verticalPadding ? style.paddingTop ?? appearance.paddingVertical : 0)
+            .padding(.bottom, verticalPadding ? style.paddingBottom ?? appearance.paddingVertical : 0)
+            .frame(width: appearance.width, height: style.height.map { CGFloat($0) })
+            .frame(minWidth: style.minWidth.map { CGFloat($0) }, maxWidth: style.maxWidth.map { CGFloat($0) })
+            .background {
+                RoundedRectangle(cornerRadius: appearance.cornerRadius).fill(appearance.background)
+                    .styledShadow(appearance.shadowFrom == .shape ? appearance : nil)
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: appearance.cornerRadius)
+                    .pixelBorder(appearance.borderColor, width: appearance.borderWidth)
+            }
+            .styledShadow(appearance.shadowFrom == .content ? appearance : nil)
+    }
+}

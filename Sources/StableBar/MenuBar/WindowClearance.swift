@@ -1,0 +1,550 @@
+import AppKit
+@preconcurrency import ApplicationServices
+import Observation
+import UniformTypeIdentifiers
+
+struct WindowClearanceDisplay: Equatable {
+    let frame: CGRect
+    let visibleFrame: CGRect
+    let barFrame: CGRect
+    let position: BarPosition
+    var autoHides = false
+
+    init(frame: CGRect, visibleFrame: CGRect, configuration: Configuration, display: BarDisplay, desktopTop: CGFloat) {
+        let geometry = configuration.barGeometry(for: display)
+        let bar = configuration.onScreen(ScreenKind(display)).bar
+        self.init(frame: frame, visibleFrame: visibleFrame,
+                  barFrame: bar.frame(height: geometry.panelHeight, on: frame, menuBar: menuBarHeight(frame: frame, visibleFrame: visibleFrame)),
+                  position: bar.position, desktopTop: desktopTop)
+    }
+
+    init(frame: CGRect, visibleFrame: CGRect, barFrame: CGRect, position: BarPosition, desktopTop: CGFloat) {
+        self.frame = CGRect(x: frame.minX, y: desktopTop - frame.maxY, width: frame.width, height: frame.height)
+        self.visibleFrame = CGRect(x: visibleFrame.minX, y: desktopTop - visibleFrame.maxY,
+                                   width: visibleFrame.width, height: visibleFrame.height)
+        self.barFrame = CGRect(x: barFrame.minX, y: desktopTop - barFrame.maxY,
+                               width: barFrame.width, height: barFrame.height)
+        self.position = position
+    }
+}
+
+private let notificationCenterIdentifier = "com.apple.notificationcenterui"
+
+private func barDisplay(for frame: CGRect, in displays: [WindowClearanceDisplay]) -> WindowClearanceDisplay? {
+    let overlaps = displays.map { display in
+        let intersection = frame.intersection(display.frame)
+        return (display, intersection.isNull ? 0 : intersection.width * intersection.height)
+    }
+    guard let (display, area) = overlaps.max(by: { $0.1 < $1.1 }), area > 0, !display.autoHides,
+          display.barFrame.intersects(display.frame) else { return nil }
+    return display
+}
+
+/// `frame` moved below a bar at the top, or above a bar at the bottom, and made shorter when the room left is.
+func frameClearOfBar(_ frame: CGRect, displays: [WindowClearanceDisplay]) -> CGRect? {
+    guard let display = barDisplay(for: frame, in: displays) else { return nil }
+    if display.position == .bottom {
+        let bottom = min(display.visibleFrame.maxY, display.barFrame.minY)
+        let height = min(frame.height, bottom - display.visibleFrame.minY)
+        guard frame.maxY > bottom, height > 0 else { return nil }
+        return CGRect(x: frame.minX, y: bottom - height, width: frame.width, height: height)
+    }
+    let top = max(display.visibleFrame.minY, display.barFrame.maxY)
+    let height = min(frame.height, display.visibleFrame.maxY - top)
+    guard frame.minY < top, height > 0 else { return nil }
+    return CGRect(x: frame.minX, y: top, width: frame.width, height: height)
+}
+
+/// The gap a window manager needs between the display's edge and its windows to keep them clear of the bar.
+struct ManagerGap: Equatable {
+    let manager: WorkspaceSource
+    let position: BarPosition
+    let points: Int
+    var configuration: URL?
+
+    var warning: String { "\(manager.title) leaves windows under the bar." }
+
+    var setting: String {
+        let edge = position.rawValue
+        return switch manager {
+        case .yabai: "Run yabai -m config external_bar all:\(position == .top ? "\(points):0" : "0:\(points)"), and add it to your yabai configuration."
+        case .omniwm: "Set gaps.outer.\(edge) to \(points) in OmniWM’s settings.toml."
+        default:
+            "Set outer.\(edge) = \(points) under [gaps] in \(configuration.map { ($0.path as NSString).abbreviatingWithTildeInPath } ?? "~/.aerospace.toml"), then run aerospace reload-config."
+        }
+    }
+}
+
+/// The configuration file `manager` reads, when there is one. AeroSpace looks for `~/.aerospace.toml` before its
+/// folder in `XDG_CONFIG_HOME`, and OmniWM ignores an `XDG_CONFIG_HOME` that isn't an absolute path. yabai looks in
+/// `XDG_CONFIG_HOME` first, then `~/.config`, then the legacy dotfile.
+func managerConfiguration(_ manager: WorkspaceSource, home: URL, xdg: String?) -> URL? {
+    if manager == .yabai {
+        var candidates: [URL] = []
+        if let xdg, !xdg.isEmpty { candidates.append(URL(filePath: xdg).appending(path: "yabai/yabairc")) }
+        candidates += [home.appending(path: ".config/yabai/yabairc"), home.appending(path: ".yabairc")]
+        return candidates.first { (try? $0.resolvingSymlinksInPath().resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == false }
+    }
+    let config = xdg.flatMap { $0.hasPrefix("/") ? URL(filePath: $0) : nil } ?? home.appending(path: ".config")
+    let candidates = manager == .aerospace
+        ? [home.appending(path: ".aerospace.toml"), config.appending(path: "aerospace/aerospace.toml")]
+        : [config.appending(path: "omniwm/settings.toml")]
+    return candidates.first { FileManager.default.fileExists(atPath: $0.path) }
+}
+
+/// Opens `file` in the app for plain text rather than the app for its type: a yabairc is executable, and Terminal would run it.
+func openInTextEditor(_ file: URL) {
+    guard let editor = NSWorkspace.shared.urlForApplication(toOpen: .plainText) else { return }
+    NSWorkspace.shared.open([file], withApplicationAt: editor, configuration: NSWorkspace.OpenConfiguration())
+}
+
+/// The gap `manager` needs when one of `windows` starts under the bar, measured as the manager measures its gaps:
+/// AeroSpace from the area macOS leaves for windows, which leaves out a menu bar that shows, yabai from below a menu
+/// bar that shows, else from the display's edge past a notch, and OmniWM from the display's edge. A window past the
+/// display's edge, where AeroSpace hides other workspaces' windows, doesn't count.
+func managerGap(_ manager: WorkspaceSource, windows: [CGRect], displays: [WindowClearanceDisplay], menuBarHides: Bool) -> ManagerGap? {
+    for window in windows {
+        guard let display = barDisplay(for: window, in: displays) else { continue }
+        let area = manager == .aerospace || manager == .yabai && !menuBarHides ? display.visibleFrame : display.frame
+        if display.position == .bottom, window.maxY > display.barFrame.minY, window.maxY <= display.frame.maxY {
+            return ManagerGap(manager: manager, position: .bottom, points: Int((area.maxY - display.barFrame.minY).rounded(.up)))
+        }
+        if display.position == .top, window.minY < display.barFrame.maxY, window.minY >= display.frame.minY {
+            return ManagerGap(manager: manager, position: .top, points: Int((display.barFrame.maxY - area.minY).rounded(.up)))
+        }
+    }
+    return nil
+}
+
+func originBelowBar(_ window: CGRect, bannerTop: CGFloat, displays: [WindowClearanceDisplay]) -> CGPoint? {
+    guard let display = barDisplay(for: window, in: displays), display.position == .top, window.origin == display.frame.origin else { return nil }
+    let bannerMargin = 16.0
+    let offset = display.barFrame.maxY + bannerMargin - bannerTop
+    guard offset > 0 else { return nil }
+    return CGPoint(x: window.minX, y: window.minY + offset)
+}
+
+enum NotificationElement { case banner, list, other }
+
+func firstBanner<Element: Hashable>(in window: Element, limit: Int = 200, kind: (Element) -> NotificationElement,
+                                    children: (Element) -> [Element]) -> Element? {
+    var elements = [window]
+    var visited: Set<Element> = []
+    var next = 0
+    while next < elements.count, visited.count < limit {
+        let element = elements[next]
+        next += 1
+        guard visited.insert(element).inserted else { continue }
+        switch kind(element) {
+        case .banner: return element
+        case .list: return nil
+        case .other: elements += children(element)
+        }
+    }
+    return nil
+}
+
+/// The configuration clearance follows while setup previews choices that aren't saved yet.
+final class ClearanceHold {
+    let configuration: Configuration?
+    init(configuration: Configuration?) { self.configuration = configuration }
+}
+
+@MainActor @Observable
+final class WindowClearance: NSObject {
+    /// A configuration to follow instead of the live one while its owner (setup) is open. Weak, so the hold ends
+    /// with its owner.
+    @ObservationIgnored weak var hold: ClearanceHold?
+    private(set) var isTrusted = AXIsProcessTrusted()
+    private var displays: [WindowClearanceDisplay] = []
+    private var keepsWindowsClear = false
+    private var keepsNotificationsClear = false
+    private let macOSVersion: MacOSVersion
+    private var applications: [pid_t: WatchedApplication] = [:]
+    private var notificationCenter: (pid: pid_t, element: AXUIElement, observer: AXObserver)?
+    private var runningApplications: NSKeyValueObservation?
+    private var permissionTimer: Timer?
+    private var pending: Set<pid_t> = []
+    private var task: Task<Void, Never>?
+    private let ownWindows = NSHashTable<NSWindow>.weakObjects()
+    private var ownWindowTask: Task<Void, Never>?
+    private var retries: [pid_t: (at: Date, task: Task<Void, Never>)] = [:]
+
+    var isRunning: Bool { permissionTimer != nil }
+
+    /// The gap the running AeroSpace, yabai or OmniWM needs when one of its windows starts under `configuration`'s bar.
+    /// Scenes replace it, so drawing never reads this Mac's windows.
+    @ObservationIgnored lazy var checkManagerGap: @MainActor (_ configuration: Configuration) async -> ManagerGap? = { [weak self] configuration in
+        guard let self, AXIsProcessTrusted(), let manager = [WorkspaceSource.aerospace, .yabai, .omniwm].first(where: \.isRunning) else { return nil }
+        let screens = NSScreen.screens
+        let displays = screens.map {
+            var display = WindowClearanceDisplay(frame: $0.frame, visibleFrame: $0.visibleFrame, configuration: configuration,
+                                                 display: BarDisplay(screen: $0), desktopTop: screens[0].frame.maxY)
+            display.autoHides = self.displays.contains { $0.frame == display.frame && $0.autoHides }
+            return display
+        }
+        guard displays.contains(where: { !$0.autoHides }) else { return nil }
+        let pids = NSWorkspace.shared.runningApplications.filter {
+            $0.activationPolicy == .regular && !$0.isHidden && $0.processIdentifier != ProcessInfo.processInfo.processIdentifier
+        }.map(\.processIdentifier)
+        let windows = try? await BlockingWork.run {
+            pids.flatMap { pid in
+                let application = AXUIElementCreateApplication(pid)
+                AXUIElementSetMessagingTimeout(application, 0.1)
+                return (attribute(kAXWindowsAttribute, of: application) as? [AXUIElement] ?? []).compactMap { window in
+                    AXUIElementSetMessagingTimeout(window, 0.1)
+                    return ordinaryWindowFrame(window)
+                }
+            }
+        }
+        var gap = managerGap(manager, windows: windows ?? [], displays: displays, menuBarHides: MenuBarAutoHide.isOn())
+        gap?.configuration = managerConfiguration(manager, home: FileManager.default.homeDirectoryForCurrentUser,
+                                                  xdg: shellEnvironment.withLock { $0["XDG_CONFIG_HOME"] })
+        return gap
+    }
+
+    private struct WatchedApplication {
+        let element: AXUIElement
+        let observer: AXObserver
+        var registeredNotifications = false
+        var windows: [AXUIElement] = []
+        var adjustments: [AXUIElement: WindowAdjustment] = [:]
+    }
+
+    init(macOSVersion: MacOSVersion = MacOSVersion()) {
+        self.macOSVersion = macOSVersion
+        super.init()
+    }
+
+    func update(windows: Bool, notifications: Bool, displays: [WindowClearanceDisplay]) {
+        let recheckOwnWindows = windows && (!keepsWindowsClear || self.displays != displays)
+        if self.displays != displays {
+            self.displays = displays
+            for pid in applications.keys { applications[pid]!.adjustments.removeAll() }
+        }
+        keepsWindowsClear = windows
+        if recheckOwnWindows { scheduleOwnWindows() }
+        keepsNotificationsClear = notifications && macOSVersion.supportsNotificationClearance
+        guard windows || keepsNotificationsClear else { stop(); return }
+        if permissionTimer == nil {
+            let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
+                MainActor.assumeIsolated { self?.refreshPermission() }
+            }
+            timer.tolerance = 0.25
+            permissionTimer = timer
+            RunLoop.main.add(timer, forMode: .common)
+            let center = NSWorkspace.shared.notificationCenter
+            for name in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification,
+                         NSWorkspace.activeSpaceDidChangeNotification] {
+                center.addObserver(self, selector: #selector(applicationsChanged), name: name, object: nil)
+            }
+            for name in [NSWorkspace.didActivateApplicationNotification, NSWorkspace.didUnhideApplicationNotification] {
+                center.addObserver(self, selector: #selector(applicationActivated(_:)), name: name, object: nil)
+            }
+            runningApplications = NSWorkspace.shared.observe(\.runningApplications, options: [.old, .new]) { [weak self] _, change in
+                guard ((change.oldValue ?? []) + (change.newValue ?? [])).contains(where: {
+                    $0.bundleIdentifier == notificationCenterIdentifier
+                }) else { return }
+                MainActor.assumeIsolated { self?.applicationsChanged() }
+            }
+        }
+        refreshPermission()
+        applicationsChanged()
+    }
+
+    func requestAccess() {
+        requestAccessibility()
+        refreshPermission()
+    }
+
+    /// Keeps StableBar's own `window` clear of the bar once it's moved or resized. Accessibility can't do it, as for
+    /// other apps' windows: asking StableBar's own process from the main thread waits on itself.
+    func keepClear(_ window: NSWindow) {
+        ownWindows.add(window)
+        for name in [NSWindow.didMoveNotification, NSWindow.didResizeNotification] {
+            NotificationCenter.default.addObserver(self, selector: #selector(scheduleOwnWindows), name: name, object: window)
+        }
+        moveOwnWindowsClear()
+    }
+
+    @objc private func scheduleOwnWindows() {
+        ownWindowTask?.cancel()
+        ownWindowTask = Task { [weak self] in
+            do {
+                repeat { try await Task.sleep(for: .milliseconds(150)) }
+                while NSEvent.pressedMouseButtons != 0
+                self?.moveOwnWindowsClear()
+            } catch {}
+        }
+    }
+
+    private func moveOwnWindowsClear() {
+        guard keepsWindowsClear else { return }
+        let top = NSScreen.screens[0].frame.maxY
+        for window in ownWindows.allObjects {
+            let frame = window.frame
+            guard let clear = frameClearOfBar(CGRect(x: frame.minX, y: top - frame.maxY, width: frame.width, height: frame.height),
+                                              displays: displays) else { continue }
+            window.setFrame(CGRect(x: clear.minX, y: top - clear.maxY, width: clear.width, height: clear.height), display: true)
+        }
+    }
+
+    private func refreshPermission() {
+        let trusted = AXIsProcessTrusted()
+        guard trusted != isTrusted else { return }
+        isTrusted = trusted
+        if trusted { applicationsChanged() }
+        else { removeObservers() }
+    }
+
+    @objc private func applicationActivated(_ notification: Notification) {
+        guard permissionTimer != nil, isTrusted, keepsWindowsClear else { return }
+        guard let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else {
+            applicationsChanged()
+            return
+        }
+        let pid = app.processIdentifier
+        guard app.activationPolicy == .regular, pid != ProcessInfo.processInfo.processIdentifier else { return }
+        if var application = applications[pid] {
+            if !application.registeredNotifications {
+                application.registeredNotifications = registerApplicationNotifications(for: application)
+                applications[pid] = application
+            }
+            if !app.isHidden { schedule(pid) }
+        } else {
+            applicationsChanged()
+        }
+    }
+
+    private func registerApplicationNotifications(for application: WatchedApplication) -> Bool {
+        var allRegistered = true
+        for name in [kAXWindowCreatedNotification, kAXFocusedWindowChangedNotification] {
+            let status = AXObserverAddNotification(application.observer, application.element, name as CFString,
+                                                   Unmanaged.passUnretained(self).toOpaque())
+            if status != .success && status != .notificationAlreadyRegistered {
+                allRegistered = false
+            }
+        }
+        return allRegistered
+    }
+
+    @objc private func applicationsChanged() {
+        guard permissionTimer != nil, isTrusted else { return }
+        let running = NSWorkspace.shared.runningApplications.filter {
+            keepsWindowsClear && $0.activationPolicy == .regular && $0.processIdentifier != ProcessInfo.processInfo.processIdentifier
+        }
+        let runningPIDs = Set(running.map(\.processIdentifier))
+        for (pid, application) in applications where !runningPIDs.contains(pid) {
+            CFRunLoopRemoveSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(application.observer), .commonModes)
+            applications.removeValue(forKey: pid)
+            retries.removeValue(forKey: pid)?.task.cancel()
+        }
+        for app in running {
+            let pid = app.processIdentifier
+            if applications[pid] == nil {
+                var observer: AXObserver?
+                guard AXObserverCreate(pid, { _, element, _, context in
+                    MainActor.assumeIsolated {
+                        var pid: pid_t = 0
+                        guard AXUIElementGetPid(element, &pid) == .success else { return }
+                        Unmanaged<WindowClearance>.fromOpaque(context!).takeUnretainedValue().schedule(pid)
+                    }
+                }, &observer) == .success, let observer else { continue }
+                let element = AXUIElementCreateApplication(pid)
+                AXUIElementSetMessagingTimeout(element, 0.1)
+                var application = WatchedApplication(element: element, observer: observer)
+                application.registeredNotifications = registerApplicationNotifications(for: application)
+                applications[pid] = application
+                CFRunLoopAddSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(observer), .commonModes)
+            } else if var application = applications[pid], !application.registeredNotifications {
+                application.registeredNotifications = registerApplicationNotifications(for: application)
+                applications[pid] = application
+            }
+            if !app.isHidden { schedule(pid) }
+        }
+        watchNotificationCenter()
+    }
+
+    private func watchNotificationCenter() {
+        let pid = keepsNotificationsClear
+            ? NSRunningApplication.runningApplications(withBundleIdentifier: notificationCenterIdentifier).first?.processIdentifier : nil
+        guard pid != notificationCenter?.pid else { return }
+        if let notificationCenter {
+            CFRunLoopRemoveSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(notificationCenter.observer), .commonModes)
+        }
+        notificationCenter = nil
+        var observer: AXObserver?
+        guard let pid, AXObserverCreate(pid, { _, _, _, context in
+            MainActor.assumeIsolated { Unmanaged<WindowClearance>.fromOpaque(context!).takeUnretainedValue().moveBanners() }
+        }, &observer) == .success, let observer else { return }
+        let element = AXUIElementCreateApplication(pid)
+        AXUIElementSetMessagingTimeout(element, 0.1)
+        notificationCenter = (pid, element, observer)
+        CFRunLoopAddSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(observer), .commonModes)
+        for name in [kAXWindowCreatedNotification, kAXWindowMovedNotification, kAXLayoutChangedNotification] {
+            AXObserverAddNotification(observer, element, name as CFString, Unmanaged.passUnretained(self).toOpaque())
+        }
+        moveBanners()
+    }
+
+    private func moveBanners() {
+        guard let notificationCenter,
+              let windows = attribute(kAXWindowsAttribute, of: notificationCenter.element) as? [AXUIElement] else { return }
+        for window in windows {
+            guard let banner = banner(in: window), let frame = windowFrame(window), let top = windowFrame(banner)?.minY,
+                  var origin = originBelowBar(frame, bannerTop: top, displays: displays) else { continue }
+            AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, AXValueCreate(.cgPoint, &origin)!)
+        }
+    }
+
+    private func banner(in window: AXUIElement) -> AXUIElement? {
+        firstBanner(in: window, kind: { element in
+            AXUIElementSetMessagingTimeout(element, 0.1)
+            if attribute(kAXIdentifierAttribute, of: element) as? String == "AXNotificationListItems" { return .list }
+            return (attribute(kAXSubroleAttribute, of: element) as? String)?.hasPrefix("AXNotificationCenter") == true
+                ? .banner : .other
+        }, children: { attribute(kAXChildrenAttribute, of: $0) as? [AXUIElement] ?? [] })
+    }
+
+    private func schedule(_ pid: pid_t) {
+        guard permissionTimer != nil, isTrusted else { return }
+        pending.insert(pid)
+        task?.cancel()
+        task = Task { [weak self] in
+            do {
+                repeat { try await Task.sleep(for: .milliseconds(150)) }
+                while NSEvent.pressedMouseButtons != 0
+                guard let self else { return }
+                let pids = pending
+                pending.removeAll()
+                task = nil
+                refreshPermission()
+                guard isTrusted, permissionTimer != nil else { return }
+                for pid in pids { adjustWindows(pid) }
+            } catch {}
+        }
+    }
+
+    /// Schedules a pass over `pid`'s windows at `date`, unless one is already due sooner.
+    private func schedule(_ pid: pid_t, at date: Date) {
+        if let retry = retries[pid], retry.at <= date { return }
+        retries[pid]?.task.cancel()
+        retries[pid] = (date, Task { [weak self] in
+            try? await Task.sleep(for: .seconds(max(0, date.timeIntervalSinceNow)))
+            guard !Task.isCancelled, let self else { return }
+            retries[pid] = nil
+            schedule(pid)
+        })
+    }
+
+    private func adjustWindows(_ pid: pid_t) {
+        guard var application = applications[pid],
+              NSRunningApplication(processIdentifier: pid)?.isHidden == false,
+              let windows = attribute(kAXWindowsAttribute, of: application.element) as? [AXUIElement] else { return }
+        let notifications = [kAXWindowMovedNotification, kAXWindowResizedNotification,
+                             kAXWindowDeminiaturizedNotification, kAXUIElementDestroyedNotification]
+        for window in application.windows where !windows.contains(window) {
+            for name in notifications { AXObserverRemoveNotification(application.observer, window, name as CFString) }
+            application.adjustments.removeValue(forKey: window)
+        }
+        for window in windows {
+            if !application.windows.contains(window) {
+                AXUIElementSetMessagingTimeout(window, 0.1)
+                for name in notifications {
+                    AXObserverAddNotification(application.observer, window, name as CFString,
+                                              Unmanaged.passUnretained(self).toOpaque())
+                }
+            }
+            guard let frame = ordinaryWindowFrame(window) else { continue }
+            let target = frameClearOfBar(frame, displays: displays)
+            let event = WindowAdjustment.Event.seen(frame: frame, target: target,
+                                                    canMove: target != nil && isSettable(kAXPositionAttribute, of: window),
+                                                    canResize: target != nil && isSettable(kAXSizeAttribute, of: window), at: Date())
+            for effect in application.adjustments[window, default: WindowAdjustment()].handle(event) {
+                switch effect {
+                case .resize(var size):
+                    AXUIElementSetAttributeValue(window, kAXSizeAttribute as CFString, AXValueCreate(.cgSize, &size)!)
+                    schedule(pid)
+                case .move(var position):
+                    AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, AXValueCreate(.cgPoint, &position)!)
+                    schedule(pid)
+                case .checkAgain(let date):
+                    schedule(pid, at: date)
+                }
+            }
+        }
+        application.windows = windows
+        applications[pid] = application
+    }
+
+    private func removeObservers() {
+        task?.cancel()
+        task = nil
+        pending.removeAll()
+        for retry in retries.values { retry.task.cancel() }
+        retries.removeAll()
+        for application in applications.values {
+            CFRunLoopRemoveSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(application.observer), .commonModes)
+        }
+        applications.removeAll()
+        if let notificationCenter {
+            CFRunLoopRemoveSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(notificationCenter.observer), .commonModes)
+        }
+        notificationCenter = nil
+    }
+
+    func stop() {
+        permissionTimer?.invalidate()
+        permissionTimer = nil
+        runningApplications = nil
+        removeObservers()
+        NSWorkspace.shared.notificationCenter.removeObserver(self)
+    }
+}
+
+private func attribute(_ name: String, of element: AXUIElement) -> CFTypeRef? {
+    var value: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(element, name as CFString, &value) == .success else { return nil }
+    return value
+}
+
+private func isSettable(_ name: String, of element: AXUIElement) -> Bool {
+    var settable: DarwinBoolean = false
+    return AXUIElementIsAttributeSettable(element, name as CFString, &settable) == .success && settable.boolValue
+}
+
+private func attributes(_ names: [String], of element: AXUIElement) -> [CFTypeRef?]? {
+    var values: CFArray?
+    guard AXUIElementCopyMultipleAttributeValues(element, names as CFArray, [], &values) == .success,
+          let array = values as? [AnyObject], array.count == names.count else { return nil }
+    return array.map { value in
+        let type = CFGetTypeID(value)
+        if type == CFNullGetTypeID() { return nil }
+        if type == AXValueGetTypeID(), AXValueGetType(value as! AXValue) == .axError { return nil }
+        return value
+    }
+}
+
+private func frameFromValues(_ position: CFTypeRef?, _ size: CFTypeRef?) -> CGRect? {
+    guard let position, CFGetTypeID(position) == AXValueGetTypeID(),
+          let size, CFGetTypeID(size) == AXValueGetTypeID() else { return nil }
+    var point = CGPoint.zero
+    var dimensions = CGSize.zero
+    guard AXValueGetValue(position as! AXValue, .cgPoint, &point),
+          AXValueGetValue(size as! AXValue, .cgSize, &dimensions) else { return nil }
+    return CGRect(origin: point, size: dimensions)
+}
+
+private func windowFrame(_ window: AXUIElement) -> CGRect? {
+    guard let values = attributes([kAXPositionAttribute, kAXSizeAttribute], of: window) else { return nil }
+    return frameFromValues(values[0], values[1])
+}
+
+private func ordinaryWindowFrame(_ window: AXUIElement) -> CGRect? {
+    guard let values = attributes([kAXSubroleAttribute, kAXMinimizedAttribute, "AXFullScreen",
+                                   kAXPositionAttribute, kAXSizeAttribute], of: window),
+          values[0] as? String == kAXStandardWindowSubrole,
+          values[1] as? Bool == false,
+          values[2] as? Bool != true else { return nil }
+    return frameFromValues(values[3], values[4])
+}

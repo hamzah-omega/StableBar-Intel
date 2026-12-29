@@ -1,0 +1,3889 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "StableBar configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "roles": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "time": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/style"
+                },
+                {
+                  "$ref": "#/definitions/reference"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "primary": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/style"
+                },
+                {
+                  "$ref": "#/definitions/reference"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "secondary": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/style"
+                },
+                {
+                  "$ref": "#/definitions/reference"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "key": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/style"
+                },
+                {
+                  "$ref": "#/definitions/reference"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/style"
+                },
+                {
+                  "$ref": "#/definitions/reference"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "heading": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/style"
+                },
+                {
+                  "$ref": "#/definitions/reference"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "button": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/style"
+                },
+                {
+                  "$ref": "#/definitions/reference"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "meter": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/style"
+                },
+                {
+                  "$ref": "#/definitions/reference"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "separator": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/style"
+                },
+                {
+                  "$ref": "#/definitions/reference"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "slider": {
+              "anyOf": [
+                { "$ref": "#/definitions/style" },
+                { "$ref": "#/definitions/reference" },
+                { "type": "null" }
+              ]
+            }
+          }
+        },
+        {
+          "$ref": "#/definitions/reference"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "workspaceDefaults": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/workspaceDefaults"
+        },
+        {
+          "$ref": "#/definitions/reference"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "$schema": {
+      "type": "string",
+      "description": "This schema. Saving from Settings, setup or the command line pins it to the tag of the StableBar version that saved the file, which tells an older version that the file was written for a newer one."
+    },
+    "workspaceSource": {
+      "type": "string",
+      "enum": ["aerospace", "yabai", "omniwm", "rift", "kiwidesk", "spaces"]
+    },
+    "modeAliases": {
+      "anyOf": [
+        {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "\\S"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+              },
+              {
+                "$ref": "#/definitions/reference"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": "User mapping of AeroSpace mode names to semantic mode.<alias> states. Themes cannot set this mapping."
+        },
+        {
+          "$ref": "#/definitions/reference"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "includes": {
+      "$ref": "#/definitions/strings",
+      "description": "Files to compose before this one, relative to this file."
+    },
+    "bar": {
+      "$ref": "#/definitions/bar"
+    },
+    "defaults": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/style"
+        },
+        {
+          "$ref": "#/definitions/reference"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "popupDefaults": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/style"
+        },
+        {
+          "$ref": "#/definitions/reference"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Styles every popup inherits. A popup's own style and its widget's style win; defaults fill the rest. Padding and spacing come only from here and the popup's own style, not from defaults or the widget's style, and tooltips and hover controls keep their own."
+    },
+    "groupDefaults": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/style"
+        },
+        {
+          "$ref": "#/definitions/reference"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Styles every group starts from, such as its background, border, corners, padding and spacing. A group's own style wins, property by property."
+    },
+    "widgets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/widget"
+      }
+    },
+    "templates": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/widget"
+      }
+    },
+    "widgetOverrides": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/widget"
+      },
+      "description": "Properties merged into widgets by ID."
+    },
+    "widgetOrder": {
+      "$ref": "#/definitions/strings",
+      "description": "Widget IDs to place first."
+    },
+    "screens": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "laptop",
+          "monitor",
+          "vertical"
+        ]
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/screen"
+      },
+      "description": "Theme, colors, styles, bar settings and layout for the laptop screen, landscape monitors or vertical monitors."
+    },
+    "popups": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/popup"
+      }
+    },
+    "environment": {
+      "$ref": "#/definitions/environment"
+    },
+    "providers": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/provider"
+      }
+    },
+    "groups": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/group"
+      }
+    },
+    "themeMembers": {
+      "$ref": "#/definitions/boolean",
+      "description": "Whether the members of the theme's groups take widgets in. False pauses them: widgets stay in the groups you put them in, and the members your own files give a group still apply. True by default."
+    },
+    "audio": {
+      "$ref": "#/definitions/audio"
+    },
+    "commandPalette": {
+      "$ref": "#/definitions/commandPalette"
+    },
+    "contextualHUD": {
+      "$ref": "#/definitions/contextualHUD"
+    },
+    "dropZone": {
+      "$ref": "#/definitions/dropZone"
+    },
+    "autopilot": {
+      "$ref": "#/definitions/autopilot"
+    },
+    "agents": {
+      "$ref": "#/definitions/agents"
+    },
+    "later": {
+      "$ref": "#/definitions/later"
+    },
+    "tokens": {
+      "type": "object",
+      "description": "Values referenced as \"@token.name\"."
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/profile"
+      }
+    },
+    "profile": {
+      "$ref": "#/definitions/string",
+      "description": "Name of the only profile to apply, or null for automatic matching."
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/packageSelection"
+      }
+    },
+    "packageSources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/packageSource"
+      },
+      "description": "Private package catalogs listed beside the StableBar Store. Tokens are kept in the Keychain, never here."
+    },
+    "theme": {
+      "$ref": "#/definitions/packageSelection",
+      "description": "Theme applied after widget packages and before includes. Without version, a theme that ships with StableBar; with version, an installed theme package."
+    }
+  },
+  "definitions": {
+    "workspaceDefaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "indicator": {
+          "anyOf": [
+            {
+              "enum": [
+                "background",
+                "underline",
+                "cells",
+                "none"
+              ]
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "indicatorStyle": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/style"
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "style": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/style"
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "appStyle": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/style"
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "focusedWindowStyle": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/style"
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "reference": {
+      "type": "string",
+      "pattern": "^@(token|setting)\\."
+    },
+    "number": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "$ref": "#/definitions/reference"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "string": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "boolean": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/definitions/reference"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "hexColor": {
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+    },
+    "color": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/hexColor"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "light",
+            "dark"
+          ],
+          "properties": {
+            "light": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/hexColor"
+                },
+                {
+                  "$ref": "#/definitions/reference"
+                }
+              ]
+            },
+            "dark": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/hexColor"
+                },
+                {
+                  "$ref": "#/definitions/reference"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "$ref": "#/definitions/reference"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "#RRGGBB or #RRGGBBAA, or {\"light\": …, \"dark\": …} for a color that follows the light or dark appearance."
+    },
+    "background": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/color"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "gradient"
+          ],
+          "properties": {
+            "gradient": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "colors"
+              ],
+              "properties": {
+                "colors": {
+                  "type": "array",
+                  "minItems": 2,
+                  "items": {
+                    "$ref": "#/definitions/color"
+                  }
+                },
+                "angle": {
+                  "anyOf": [
+                    { "type": "number" },
+                    { "$ref": "#/definitions/reference" }
+                  ],
+                  "description": "Degrees clockwise from towards the top, as in CSS: 90 (the default) runs left to right, 180 top to bottom."
+                },
+                "locations": {
+                  "type": "array",
+                  "items": { "type": "number", "minimum": 0, "maximum": 1 },
+                  "description": "Where each color sits, from 0 to 1 in ascending order, one per color. Evenly spaced by default."
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "A color, or {\"gradient\": {\"colors\": […], \"angle\": …, \"locations\": […]}} for a linear gradient."
+    },
+    "strings": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "environment": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "position": {
+      "anyOf": [
+        {
+          "enum": [
+            "left",
+            "notchLeft",
+            "center",
+            "notchRight",
+            "right"
+          ]
+        },
+        {
+          "$ref": "#/definitions/reference"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "alignment": {
+      "anyOf": [
+        {
+          "enum": [
+            "leading",
+            "center",
+            "trailing"
+          ]
+        },
+        {
+          "$ref": "#/definitions/reference"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "display": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/displayKind"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        {
+          "type": "array",
+          "description": "Screens matching any of these kinds.",
+          "items": {
+            "$ref": "#/definitions/displayKind"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "displayKind": {
+      "enum": [
+        "all",
+        "active",
+        "main",
+        "builtIn",
+        "external",
+        "monitor",
+        "vertical",
+        "notched",
+        "unnotched"
+      ]
+    },
+    "glass": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Experimental. Draws the widget, popup and bar backgrounds as native Liquid Glass on macOS 26 and later, tinted with their colors.",
+      "properties": {
+        "enabled": {
+          "$ref": "#/definitions/boolean",
+          "description": "Turns Liquid Glass on. Off by default."
+        },
+        "transparency": {
+          "anyOf": [
+            { "type": "number", "minimum": 0, "maximum": 1 },
+            { "$ref": "#/definitions/reference" },
+            { "type": "null" }
+          ],
+          "description": "How much glass shows through the background colors: 0 keeps the colors, 1 is pure glass. 0.3 by default."
+        },
+        "widgets": {
+          "$ref": "#/definitions/boolean",
+          "description": "Glass for widgets that have a background. On by default."
+        },
+        "groups": {
+          "$ref": "#/definitions/boolean",
+          "description": "Glass for groups that have a background. On by default."
+        },
+        "popups": {
+          "$ref": "#/definitions/boolean",
+          "description": "Glass for popups that have a background. On by default."
+        },
+        "bar": {
+          "$ref": "#/definitions/boolean",
+          "description": "Glass for the bar when it has a background. On by default."
+        }
+      }
+    },
+    "style": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "foreground": {
+          "$ref": "#/definitions/color"
+        },
+        "background": {
+          "$ref": "#/definitions/background"
+        },
+        "hoverBackground": {
+          "$ref": "#/definitions/background"
+        },
+        "borderColor": {
+          "$ref": "#/definitions/color"
+        },
+        "accent": {
+          "$ref": "#/definitions/color"
+        },
+        "accentText": {
+          "$ref": "#/definitions/color"
+        },
+        "shadowColor": {
+          "$ref": "#/definitions/color"
+        },
+        "hoverForeground": {
+          "$ref": "#/definitions/color"
+        },
+        "placement": {
+          "anyOf": [
+            { "enum": ["cell", "belowBar"] },
+            { "$ref": "#/definitions/reference" },
+            { "type": "null" }
+          ],
+          "description": "Workspace indicatorStyle only: cell preserves cell-relative drawing; belowBar starts at the visible bar bottom plus offsetY."
+        },
+        "show": {
+          "anyOf": [
+            { "enum": ["both", "label", "apps", "none"] },
+            { "$ref": "#/definitions/reference" },
+            { "type": "null" }
+          ],
+          "description": "Workspace cell style only: what the cell shows, its label and app icons (both, the default), one of them, or none."
+        },
+        "borderEdges": {
+          "anyOf": [
+            { "enum": ["bottom", "all"] },
+            { "$ref": "#/definitions/reference" },
+            { "type": "null" }
+          ],
+          "description": "Only bar.style and script barStyle consume this property. Bottom preserves the default; all draws an inset outline."
+        },
+        "borderWidth": {
+          "$ref": "#/definitions/number"
+        },
+        "cornerRadius": {
+          "$ref": "#/definitions/number"
+        },
+        "flare": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Only group styles consume flare: the group's top corners curve outward past its sides with this radius, and cornerRadius rounds only its bottom corners. 0 keeps the top corners square."
+        },
+        "fontSize": {
+          "$ref": "#/definitions/number"
+        },
+        "iconSize": {
+          "$ref": "#/definitions/number"
+        },
+        "symbolVariant": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(none|fill|(circle|square|rectangle)(\\.fill)?|slash(\\.(circle|square|rectangle))?(\\.fill)?)$"
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The SF Symbols variant to draw symbols in, such as fill, slash or circle.fill: slash, then at most one shape, then fill, as SF Symbols names them. A symbol without it keeps its own look; none draws symbols as named."
+        },
+        "appIcons": {
+          "anyOf": [
+            { "enum": ["color", "tinted"] },
+            { "$ref": "#/definitions/reference" },
+            { "type": "null" }
+          ],
+          "description": "How app icons are drawn: color, in their own colors, or tinted, in the text color with their own light and dark parts. color by default."
+        },
+        "paddingHorizontal": {
+          "$ref": "#/definitions/number"
+        },
+        "paddingVertical": {
+          "$ref": "#/definitions/number"
+        },
+        "spacing": {
+          "$ref": "#/definitions/number"
+        },
+        "width": {
+          "$ref": "#/definitions/number"
+        },
+        "minWidth": {
+          "$ref": "#/definitions/number"
+        },
+        "maxWidth": {
+          "$ref": "#/definitions/number"
+        },
+        "shadowRadius": {
+          "$ref": "#/definitions/number"
+        },
+        "shadowOffsetX": {
+          "$ref": "#/definitions/number",
+          "description": "How far the shadow moves right, in points; negative moves it left. 0 by default."
+        },
+        "shadowOffsetY": {
+          "$ref": "#/definitions/number",
+          "description": "How far the shadow drops, in points; negative raises it. 1 by default."
+        },
+        "shadowFrom": {
+          "anyOf": [
+            { "enum": ["content", "shape"] },
+            { "$ref": "#/definitions/reference" },
+            { "type": "null" }
+          ],
+          "description": "What casts a widget's shadow: content, its text, symbols and background together, or shape, its background shape alone, as a group's does. content by default."
+        },
+        "height": {
+          "$ref": "#/definitions/number"
+        },
+        "paddingLeading": {
+          "$ref": "#/definitions/number"
+        },
+        "paddingTrailing": {
+          "$ref": "#/definitions/number"
+        },
+        "paddingTop": {
+          "$ref": "#/definitions/number"
+        },
+        "paddingBottom": {
+          "$ref": "#/definitions/number"
+        },
+        "offsetX": {
+          "$ref": "#/definitions/number"
+        },
+        "offsetY": {
+          "$ref": "#/definitions/number"
+        },
+        "opacity": {
+          "$ref": "#/definitions/number"
+        },
+        "fontName": {
+          "$ref": "#/definitions/string",
+          "description": "\"system\" or an installed font name."
+        },
+        "fontWeight": {
+          "anyOf": [
+            {
+              "enum": [
+                "ultralight",
+                "thin",
+                "light",
+                "regular",
+                "medium",
+                "semibold",
+                "bold"
+              ]
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "states": {
+          "$ref": "#/definitions/states"
+        }
+      },
+      "description": "Widget style. Unset values inherit from defaults."
+    },
+    "states": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/style"
+              },
+              {
+                "$ref": "#/definitions/reference"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        {
+          "$ref": "#/definitions/reference"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Styles applied after base layers: data state, workspace state, mode, mode.<alias>, hover, then open. Groups do not consume states."
+    },
+    "animation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "curve": {
+          "anyOf": [
+            {
+              "enum": [
+                "linear",
+                "easeIn",
+                "easeOut",
+                "easeInOut",
+                "smooth",
+                "spring",
+                "snappy",
+                "bouncy"
+              ]
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "duration": {
+          "$ref": "#/definitions/number"
+        }
+      }
+    },
+    "transition": {
+      "anyOf": [
+        {
+          "enum": [
+            "none",
+            "fade",
+            "roll",
+            "numeric"
+          ]
+        },
+        {
+          "$ref": "#/definitions/reference"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "How changed text and symbols appear: none, fade, roll or numeric."
+    },
+    "actions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rightClick": {
+          "$ref": "#/definitions/string"
+        },
+        "middleClick": {
+          "$ref": "#/definitions/string"
+        },
+        "scrollUp": {
+          "$ref": "#/definitions/string"
+        },
+        "scrollDown": {
+          "$ref": "#/definitions/string"
+        },
+        "mouseEntered": {
+          "$ref": "#/definitions/string"
+        },
+        "mouseExited": {
+          "$ref": "#/definitions/string"
+        }
+      }
+    },
+    "menuBarItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["app"],
+      "properties": {
+        "app": {
+          "$ref": "#/definitions/string",
+          "description": "The bundle ID or name of the app whose menu bar items this names."
+        },
+        "item": {
+          "$ref": "#/definitions/string",
+          "description": "The Accessibility identifier or title of one of the app's items. Without it, every item of the app."
+        },
+        "icon": {
+          "$ref": "#/definitions/string",
+          "description": "An SF Symbol a shown item draws in place of its icon."
+        },
+        "display": {
+          "enum": ["icon", "live"],
+          "description": "How a shown item draws, in place of the widget's itemDisplay: \"icon\", its app's icon, or \"live\", a copy of the item as macOS draws it in the menu bar, which needs macOS 27 or later and Screen Recording access. A live item that macOS isn't drawing shows its icon."
+        }
+      }
+    },
+    "menuItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "$ref": "#/definitions/string"
+        },
+        "detail": {
+          "$ref": "#/definitions/string"
+        },
+        "onClick": {
+          "$ref": "#/definitions/string"
+        }
+      }
+    },
+    "sliderEndStop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "label"],
+      "properties": {
+        "value": {
+          "$ref": "#/definitions/number",
+          "description": "What the slider sends as VALUE on the end stop, and the value of its source that puts the knob there."
+        },
+        "label": {
+          "$ref": "#/definitions/string",
+          "description": "Drawn under the end stop and read by VoiceOver, such as ∞."
+        }
+      }
+    },
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "$ref": "#/definitions/string"
+        },
+        "value": {
+          "$ref": "#/definitions/string"
+        }
+      }
+    },
+    "block": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "role": {"anyOf": [{"enum": ["time", "primary", "secondary", "key", "value", "heading", "button", "meter", "separator", "slider"]}, {"$ref": "#/definitions/reference"}, {"type": "null"}]},
+        "type": {
+          "anyOf": [
+            {
+              "enum": [
+                "row",
+                "column",
+                "text",
+                "field",
+                "graph",
+                "list",
+                "button",
+                "slider",
+                "toggle",
+                "segmented",
+                "chooser",
+                "search",
+                "input",
+                "menu",
+                "divider",
+                "image",
+                "symbol",
+                "progress",
+                "ring",
+                "equalizer",
+                "battery"
+              ]
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "style": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/style"
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "alignment": {
+          "$ref": "#/definitions/alignment"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/block"
+          }
+        },
+        "text": {
+          "$ref": "#/definitions/string"
+        },
+        "field": {
+          "$ref": "#/definitions/string"
+        },
+        "height": {
+          "$ref": "#/definitions/number"
+        },
+        "source": {
+          "$ref": "#/definitions/string"
+        },
+        "row": {
+          "$ref": "#/definitions/block"
+        },
+        "orientation": {
+          "anyOf": [
+            {
+              "enum": [
+                "horizontal",
+                "vertical"
+              ]
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The direction of a list's entries. Defaults to vertical."
+        },
+        "title": {
+          "$ref": "#/definitions/string"
+        },
+        "onClick": {
+          "$ref": "#/definitions/string"
+        },
+        "open": {
+          "$ref": "#/definitions/string",
+          "description": "An http, https, mailto or x-apple.systempreferences URL, or an application bundle identifier."
+        },
+        "path": {
+          "$ref": "#/definitions/string"
+        },
+        "fit": {
+          "anyOf": [
+            {
+              "enum": [
+                "fit",
+                "fill"
+              ]
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tinted": {
+          "$ref": "#/definitions/boolean",
+          "description": "For image blocks: draw a one-color image, such as a logo, in the text color as symbols are; only its shape counts, not its colors."
+        },
+        "name": {
+          "$ref": "#/definitions/string"
+        },
+        "animation": {
+          "$ref": "#/definitions/animation"
+        },
+        "styleSource": {
+          "$ref": "#/definitions/string"
+        },
+        "styleField": {
+          "$ref": "#/definitions/string"
+        },
+        "onClickField": {
+          "$ref": "#/definitions/string"
+        },
+        "openField": {
+          "$ref": "#/definitions/string"
+        },
+        "quitField": {
+          "$ref": "#/definitions/string"
+        },
+        "selectInputSourceField": {
+          "$ref": "#/definitions/string"
+        },
+        "selectOutputDeviceField": {
+          "$ref": "#/definitions/string"
+        },
+        "selectInputDeviceField": {
+          "$ref": "#/definitions/string"
+        },
+        "nowPlayingCommand": {
+          "anyOf": [
+            {
+              "enum": [
+                "togglePlayPause",
+                "nextTrack",
+                "previousTrack",
+                "skipBackward",
+                "skipForward"
+              ]
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What a click sends to the app that plays now, without a command: play or pause, the next or previous track, or 15 seconds back or forward."
+        },
+        "openMenuBarItem": {
+          "$ref": "#/definitions/menuBarItem"
+        },
+        "view": {
+          "$ref": "#/definitions/string",
+          "description": "In a popup: the name of one of its views, which a click shows in place of its layout, under a back arrow."
+        },
+        "lineWidth": {
+          "$ref": "#/definitions/number"
+        },
+        "gap": {
+          "anyOf": [{"type": "number", "minimum": 0, "maximum": 360}, {"$ref": "#/definitions/reference"}, {"type": "null"}],
+          "description": "For rings: the degrees left open at the bottom, centered on six o'clock. 0, the default, draws a full ring."
+        },
+        "segments": {
+          "anyOf": [{"type": "integer", "minimum": 1}, {"$ref": "#/definitions/reference"}, {"type": "null"}],
+          "description": "For progress blocks: draw this many equal pieces instead of one rule, lighting ceil(value × segments) of them."
+        },
+        "hideWhenEmpty": {
+          "$ref": "#/definitions/string"
+        },
+        "showWhen": {
+          "$ref": "#/definitions/blockConditions",
+          "description": "Show the block only while one of these conditions matches the widget's output, or the list row's fields."
+        },
+        "hideWhen": {
+          "$ref": "#/definitions/blockConditions",
+          "description": "Hide the block while one of these conditions matches the widget's output, or the list row's fields."
+        },
+        "scrollSpeed": {
+          "$ref": "#/definitions/number"
+        },
+        "transition": {
+          "$ref": "#/definitions/transition",
+          "description": "For text, field and symbol blocks; defaults to the widget's."
+        },
+        "min": {
+          "$ref": "#/definitions/number"
+        },
+        "max": {
+          "$ref": "#/definitions/number"
+        },
+        "step": {
+          "$ref": "#/definitions/number"
+        },
+        "onChange": {
+          "$ref": "#/definitions/string"
+        },
+        "set": {
+          "anyOf": [
+            {
+              "enum": [
+                "volume",
+                "muted",
+                "inputVolume",
+                "inputMuted",
+                "wifiPower"
+              ]
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "In place of onChange, what a slider or toggle changes without a command: volume or inputVolume for a slider, muted, inputMuted or wifiPower for a toggle."
+        },
+        "endStop": {
+          "$ref": "#/definitions/sliderEndStop",
+          "description": "For sliders: one more stop past max, set apart by a notch, such as ∞. Its value must be outside min…max."
+        },
+        "filled": {
+          "$ref": "#/definitions/boolean",
+          "description": "For sliders: true draws a filled bar in the block's own style; false keeps macOS's slider. Omit to follow a nonempty slider role, unless another role is assigned. The background is the track and accent is the fill. Automatically themed sliders fit the widget's content height inline and a line of text in hover tooltips; popups default to 28 points. An endStop follows a notch and fills the whole bar."
+        },
+        "icon": {
+          "$ref": "#/definitions/string",
+          "description": "For sliders: an SF Symbol drawn on the fill at its leading end, in accentText. Allowed when filled is true or omitted; hidden when the slider draws natively."
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/option"
+          }
+        },
+        "searchFields": {
+          "$ref": "#/definitions/strings"
+        },
+        "placeholder": {
+          "$ref": "#/definitions/string"
+        },
+        "onSubmit": {
+          "$ref": "#/definitions/string"
+        },
+        "autofocus": {
+          "$ref": "#/definitions/boolean",
+          "description": "For input blocks: put the cursor in the field when the popup opens."
+        },
+        "sendButton": {
+          "$ref": "#/definitions/boolean",
+          "description": "For input blocks: a round button in the field that sends its text. The block's style draws the field."
+        },
+        "busy": {
+          "$ref": "#/definitions/string",
+          "description": "For input blocks with a send button: a field that, while it isn't empty, turns the send button into a stop button that runs onStop."
+        },
+        "onStop": {
+          "$ref": "#/definitions/string"
+        },
+        "wrap": {
+          "$ref": "#/definitions/boolean",
+          "description": "For field blocks: show all of the text over as many lines as it needs, selectable. For input blocks: run the text onto more lines as you type."
+        },
+        "maxHeight": {
+          "$ref": "#/definitions/number",
+          "description": "For field blocks that wrap and vertical lists: the height past which they scroll, keeping the newest content in view."
+        },
+        "markdown": {
+          "$ref": "#/definitions/boolean",
+          "description": "For field blocks: show Markdown, such as bold, italics, code and links, and in a field that wraps also headings, lists, code blocks and tables."
+        },
+        "fitWidth": {
+          "$ref": "#/definitions/boolean",
+          "description": "In a popup: make the block as wide as its content, up to its maxWidth, and place it by its alignment, as a chat bubble."
+        },
+        "shimmer": {
+          "$ref": "#/definitions/boolean",
+          "description": "For text and field blocks: sweep light across the text, as while something works."
+        },
+        "groupsSource": {
+          "$ref": "#/definitions/string",
+          "description": "For chooser blocks: a list of groups, whose rows have value, title, icon, detail, option, level and levelsTitle."
+        },
+        "optionsSource": {
+          "$ref": "#/definitions/string",
+          "description": "For chooser blocks: a list of options, whose rows have group, value, title and detail."
+        },
+        "levelsSource": {
+          "$ref": "#/definitions/string",
+          "description": "For chooser blocks: a list of levels, whose rows have group, value and title."
+        },
+        "starsSource": {
+          "$ref": "#/definitions/string",
+          "description": "For chooser blocks: a list of starred presets, whose rows have group, option and level, shown as chips with ⌘1 to ⌘9."
+        },
+        "onStar": {
+          "$ref": "#/definitions/string"
+        }
+      },
+      "description": "A layout block for widget layouts, overlays and popups."
+    },
+    "popup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "height": {
+          "$ref": "#/definitions/number"
+        },
+        "style": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/style"
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "layout": {
+          "$ref": "#/definitions/block"
+        },
+        "views": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/block"
+          },
+          "description": "Layouts by name, each a block like layout, that a block's view shows in place of the layout. The back arrow or Escape returns to the layout."
+        },
+        "alignment": {
+          "$ref": "#/definitions/alignment"
+        },
+        "offset": {
+          "$ref": "#/definitions/number",
+          "description": "The gap in points below what this popup opens from. Defaults to the bar's popupOffset below the bar, and to 6 below a row of another popup."
+        },
+        "dismissOnAction": {
+          "$ref": "#/definitions/boolean"
+        },
+        "openOnHover": {
+          "$ref": "#/definitions/boolean"
+        },
+        "dismissOnControl": {
+          "$ref": "#/definitions/boolean"
+        },
+        "pinnable": {
+          "$ref": "#/definitions/boolean",
+          "description": "Show a pin button that keeps the popup on screen and lets it be dragged."
+        },
+        "animation": {
+          "$ref": "#/definitions/animation"
+        },
+        "onOpen": {
+          "$ref": "#/definitions/string",
+          "description": "A command to run each time the popup opens, with SENDER=popup.opened."
+        },
+        "onClose": {
+          "$ref": "#/definitions/string",
+          "description": "A command to run each time the popup closes, pinned or not, with SENDER=popup.closed."
+        }
+      }
+    },
+    "workspace": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "indicator": {
+          "anyOf": [
+            {
+              "enum": [
+                "background",
+                "underline",
+                "cells",
+                "none"
+              ]
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "indicatorStyle": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/style"
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "style": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/style"
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "focusedStyle": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/style"
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "visibleStyle": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/style"
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "emptyStyle": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/style"
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "appStyle": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/style"
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "focusedAppStyle": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/style"
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "visibleAppStyle": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/style"
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "focusedWindowStyle": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/style"
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "appGlyphs": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            {
+              "$ref": "#/definitions/reference"
+            }
+          ]
+        },
+        "layoutGlyphs": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            {
+              "$ref": "#/definitions/reference"
+            }
+          ],
+          "description": "yabai space layouts (bsp, stack, float) to text glyphs shown after the workspace name."
+        },
+        "hideApps": {
+          "$ref": "#/definitions/strings",
+          "description": "App bundle IDs or app names to leave out, matched like appGlyphs keys."
+        },
+        "hideWorkspaces": {
+          "$ref": "#/definitions/strings",
+          "description": "Workspace names to leave out unless focused."
+        },
+        "order": {
+          "$ref": "#/definitions/strings",
+          "description": "Workspace names in the order the cells show them. Workspaces it doesn't name follow in the source's order."
+        },
+        "showEmpty": {
+          "$ref": "#/definitions/boolean"
+        },
+        "showApps": {
+          "$ref": "#/definitions/boolean"
+        },
+        "windows": {
+          "$ref": "#/definitions/boolean"
+        },
+        "titleLength": {
+          "anyOf": [{"type": "integer", "minimum": 0}, {"$ref": "#/definitions/reference"}, {"type": "null"}]
+        },
+        "magnification": {
+          "anyOf": [{"type": "number", "minimum": 1}, {"$ref": "#/definitions/reference"}, {"type": "null"}]
+        },
+        "previews": {
+          "$ref": "#/definitions/boolean",
+          "description": "Shows thumbnails of a workspace's windows below the bar when the pointer rests on its cell. Captures need Screen Recording."
+        },
+        "badges": {
+          "anyOf": [{"enum": ["dot", "count"]}, {"$ref": "#/definitions/reference"}, {"type": "null"}],
+          "description": "Marks each app icon whose app has a Dock badge: a dot, or the badge's count or text. Off when omitted."
+        }
+      }
+    },
+    "widget": {
+      "type": "object",
+      "additionalProperties": false,
+      "not": {
+        "required": ["apps", "dock"],
+        "properties": {"apps": {"type": "array"}, "dock": {"type": "object"}}
+      },
+      "properties": {
+        "apps": {
+          "type": ["array", "null"],
+          "items": {"$ref": "#/definitions/dock"},
+          "description": "For a dockedApp widget: the real apps it docks, in order, each drawn as its icon and sliding its window out under it. Each app appears once; without it, the widget is empty until an app is added."
+        },
+        "dock": {
+          "anyOf": [{"$ref": "#/definitions/dock"}, {"type": "null"}],
+          "description": "For a dockedApp widget, the earlier form of apps with a single app. Use apps instead; a widget can't have both."
+        },
+        "details": {
+          "default": false,
+          "description": "Show the built-in details popup for Clock, Battery, System monitor, Network or Calendar. Custom popups and click actions take precedence.",
+          "$ref": "#/definitions/boolean"
+        },
+        "hideWhenIdle": {
+          "default": false,
+          "description": "For a privacy widget, show only the microphone or camera while it is in use, and hide the widget while neither is.",
+          "$ref": "#/definitions/boolean"
+        },
+        "timeZone": {
+          "description": "Clock time zone identifier. Omit to follow the Mac.",
+          "$ref": "#/definitions/string"
+        },
+        "weekNumbers": {
+          "default": false,
+          "description": "For a clock, number the weeks of the month calendar in its details popup and show the current week after the date. Weeks follow the Mac's calendar: ISO 8601 weeks where the region uses them.",
+          "$ref": "#/definitions/boolean"
+        },
+        "role": {"anyOf": [{"enum": ["time", "primary", "secondary", "key", "value", "heading", "button", "meter", "separator", "slider"]}, {"$ref": "#/definitions/reference"}, {"type": "null"}]},
+        "id": {
+          "$ref": "#/definitions/string",
+          "description": "Stable, unique widget identifier."
+        },
+        "template": {
+          "$ref": "#/definitions/string",
+          "description": "Name of a template in templates."
+        },
+        "position": {
+          "$ref": "#/definitions/position"
+        },
+        "type": {
+          "anyOf": [
+            {
+              "enum": [
+                "aerospace",
+                "workspaces",
+                "activeApp",
+                "appMenu",
+                "appleMenu",
+                "controlCenter",
+                "stableBar",
+                "menuBarItems",
+                "quickToggles",
+                "dockedApp",
+                "contextualHUD",
+                "dropShelf",
+                "agents",
+                "later",
+                "clock",
+                "text",
+                "script",
+                "provider",
+                "spacer",
+                "system",
+                "network",
+                "wifi",
+                "disk",
+                "battery",
+                "bluetooth",
+                "audio",
+                "inputSource",
+                "microphone",
+                "nowPlaying",
+                "privacy",
+                "calendar"
+              ]
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "icon": {
+          "$ref": "#/definitions/string",
+          "description": "SF Symbol name."
+        },
+        "tooltip": {
+          "$ref": "#/definitions/string",
+          "description": "Hover text. Overrides the script tooltip; an empty string hides it."
+        },
+        "background": {
+          "$ref": "#/definitions/background",
+          "description": "Background of the bar widget only, overriding style.background."
+        },
+        "popupBackground": {
+          "$ref": "#/definitions/background",
+          "description": "Background of this widget's popups, overriding the popup's style."
+        },
+        "tooltipBackground": {
+          "$ref": "#/definitions/background",
+          "description": "Background of this widget's tooltips and hover controls."
+        },
+        "onClick": {
+          "$ref": "#/definitions/string"
+        },
+        "open": {
+          "$ref": "#/definitions/string",
+          "description": "An http, https, mailto or x-apple.systempreferences URL, or an application bundle identifier."
+        },
+        "menu": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/definitions/menuItem"
+          }
+        },
+        "popup": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/popup"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "popupName": {
+          "$ref": "#/definitions/string"
+        },
+        "style": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/style"
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "format": {
+          "$ref": "#/definitions/string",
+          "description": "DateFormatter format for clock widgets."
+        },
+        "expandOnHover": {
+          "$ref": "#/definitions/boolean",
+          "description": "Show only the app title until hovered in appMenu widgets. Off by default."
+        },
+        "displayMode": {
+          "anyOf": [
+            { "enum": ["name", "icon"] },
+            { "type": "null" }
+          ],
+          "description": "Show the menu-owning app's name (default) or its macOS icon in appMenu widgets."
+        },
+        "click": {
+          "anyOf": [
+            {
+              "enum": [
+                "menu",
+                "systemSettings",
+                "lockScreen"
+              ]
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What clicking an appleMenu widget does: open the Apple menu (the default, which needs Accessibility access), open System Settings or lock the Mac."
+        },
+        "openOnHover": {
+          "$ref": "#/definitions/boolean",
+          "description": "Open the list of menu bar items when the pointer rests on menuBarItems widgets; false opens it on click. On by default."
+        },
+        "rightClickInMenuBar": {
+          "$ref": "#/definitions/boolean",
+          "description": "A right-click on an item of a menuBarItems widget whose menu the bar doesn't draw right-clicks the item in the macOS menu bar, for apps that give right-clicks an action of their own. Needs macOS 27 or later. On by default; false opens the item as a click does."
+        },
+        "itemDisplay": {
+          "anyOf": [
+            { "enum": ["icon", "live"] },
+            { "type": "null" }
+          ],
+          "description": "How a menuBarItems widget draws its items, on the bar and in its row: \"icon\" (default) with their apps' icons, or \"live\" as in the macOS menu bar, which needs macOS 27 or later and Screen Recording access. An item in shown can set its own display."
+        },
+        "shown": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "anyOf": [
+              {
+                "const": "symbol"
+              },
+              {
+                "$ref": "#/definitions/menuBarItem"
+              }
+            ]
+          },
+          "description": "What a menuBarItems widget shows on the bar, in this order: menu bar items instead of in its row, and \"symbol\", the widget's own symbol, which opens the row. Without \"symbol\" here or in hidden, the symbol comes last."
+        },
+        "hidden": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "anyOf": [
+              {
+                "const": "symbol"
+              },
+              {
+                "$ref": "#/definitions/menuBarItem"
+              }
+            ]
+          },
+          "description": "Menu bar items a menuBarItems widget leaves out of its row, and \"symbol\" to leave out its symbol."
+        },
+        "columns": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Wrap a menuBarItems widget's row onto a new line after this many items, in menu bar order. Omit or null for one line."
+        },
+        "tiles": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "enum": [
+              "wifi",
+              "bluetooth",
+              "network",
+              "keepAwake",
+              "brightness",
+              "darkMode",
+              "nightShift",
+              "trueTone",
+              "mirror",
+              "desktopIcons",
+              "dockAutohide",
+              "hiddenFiles",
+              "microphone",
+              "doNotDisturb",
+              "lockScreen",
+              "sleepDisplay",
+              "screenSaver",
+              "screenshot",
+              "colorPicker",
+              "cameraMirror",
+              "clearClipboard",
+              "hideApps",
+              "emptyTrash",
+              "ejectDisks"
+            ]
+          },
+          "uniqueItems": true,
+          "description": "The tiles a quickToggles widget's panel shows, each once. The panel puts each in its card (wifi, bluetooth and network; keepAwake; brightness, darkMode, nightShift, trueTone and mirror; desktopIcons, dockAutohide, hiddenFiles and microphone; the tools), the cards in the order of their first tile. Defaults to wifi, bluetooth, keepAwake, brightness, darkMode, nightShift, trueTone, mirror, desktopIcons, dockAutohide, doNotDisturb, lockScreen, screenshot, colorPicker, cameraMirror, emptyTrash and ejectDisks."
+        },
+        "text": {
+          "$ref": "#/definitions/string"
+        },
+        "command": {
+          "$ref": "#/definitions/string"
+        },
+        "interval": {
+          "$ref": "#/definitions/number",
+          "description": "Seconds between script runs, or null to run only on events."
+        },
+        "display": {
+          "$ref": "#/definitions/display"
+        },
+        "layout": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/block"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hoverLayout": {
+          "description": "Extra blocks revealed beside the widget on hover. Sliders stay open while dragging.",
+          "anyOf": [
+            { "$ref": "#/definitions/block" },
+            { "type": "null" }
+          ]
+        },
+        "overlay": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/block"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "animation": {
+          "$ref": "#/definitions/animation"
+        },
+        "transition": {
+          "$ref": "#/definitions/transition",
+          "description": "How the text and symbols of the widget's blocks change, and how the widget appears and disappears when its output hides it."
+        },
+        "workspace": {
+          "$ref": "#/definitions/workspace"
+        },
+        "events": {
+          "$ref": "#/definitions/strings"
+        },
+        "environment": {
+          "$ref": "#/definitions/environment"
+        },
+        "timeout": {
+          "$ref": "#/definitions/number"
+        },
+        "actions": {
+          "$ref": "#/definitions/actions"
+        },
+        "enabled": {
+          "$ref": "#/definitions/boolean"
+        },
+        "provider": {
+          "$ref": "#/definitions/string",
+          "description": "Key in providers."
+        },
+        "group": {
+          "$ref": "#/definitions/string",
+          "description": "Key in groups."
+        },
+        "autoGroup": {
+          "$ref": "#/definitions/boolean",
+          "description": "Whether the widget joins a group whose members match it. False keeps it out of those groups; a group set with group still applies. True by default."
+        },
+        "priority": {
+          "$ref": "#/definitions/number"
+        },
+        "overflow": {
+          "anyOf": [
+            {
+              "enum": [
+                "automatic",
+                "never"
+              ]
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rules": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/definitions/rule"
+          },
+          "description": "Data states from script or provider output. The first matching rule sets the state."
+        }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "when": {
+          "$ref": "#/definitions/ruleCondition"
+        },
+        "state": {
+          "type": "string",
+          "minLength": 1,
+          "not": { "pattern": "^(hover|open|focused|visible|empty|mode)$|^mode\\." },
+          "description": "Data state to set, such as warning, critical, active or muted. Mode and interaction/workspace state names are reserved."
+        }
+      }
+    },
+    "blockConditions": {
+      "description": "A condition as a rule's when takes, or a list of them, any of which matches.",
+      "oneOf": [
+        { "$ref": "#/definitions/ruleCondition" },
+        { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/ruleCondition" } }
+      ]
+    },
+    "ruleCondition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "$ref": "#/definitions/string",
+          "description": "Name of a number in the output's values."
+        },
+        "field": {
+          "$ref": "#/definitions/string",
+          "description": "Name of a string in the output's fields."
+        },
+        "below": {
+          "$ref": "#/definitions/number",
+          "description": "Matches a value at or below this number."
+        },
+        "above": {
+          "$ref": "#/definitions/number",
+          "description": "Matches a value at or above this number."
+        },
+        "equals": {
+          "$ref": "#/definitions/string",
+          "description": "Matches a field with exactly this text."
+        }
+      }
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sortBy": {
+          "default": "memory",
+          "description": "Sort the system provider apps list.",
+          "anyOf": [
+            {
+              "enum": [
+                "memory",
+                "cpu"
+              ]
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            { "type": "null" }
+          ]
+        },
+        "units": {
+          "default": "bytes",
+          "description": "Network rate display units.",
+          "anyOf": [
+            {
+              "enum": [
+                "bytes",
+                "bits"
+              ]
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            { "type": "null" }
+          ]
+        },
+        "label": {
+          "default": "language",
+          "description": "How an inputSource widget shows the selected source: its language, such as FR, or the icon the Input menu shows for it, with its language when macOS has no icon file for it.",
+          "anyOf": [
+            {
+              "enum": [
+                "language",
+                "icon"
+              ]
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            { "type": "null" }
+          ]
+        },
+        "cpuWarning": {
+          "default": 0.9,
+          "description": "System warning threshold from 0 to 1; above 1 disables this threshold.",
+          "$ref": "#/definitions/number"
+        },
+        "memoryWarning": {
+          "default": 0.9,
+          "description": "System warning threshold from 0 to 1; above 1 disables this threshold.",
+          "$ref": "#/definitions/number"
+        },
+        "diskWarning": {
+          "default": 0.85,
+          "description": "Disk warning threshold from 0 to 1; above 1 disables this threshold.",
+          "$ref": "#/definitions/number"
+        },
+        "diskCritical": {
+          "default": 0.95,
+          "description": "Disk critical threshold from 0 to 1; above 1 disables this threshold.",
+          "$ref": "#/definitions/number"
+        },
+        "type": {
+          "anyOf": [
+            {
+              "enum": [
+                "command",
+                "stream",
+                "http",
+                "system",
+                "network",
+                "wifi",
+                "disk",
+                "battery",
+                "bluetooth",
+                "audio",
+                "inputSource",
+                "microphone",
+                "nowPlaying",
+                "privacy",
+                "calendar",
+                "merge"
+              ]
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "command": {
+          "$ref": "#/definitions/string"
+        },
+        "providers": {
+          "$ref": "#/definitions/strings",
+          "description": "Keys in providers that a merge provider combines. Their values, fields, lists and series appear under each key, such as power.percent. A merge can't include another merge."
+        },
+        "interval": {
+          "$ref": "#/definitions/number",
+          "description": "Seconds between updates for command, http, system, network and disk providers, and for calendar until it has access; for stream, audio and battery, the first retry delay after a failure, which is at least 1 second. Http and disk providers default to 60 seconds, the others to 5."
+        },
+        "timeout": {
+          "$ref": "#/definitions/number"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^https://"
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The https URL an http provider requests. In a package, its host must be in the package's hosts."
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "HTTP headers an http provider sends with each request."
+        },
+        "token": {
+          "$ref": "#/definitions/string",
+          "description": "Sent by an http provider as Authorization: Bearer. A package can set it to a secret setting."
+        },
+        "output": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/httpOutput"
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "environment": {
+          "$ref": "#/definitions/environment"
+        },
+        "whenVisible": {
+          "$ref": "#/definitions/boolean"
+        },
+        "events": {
+          "$ref": "#/definitions/strings"
+        },
+        "calendars": {
+          "$ref": "#/definitions/strings"
+        },
+        "lookahead": {
+          "$ref": "#/definitions/number"
+        },
+        "todayOnly": {
+          "$ref": "#/definitions/boolean"
+        },
+        "soon": {
+          "$ref": "#/definitions/number"
+        },
+        "now": {
+          "$ref": "#/definitions/number"
+        },
+        "processes": {
+          "$ref": "#/definitions/number"
+        }
+      }
+    },
+    "httpOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The parts of an http provider's JSON response its output copies, each found by a JSON Pointer such as /current/temperature_2m.",
+      "properties": {
+        "text": {
+          "$ref": "#/definitions/string"
+        },
+        "fields": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Field names and the pointers to their values."
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Value names and the pointers to their numbers, or to strings that hold numbers."
+        },
+        "lists": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "List names and the pointers to their arrays. Each object in an array becomes a row of its string, number and boolean members."
+        }
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/definitions/string",
+          "description": "The group's name in Settings. The bar doesn't show it."
+        },
+        "style": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/style"
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "members": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/groupMember"
+              }
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Selectors for widgets that join the group without a group of their own. A widget in another position than the group stays out."
+        }
+      }
+    },
+    "groupMember": {
+      "type": "object",
+      "additionalProperties": false,
+      "anyOf": [
+        { "required": ["type"], "properties": { "type": { "not": { "type": "null" } } } },
+        { "required": ["role"], "properties": { "role": { "not": { "type": "null" } } } },
+        { "required": ["id"] },
+        { "required": ["others"], "properties": { "others": { "anyOf": [{ "const": true }, { "$ref": "#/definitions/reference" }] } } }
+      ],
+      "description": "Matches a widget that has every key listed. A selector naming id beats one that doesn't, then the one naming more keys, then the group with the lower ID. others comes last.",
+      "properties": {
+        "type": {
+          "anyOf": [
+            {
+              "enum": [
+                "aerospace",
+                "workspaces",
+                "activeApp",
+                "appMenu",
+                "appleMenu",
+                "controlCenter",
+                "stableBar",
+                "menuBarItems",
+                "quickToggles",
+                "dockedApp",
+                "contextualHUD",
+                "dropShelf",
+                "agents",
+                "later",
+                "clock",
+                "text",
+                "script",
+                "provider",
+                "spacer",
+                "system",
+                "network",
+                "wifi",
+                "disk",
+                "battery",
+                "bluetooth",
+                "audio",
+                "inputSource",
+                "microphone",
+                "nowPlaying",
+                "privacy",
+                "calendar"
+              ]
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "role": {"anyOf": [{"enum": ["time", "primary", "secondary", "key", "value", "heading", "button", "meter", "separator", "slider"]}, {"$ref": "#/definitions/reference"}, {"type": "null"}]},
+        "id": {
+          "type": "string",
+          "description": "A widget ID, such as one a package fixes."
+        },
+        "others": {
+          "$ref": "#/definitions/boolean",
+          "description": "true takes every widget that no other selector names, such as a Store widget, a script or one of your own, but not spacers, in a pill in each position."
+        }
+      }
+    },
+    "bar": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "height": {
+          "$ref": "#/definitions/number"
+        },
+        "displayScale": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Retired: scale factors for the bar on each display type, still applied to files that set them. Use screens to size the bar on one kind of screen.",
+          "properties": {
+            "builtIn": {
+              "$ref": "#/definitions/number"
+            },
+            "external": {
+              "$ref": "#/definitions/number"
+            }
+          }
+        },
+        "position": {
+          "anyOf": [
+            {
+              "enum": [
+                "top",
+                "bottom"
+              ]
+            },
+            {
+              "$ref": "#/definitions/reference"
+            }
+          ],
+          "description": "The edge of each display the bar sits on: top by default, or bottom. At the bottom, popups open upward, notch positions sit as on a display without a notch, and belowMenuBar has no effect."
+        },
+        "offset": {
+          "$ref": "#/definitions/number",
+          "description": "Moves the bar away from its edge, in points: from the top edge, or from the bottom of the menu bar with belowMenuBar, which only applies to a top bar. At the bottom, it counts up from the display's bottom edge."
+        },
+        "belowMenuBar": {
+          "$ref": "#/definitions/boolean",
+          "description": "Starts the bar under each display's macOS menu bar instead of at the top edge. A display whose menu bar hides keeps the bar at its top edge. Disabled by default."
+        },
+        "margin": {
+          "$ref": "#/definitions/number",
+          "description": "Insets the bar's background and widgets on every side, in points."
+        },
+        "marginHorizontal": {
+          "$ref": "#/definitions/number",
+          "description": "Insets the bar's background and widgets from the left and right edges, in points. Defaults to margin."
+        },
+        "marginVertical": {
+          "$ref": "#/definitions/number",
+          "description": "Insets the bar's background and widgets from the top and bottom of the bar's height, in points. Defaults to margin."
+        },
+        "keepWindowsClear": {
+          "$ref": "#/definitions/boolean",
+          "description": "Move ordinary windows below the bar using Accessibility access. Disabled by default."
+        },
+        "keepNotificationsClear": {
+          "$ref": "#/definitions/boolean",
+          "description": "Move notification banners below the bar using Accessibility access on macOS 26 or later. Disabled by default."
+        },
+        "menuBarRevealDelay": {
+          "$ref": "#/definitions/number",
+          "description": "Milliseconds to hold at the top edge before revealing the hidden macOS menu bar. Requires Accessibility access. 0 adds no delay."
+        },
+        "hideMenuBar": {
+          "$ref": "#/definitions/boolean",
+          "description": "Keep the macOS menu bar invisible while StableBar runs, even at the top edge. Quitting StableBar shows it again. Disabled by default."
+        },
+        "hidden": {
+          "$ref": "#/definitions/boolean",
+          "description": "Hides the bar on every display, for example from a profile while an app is in front. StableBar --hide also hides it; the bar shows only when neither does. Disabled by default."
+        },
+        "revealOnHover": {
+          "description": "Displays where StableBar hides until the pointer reaches its screen edge. With Accessibility access, keep pushing up to reveal the hidden macOS menu bar instead of waiting for menuBarRevealDelay. An empty array disables hover reveal.",
+          "anyOf": [
+            { "$ref": "#/definitions/display" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["displays"],
+              "properties": {
+                "displays": { "type": "array", "items": { "type": "string", "format": "uuid" } }
+              }
+            }
+          ]
+        },
+        "showOnFullScreen": {
+          "$ref": "#/definitions/boolean",
+          "description": "Keeps the bar, with its popups and tooltips, on native full-screen Spaces, where it sits as on the desktop, over the edge of the full-screen app, and over an app that covers a display while it hides the menu bar, such as a slide show. Disabled by default: the bar hides there."
+        },
+        "hoverDelay": {
+          "$ref": "#/definitions/number",
+          "description": "Milliseconds the pointer rests on a widget before its tooltip, hover controls or hover popup opens. While one is open, moving to another widget opens its own at once. Defaults to 400."
+        },
+        "glass": {
+          "$ref": "#/definitions/glass"
+        },
+        "flow": {
+          "$ref": "#/definitions/boolean",
+          "description": "Draws a bar at the top edge, its tooltips and its popups as one sheet of Liquid Glass, as Melt does. Off by default."
+        },
+        "inset": {
+          "$ref": "#/definitions/number"
+        },
+        "spacing": {
+          "$ref": "#/definitions/number"
+        },
+        "background": {
+          "$ref": "#/definitions/background"
+        },
+        "motion": {
+          "anyOf": [
+            {
+              "enum": [
+                "none",
+                "subtle",
+                "smooth",
+                "snappy",
+                "bouncy"
+              ]
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How widgets, popups and changing text animate where they set no animation or transition of their own. Defaults to smooth."
+        },
+        "popupTransition": {
+          "anyOf": [
+            {
+              "enum": [
+                "fade",
+                "unfold",
+                "slide",
+                "zoom"
+              ]
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How popups open and close. Omit to use the motion's."
+        },
+        "morphPopups": {
+          "$ref": "#/definitions/boolean",
+          "description": "When a popup or tooltip opens while another is open on the same bar, move and reshape the open one into the new one instead of closing it. Enabled by default."
+        },
+        "sounds": {
+          "$ref": "#/definitions/boolean",
+          "description": "Play a soft click where popup controls tick the trackpad, such as a slider catching on a step, and a thunk where they hit an end. Off by default."
+        },
+        "popupOffset": {
+          "$ref": "#/definitions/number",
+          "description": "The gap in points between the bar and the popups, tooltips and hover controls that open from it. A popup's own offset wins. Defaults to 6."
+        },
+        "inlineHoverControls": {
+          "$ref": "#/definitions/boolean",
+          "description": "Show hover controls, such as the Sound widget's volume slider, inside the widget, which widens and moves its neighbors, instead of in a tooltip under it. Disabled by default."
+        },
+        "animationDuration": {
+          "$ref": "#/definitions/number",
+          "description": "Seconds that widget and layout animations last. Omit to use the motion's."
+        },
+        "notchWidth": {
+          "$ref": "#/definitions/number"
+        },
+        "notchSpacing": {
+          "$ref": "#/definitions/number"
+        },
+        "fillNotch": {
+          "$ref": "#/definitions/boolean",
+          "description": "Paint the notch black behind the widgets, so screen shares and screenshots, which leave the notch out, show the bar as the display does. Disabled by default."
+        },
+        "style": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/style"
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "divider": {
+          "anyOf": [
+            { "$ref": "#/definitions/style" },
+            { "$ref": "#/definitions/reference" },
+            { "type": "null" }
+          ],
+          "description": "A line the bar draws between two widgets or groups side by side. It shows while it has a background, which sets its color; its width is 1 and its height 16 unless set, and cornerRadius and opacity apply too."
+        },
+        "appearance": {
+          "anyOf": [
+            {
+              "enum": [
+                "light",
+                "dark"
+              ]
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Shows the bar and its popups in the light or dark appearance. Omit to follow the system."
+        },
+        "followsWallpaper": {
+          "$ref": "#/definitions/boolean",
+          "description": "Without an appearance, show the bar on each display in the light or dark look macOS gives that display's menu bar, which follows its wallpaper. StableBar learns a display's look when its menu bar becomes active and keeps it; until then the bar follows the system. Popups keep the system appearance. Disabled by default."
+        },
+        "textFollowsBackground": {
+          "$ref": "#/definitions/boolean",
+          "description": "Draw a widget's text and symbols in the other appearance's colors when the bar's own read below 3:1 on what is behind them, and the other's read better: the widget's background, its group's, the bar's, or the wallpaper, as light or dark as the display's menu bar. Disabled by default."
+        }
+      }
+    },
+    "conditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "appearance": {
+          "anyOf": [
+            {
+              "enum": [
+                "light",
+                "dark"
+              ]
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "onBattery": {
+          "$ref": "#/definitions/boolean"
+        },
+        "displayCount": {
+          "$ref": "#/definitions/number"
+        },
+        "externalDisplay": {
+          "$ref": "#/definitions/boolean"
+        },
+        "display": {
+          "$ref": "#/definitions/string",
+          "description": "Name of a screen that must be connected, as System Settings → Displays shows it."
+        },
+        "wifi": {
+          "$ref": "#/definitions/string",
+          "description": "Name of the Wi-Fi network. StableBar reads it only with Location access, which the wifi provider asks for."
+        },
+        "camera": {
+          "$ref": "#/definitions/boolean",
+          "description": "Whether an app uses a camera."
+        },
+        "microphone": {
+          "$ref": "#/definitions/boolean",
+          "description": "Whether an app records from the microphone."
+        },
+        "app": {
+          "$ref": "#/definitions/string",
+          "description": "Bundle identifier of the focused app."
+        },
+        "apps": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "description": "Bundle identifiers of apps, any of which focused matches. Use app for one app: releases before apps read it."
+        },
+        "theme": {
+          "$ref": "#/definitions/string",
+          "description": "ID of the theme the bar is drawn with, at any version: built-in for a bar without a theme or with its theme turned off."
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/definitions/string"
+        },
+        "enabled": {
+          "$ref": "#/definitions/boolean"
+        },
+        "when": {
+          "$ref": "#/definitions/conditions"
+        },
+        "configuration": {
+          "$ref": "#/definitions/configuration"
+        }
+      }
+    },
+    "packageSelection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/string"
+        },
+        "version": {
+          "$ref": "#/definitions/string"
+        },
+        "enabled": {
+          "$ref": "#/definitions/boolean"
+        },
+        "settings": {
+          "type": ["object", "null"]
+        }
+      }
+    },
+    "packageSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "url"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://[^/?#@]+(/[^?#]*)?$"
+        }
+      }
+    },
+    "screen": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bar": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "height": {
+              "$ref": "#/definitions/bar/properties/height"
+            },
+            "position": {
+              "$ref": "#/definitions/bar/properties/position"
+            },
+            "offset": {
+              "$ref": "#/definitions/bar/properties/offset"
+            },
+            "belowMenuBar": {
+              "$ref": "#/definitions/bar/properties/belowMenuBar"
+            },
+            "showOnFullScreen": {
+              "$ref": "#/definitions/bar/properties/showOnFullScreen"
+            },
+            "margin": {
+              "$ref": "#/definitions/bar/properties/margin"
+            },
+            "marginHorizontal": {
+              "$ref": "#/definitions/bar/properties/marginHorizontal"
+            },
+            "marginVertical": {
+              "$ref": "#/definitions/bar/properties/marginVertical"
+            },
+            "inset": {
+              "$ref": "#/definitions/bar/properties/inset"
+            },
+            "spacing": {
+              "$ref": "#/definitions/bar/properties/spacing"
+            },
+            "background": {
+              "$ref": "#/definitions/bar/properties/background"
+            },
+            "notchWidth": {
+              "$ref": "#/definitions/bar/properties/notchWidth"
+            },
+            "notchSpacing": {
+              "$ref": "#/definitions/bar/properties/notchSpacing"
+            },
+            "fillNotch": {
+              "$ref": "#/definitions/bar/properties/fillNotch"
+            },
+            "style": {
+              "$ref": "#/definitions/bar/properties/style"
+            },
+            "divider": {
+              "$ref": "#/definitions/bar/properties/divider"
+            },
+            "glass": {
+              "$ref": "#/definitions/bar/properties/glass"
+            },
+            "flow": {
+              "$ref": "#/definitions/bar/properties/flow"
+            },
+            "appearance": {
+              "$ref": "#/definitions/bar/properties/appearance"
+            },
+            "followsWallpaper": {
+              "$ref": "#/definitions/bar/properties/followsWallpaper"
+            },
+            "textFollowsBackground": {
+              "$ref": "#/definitions/bar/properties/textFollowsBackground"
+            },
+            "motion": {
+              "$ref": "#/definitions/bar/properties/motion"
+            },
+            "popupTransition": {
+              "$ref": "#/definitions/bar/properties/popupTransition"
+            },
+            "morphPopups": {
+              "$ref": "#/definitions/bar/properties/morphPopups"
+            },
+            "popupOffset": {
+              "$ref": "#/definitions/bar/properties/popupOffset"
+            }
+          },
+          "description": "Bar settings that replace the shared ones on this kind of screen."
+        },
+        "layout": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "left",
+              "notchLeft",
+              "center",
+              "notchRight",
+              "right"
+            ]
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": "Widget IDs by position, in order. Unlisted widgets follow in their own position."
+        },
+        "theme": {
+          "$ref": "#/definitions/packageSelection",
+          "description": "Theme for this kind of screen instead of the shared one."
+        },
+        "tokens": {
+          "type": "object",
+          "description": "Token values for this kind of screen, merged over the shared ones."
+        },
+        "defaults": {
+          "$ref": "#/definitions/style",
+          "description": "Widget styles for this kind of screen, merged over the shared defaults."
+        },
+        "popupDefaults": {
+          "$ref": "#/definitions/style",
+          "description": "Popup styles for this kind of screen, merged over the shared popupDefaults."
+        },
+        "groupDefaults": {
+          "$ref": "#/definitions/style",
+          "description": "Group styles for this kind of screen, merged over the shared groupDefaults."
+        },
+        "roles": {
+          "$ref": "#/properties/roles",
+          "description": "Presentation role styles for this kind of screen, merged over the shared ones."
+        },
+        "workspaceDefaults": {
+          "$ref": "#/properties/workspaceDefaults",
+          "description": "Workspace look for this kind of screen, merged over the shared one."
+        },
+        "modeAliases": {
+          "$ref": "#/properties/modeAliases",
+          "description": "AeroSpace mode names for this kind of screen, merged over the shared ones."
+        }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "When the Sound details' mixer ducks some apps under others, and which apps keep their last seconds in memory for a replay. Both need System Audio Recording.",
+      "properties": {
+        "ducking": {
+          "$ref": "#/definitions/ducking"
+        },
+        "rewind": {
+          "$ref": "#/definitions/rewind"
+        }
+      }
+    },
+    "ducking": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Lowers apps such as music players while the microphone is in use or a call app plays, then fades them back.",
+      "properties": {
+        "enabled": {
+          "$ref": "#/definitions/boolean",
+          "description": "Duck automatically. Off by default; Autopilot, the palette and the contextual HUD can still duck on demand."
+        },
+        "level": {
+          "anyOf": [{"type": "number", "minimum": 0, "maximum": 1}, {"$ref": "#/definitions/reference"}, {"type": "null"}],
+          "description": "The volume ducked apps play at, from 0 to 1. Defaults to 0.15."
+        },
+        "fade": {
+          "anyOf": [{"type": "number", "minimum": 0, "maximum": 10}, {"$ref": "#/definitions/reference"}, {"type": "null"}],
+          "description": "Seconds the fade down and back up takes, from 0 to 10. Defaults to 0.4."
+        },
+        "hold": {
+          "anyOf": [{"type": "number", "minimum": 0, "maximum": 60}, {"$ref": "#/definitions/reference"}, {"type": "null"}],
+          "description": "Seconds to wait after the reason ends before fading back up, from 0 to 60. Defaults to 1.5."
+        },
+        "microphone": {
+          "$ref": "#/definitions/boolean",
+          "description": "Duck while an app uses the microphone. Defaults to true."
+        },
+        "priorityApps": {
+          "$ref": "#/definitions/strings",
+          "description": "Bundle IDs of apps whose sound ducks the others while they play. Defaults to common call apps."
+        },
+        "apps": {
+          "$ref": "#/definitions/strings",
+          "description": "Bundle IDs of the apps ducking lowers. Defaults to common music apps."
+        }
+      }
+    },
+    "rewind": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Apps that keep their last seconds of sound in memory, never on disk, so the Sound details can play them again.",
+      "properties": {
+        "apps": {
+          "$ref": "#/definitions/strings",
+          "description": "Bundle IDs of apps that keep their sound. The Sound details can turn it on for others."
+        },
+        "seconds": {
+          "anyOf": [{"type": "number", "minimum": 1, "maximum": 30}, {"$ref": "#/definitions/reference"}, {"type": "null"}],
+          "description": "Seconds each app keeps, from 1 to 30. Defaults to 30."
+        }
+      }
+    },
+    "dock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "app"
+      ],
+      "properties": {
+        "app": {
+          "type": "string",
+          "description": "The app's bundle ID, such as com.apple.Notes, or the path of its .app."
+        },
+        "width": {
+          "anyOf": [{"type": "number", "minimum": 200, "maximum": 10000}, {"$ref": "#/definitions/reference"}, {"type": "null"}],
+          "description": "The window's width in points, 200 to 10000. Without it, 900 points or the screen's width."
+        },
+        "height": {
+          "anyOf": [{"type": "number", "minimum": 200, "maximum": 10000}, {"$ref": "#/definitions/reference"}, {"type": "null"}],
+          "description": "The window's height in points, 200 to 10000. Without it, 60% of the screen."
+        },
+        "autoTuck": {
+          "$ref": "#/definitions/boolean",
+          "description": "Tuck the window away once another app comes to the front. Defaults to true."
+        },
+        "tuckOnEscape": {
+          "$ref": "#/definitions/boolean",
+          "description": "Tuck the window away on Escape. Defaults to false, since apps such as Terminal use Escape."
+        },
+        "placement": {
+          "anyOf": [
+            {
+              "enum": [
+                "pill",
+                "center"
+              ]
+            },
+            {
+              "$ref": "#/definitions/reference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Under the app's icon (pill), or centered under the bar. Defaults to pill."
+        }
+      }
+    },
+    "commandPalette": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The command palette, which searches the menus of the app in front, apps, windows, docked apps, toggles, sound actions, popups, Autopilot reflexes, files, system commands, agents and your own commands and snippets.",
+      "properties": {
+        "enabled": {
+          "$ref": "#/definitions/boolean",
+          "description": "Turns the palette on. When omitted, it's on only if hotkey or doublePress is set."
+        },
+        "hotkey": {
+          "$ref": "#/definitions/string",
+          "description": "A shortcut that opens the palette anywhere, such as cmd+shift+space or ctrl+opt+p. A key other than F1 to F12 needs cmd, ctrl or opt."
+        },
+        "doublePress": {
+          "$ref": "#/definitions/string",
+          "description": "A modifier key pressed twice on its own that opens the palette too: cmd, opt, ctrl, shift or fn, with left or right before any but fn for one side, such as right cmd. Needs Accessibility access."
+        },
+        "sources": {
+          "type": "array",
+          "uniqueItems": true,
+          "description": "Where the palette's commands come from. Omitted, all of them.",
+          "items": {
+            "enum": [
+              "menus",
+              "menuBarItems",
+              "windows",
+              "apps",
+              "dockedApps",
+              "toggles",
+              "audio",
+              "popups",
+              "reflexes",
+              "stableBar",
+              "files",
+              "system",
+              "agents"
+            ]
+          }
+        },
+        "limit": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 500
+            },
+            {
+              "$ref": "#/definitions/reference"
+            }
+          ],
+          "description": "The most results the palette lists. 60 when omitted."
+        },
+        "suggestions": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 20
+            },
+            {
+              "$ref": "#/definitions/reference"
+            }
+          ],
+          "description": "How many of the commands you run often and lately the palette lists under Suggestions before you type, after your favorites. 0 lists none. 8 when omitted."
+        },
+        "keepSearch": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 600
+            },
+            {
+              "$ref": "#/definitions/reference"
+            }
+          ],
+          "description": "How many seconds after it closes the palette opens again on your last search, selected, so typing replaces it and Return runs it again. 0 always opens on an empty search. 60 when omitted."
+        },
+        "webSearch": {
+          "enum": [
+            "google",
+            "duckduckgo",
+            "bing",
+            "brave",
+            "kagi",
+            "ecosia",
+            "none"
+          ],
+          "description": "The web search the palette offers for any search while none of your commands is a fallback, or none. google when omitted."
+        },
+        "clipboard": {
+          "$ref": "#/definitions/clipboardHistory"
+        },
+        "commands": {
+          "type": "array",
+          "description": "Your own commands, which the palette lists with the rest.",
+          "items": {
+            "$ref": "#/definitions/paletteCommand"
+          }
+        },
+        "snippets": {
+          "type": "array",
+          "description": "Text the palette pastes into the app in front, found by its name.",
+          "items": {
+            "$ref": "#/definitions/paletteSnippet"
+          }
+        },
+        "expandSnippets": {
+          "$ref": "#/definitions/boolean",
+          "description": "Pastes a snippet in place of its keyword as you type it in any app. Needs Accessibility access. Off when omitted."
+        },
+        "aliases": {
+          "type": "object",
+          "description": "Words that find a command first, each naming the command's id, such as \"vs\": \"app:com.microsoft.VSCode\". Followed by a space, an alias starts typing what a command asks for.",
+          "additionalProperties": {
+            "$ref": "#/definitions/string"
+          }
+        },
+        "favorites": {
+          "type": "array",
+          "uniqueItems": true,
+          "description": "The ids of the commands listed first before anything is typed.",
+          "items": {
+            "$ref": "#/definitions/string"
+          }
+        },
+        "hotkeys": {
+          "type": "object",
+          "description": "Shortcuts that run a command from any app without opening the palette, by the command's id, such as \"app:com.apple.Safari\": \"ctrl+opt+s\".",
+          "additionalProperties": {
+            "$ref": "#/definitions/string"
+          }
+        }
+      }
+    },
+    "paletteCommand": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A command of your own. It runs a shell command, opens a url, or opens a file, folder or app, one of the three. {query} in it asks for text before it runs, and {selection} stands for the text selected in the app in front. Its id is script: and its title.",
+      "required": [
+        "title"
+      ],
+      "oneOf": [
+        { "required": ["command"], "properties": { "command": { "type": "string" } } },
+        { "required": ["url"], "properties": { "url": { "type": "string" } } },
+        { "required": ["open"], "properties": { "open": { "type": "string" } } }
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/definitions/string"
+        },
+        "command": {
+          "$ref": "#/definitions/string",
+          "description": "A shell command, run like a widget's, such as open -a Terminal ~/Projects."
+        },
+        "url": {
+          "$ref": "#/definitions/string",
+          "description": "An address to open, such as https://github.com/search?q={query}."
+        },
+        "open": {
+          "$ref": "#/definitions/string",
+          "description": "The path of a file, folder or app to open, such as ~/Downloads."
+        },
+        "symbol": {
+          "$ref": "#/definitions/string",
+          "description": "An SF Symbol shown beside it."
+        },
+        "keywords": {
+          "type": "array",
+          "description": "More words it's found by.",
+          "items": {
+            "$ref": "#/definitions/string"
+          }
+        },
+        "fallback": {
+          "$ref": "#/definitions/boolean",
+          "description": "Offers it below the results of any search, which it then runs with as {query}."
+        }
+      }
+    },
+    "paletteSnippet": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Text the palette pastes. {date}, {time}, {datetime}, {clipboard} and {cursor} in it are filled in as it's pasted. Its id is snippet: and its name.",
+      "required": [
+        "name",
+        "text"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/definitions/string"
+        },
+        "text": {
+          "$ref": "#/definitions/string"
+        },
+        "keyword": {
+          "$ref": "#/definitions/string",
+          "description": "A word, such as ;addr, that the snippet takes the place of as you type it, when expandSnippets is on."
+        }
+      }
+    },
+    "clipboardHistory": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The clipboard history, which the palette lists from its own shortcut or double press. It keeps text and images, in memory unless persist is on, and leaves out what password managers copy or mark as secret and what is copied while macOS's secure input is on.",
+      "properties": {
+        "enabled": {
+          "$ref": "#/definitions/boolean",
+          "description": "Whether StableBar keeps what you copy. Off when omitted."
+        },
+        "hotkey": {
+          "$ref": "#/definitions/string",
+          "description": "A shortcut that opens the clipboard history anywhere, such as cmd+shift+v. A key other than F1 to F12 needs cmd, ctrl or opt."
+        },
+        "doublePress": {
+          "$ref": "#/definitions/string",
+          "description": "A modifier key pressed twice on its own that opens the clipboard history: cmd, opt, ctrl, shift or fn, with left or right before any but fn for one side, such as right opt. Needs Accessibility access."
+        },
+        "limit": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 500
+            },
+            {
+              "$ref": "#/definitions/reference"
+            }
+          ],
+          "description": "The most copies it keeps. 50 when omitted."
+        },
+        "hours": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 168
+            },
+            {
+              "$ref": "#/definitions/reference"
+            }
+          ],
+          "description": "How long it keeps a copy, in hours. 24 when omitted."
+        },
+        "ignoreApps": {
+          "type": "array",
+          "uniqueItems": true,
+          "description": "Bundle identifiers of apps whose copies it leaves out, besides the password managers it always leaves out.",
+          "items": {
+            "$ref": "#/definitions/string"
+          }
+        },
+        "persist": {
+          "$ref": "#/definitions/boolean",
+          "description": "Keeps the history on disk, readable only by you, so it lasts across restarts and when the screen locks. Off when omitted, which keeps it in memory and forgets it when the screen locks."
+        }
+      }
+    },
+    "contextualHUD": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The strips the contextual HUD widget shows for the app in front: your rules first, then the presets'.",
+      "properties": {
+        "presets": {
+          "type": "array",
+          "uniqueItems": true,
+          "description": "Built-in strips: call for call apps, browser for browsers, editor for editors and developer tools. Omitted, all three.",
+          "items": {
+            "enum": [
+              "call",
+              "browser",
+              "editor"
+            ]
+          }
+        },
+        "settle": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            {
+              "$ref": "#/definitions/reference"
+            }
+          ],
+          "description": "Seconds an app stays in front before its strip shows. 0.3 when omitted."
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/hudRule"
+          }
+        }
+      }
+    },
+    "hudRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "items"
+      ],
+      "anyOf": [
+        { "required": ["apps"], "properties": { "apps": { "type": "array", "minItems": 1 } } },
+        { "required": ["categories"], "properties": { "categories": { "type": "array", "minItems": 1 } } }
+      ],
+      "description": "A strip for apps by bundle identifier, with * at the end for any that begins so, or by App Store category, such as developer-tools.",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/string"
+        },
+        "title": {
+          "$ref": "#/definitions/string"
+        },
+        "apps": {
+          "$ref": "#/definitions/strings"
+        },
+        "categories": {
+          "$ref": "#/definitions/strings"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "anyOf": [
+              {
+                "enum": [
+                  "privacy",
+                  "onAir",
+                  "micMute",
+                  "cameraMirror",
+                  "replay",
+                  "appMute",
+                  "appVolume",
+                  "appBoost",
+                  "duck",
+                  "palette",
+                  "tuckDocked",
+                  "micLevel",
+                  "git",
+                  "ci",
+                  "cleanURL",
+                  "pip",
+                  "meeting"
+                ]
+              },
+              {
+                "$ref": "#/definitions/hudItem"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "hudItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title"
+      ],
+      "oneOf": [
+        { "required": ["command"], "properties": { "command": { "type": "string" } } },
+        { "required": ["menu"], "properties": { "menu": { "type": "string" } } }
+      ],
+      "description": "A button of your own: it runs command, or presses menu, a menu item of the app in front such as File › Export….",
+      "properties": {
+        "title": {
+          "$ref": "#/definitions/string"
+        },
+        "symbol": {
+          "$ref": "#/definitions/string"
+        },
+        "command": {
+          "$ref": "#/definitions/string"
+        },
+        "menu": {
+          "$ref": "#/definitions/string"
+        }
+      }
+    },
+    "dropZone": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Dragging files, images, links or text from another app to the bar opens an overlay of drop targets under it.",
+      "properties": {
+        "enabled": {
+          "$ref": "#/definitions/boolean",
+          "description": "Whether the overlay opens. Docked app and Shelf pills take drops either way. Off when omitted."
+        },
+        "targets": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "The overlay's slots in order: shelf, copy, image, share, airDrop, removeBackground, reducePDF, extractText, compressVideo and zip, or scripts of your own. Only targets matching the dragged payload are shown.",
+          "items": {
+            "anyOf": [
+              {
+                "enum": [
+                  "shelf",
+                  "copy",
+                  "image",
+                  "share",
+                  "airDrop",
+                  "removeBackground",
+                  "reducePDF",
+                  "extractText",
+                  "compressVideo",
+                  "zip"
+                ]
+              },
+              {
+                "$ref": "#/definitions/dropScript"
+              }
+            ]
+          }
+        },
+        "image": {
+          "$ref": "#/definitions/dropImage"
+        },
+        "shelf": {
+          "$ref": "#/definitions/dropShelf"
+        }
+      }
+    },
+    "dropShelf": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Shelf behavior and defaults for built-in PDF and video actions.",
+      "properties": {
+        "pdfQuality": {
+          "enum": [
+            "light",
+            "balanced",
+            "small"
+          ],
+          "description": "Default preset for Reduce PDF Size. balanced when omitted."
+        },
+        "videoPreset": {
+          "enum": [
+            "hd1080",
+            "hd720",
+            "hevc"
+          ],
+          "description": "Default preset for Compress Video. hd1080 when omitted."
+        },
+        "autoCatchScreenshots": {
+          "$ref": "#/definitions/boolean",
+          "description": "Whether new macOS screenshots are added to the shelf automatically. Off when omitted."
+        },
+        "persistPinned": {
+          "$ref": "#/definitions/boolean",
+          "description": "Whether pinned shelf items persist across restarts. On when omitted."
+        },
+        "autoRemoveAfterDrag": {
+          "$ref": "#/definitions/boolean",
+          "description": "Whether unpinned items are removed after dragging them out of the shelf. Off when omitted."
+        }
+      }
+    },
+    "dropScript": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "command"
+      ],
+      "description": "A drop target that runs command with the dropped files' paths as its arguments (\"$@\") and in STABLEBAR_DROP_FILES, and dropped text or links in STABLEBAR_DROP_TEXT.",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/string"
+        },
+        "title": {
+          "$ref": "#/definitions/string"
+        },
+        "symbol": {
+          "$ref": "#/definitions/string"
+        },
+        "command": {
+          "$ref": "#/definitions/string"
+        },
+        "types": {
+          "$ref": "#/definitions/strings",
+          "description": "Uniform type identifiers the files conform to, such as public.image."
+        },
+        "extensions": {
+          "$ref": "#/definitions/strings",
+          "description": "File extensions it takes, such as pdf."
+        }
+      }
+    },
+    "dropImage": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What the image target makes of a dropped image. It always leaves out the metadata, such as EXIF and GPS.",
+      "properties": {
+        "format": {
+          "enum": [
+            "png",
+            "jpeg",
+            "webp",
+            "heic"
+          ],
+          "description": "jpeg when omitted. WebP and HEIC need a macOS that writes them."
+        },
+        "quality": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1
+            },
+            {
+              "$ref": "#/definitions/reference"
+            }
+          ]
+        },
+        "maxSize": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 16,
+              "maximum": 20000
+            },
+            {
+              "$ref": "#/definitions/reference"
+            }
+          ],
+          "description": "The longest side in pixels; larger images shrink to it."
+        }
+      }
+    },
+    "later": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The Later widget: what the bar shows ahead of time, what happens when something is due, the times that words such as tomorrow and tonight mean, how long its history goes back, and Apple Intelligence.",
+      "properties": {
+        "shows": {
+          "anyOf": [
+            {
+              "enum": ["timer", "next", "icon"]
+            },
+            { "$ref": "#/definitions/reference" },
+            { "type": "null" }
+          ],
+          "description": "What the bar shows until something is due: the next timer, the next timer or reminder, or only the icon. timer when omitted."
+        },
+        "sounds": {
+          "$ref": "#/definitions/boolean",
+          "description": "Whether the bar plays a sound when something is due. On when omitted."
+        },
+        "openPopup": {
+          "$ref": "#/definitions/boolean",
+          "description": "Whether the popup opens when something is due, leaving the keyboard with the app you type in. On when omitted."
+        },
+        "snooze": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1440
+            },
+            { "$ref": "#/definitions/reference" },
+            { "type": "null" }
+          ],
+          "description": "How many minutes the snooze button puts off what's due. 15 when omitted."
+        },
+        "timer": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1440
+            },
+            { "$ref": "#/definitions/reference" },
+            { "type": "null" }
+          ],
+          "description": "The minutes a timer set with the Timer button starts at. 25 when omitted."
+        },
+        "morning": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^([01]?[0-9]|2[0-3]):(00|15|30|45)$"
+            },
+            { "$ref": "#/definitions/reference" },
+            { "type": "null" }
+          ],
+          "description": "The time a day without one means, and morning. 09:00 when omitted."
+        },
+        "afternoon": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^([01]?[0-9]|2[0-3]):(00|15|30|45)$"
+            },
+            { "$ref": "#/definitions/reference" },
+            { "type": "null" }
+          ],
+          "description": "The time afternoon means. 14:00 when omitted."
+        },
+        "evening": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^([01]?[0-9]|2[0-3]):(00|15|30|45)$"
+            },
+            { "$ref": "#/definitions/reference" },
+            { "type": "null" }
+          ],
+          "description": "The time evening and tonight mean. 19:00 when omitted."
+        },
+        "historyDays": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3650
+            },
+            { "$ref": "#/definitions/reference" },
+            { "type": "null" }
+          ],
+          "description": "How many days what's done stays in the history; 0 keeps none. 30 when omitted."
+        },
+        "appleIntelligence": {
+          "$ref": "#/definitions/boolean",
+          "description": "Whether Apple's on-device model reads what you type. Needs macOS 26 and Apple Intelligence; nothing leaves the Mac. On when omitted."
+        }
+      }
+    },
+    "agents": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The Agents widget: the shortcut that opens its popup, its sounds, whether its popup opens by itself, how the popup lists sessions, and when finished ones leave. Coding agents report to it through hooks that Settings › Labs › Coding agents connects.",
+      "properties": {
+        "hotkey": {
+          "$ref": "#/definitions/string",
+          "description": "A shortcut that opens the Agents widget's popup anywhere, such as ctrl+shift+a. A key other than F1 to F12 needs cmd, ctrl or opt."
+        },
+        "sounds": {
+          "$ref": "#/definitions/boolean",
+          "description": "Whether the bar plays a sound when a session needs you, finishes or fails. On when omitted."
+        },
+        "openPopup": {
+          "$ref": "#/definitions/boolean",
+          "description": "Whether the Agents widget's popup opens when a session needs you, finishes or fails, leaving the keyboard with the app you type in. Off when omitted."
+        },
+        "groupByProject": {
+          "$ref": "#/definitions/boolean",
+          "description": "Whether the popup lists sessions under their project, the folder of their repository. Off when omitted."
+        },
+        "showSource": {
+          "$ref": "#/definitions/boolean",
+          "description": "Whether the popup shows each session's agent and the app it runs in, such as Claude Code in Terminal. Off when omitted."
+        },
+        "clearFinishedAfter": {
+          "type": ["number", "null"],
+          "exclusiveMinimum": 0,
+          "description": "Seconds a finished session stays on the bar and in the popup. Without it, a finished session stays until its agent quits or works again."
+        }
+      }
+    },
+    "autopilot": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Reflexes that change the Mac while something holds, such as a call, and put everything back after.",
+      "properties": {
+        "enabled": {
+          "$ref": "#/definitions/boolean",
+          "description": "Turns every reflex off when false. Default true."
+        },
+        "presets": {
+          "type": "array",
+          "uniqueItems": true,
+          "description": "Built-in reflexes to use. A reflex of your own with a preset's id replaces it.",
+          "items": {
+            "enum": [
+              "inCall",
+              "screenShield",
+              "desk",
+              "portable"
+            ]
+          }
+        },
+        "reflexes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/reflex"
+          }
+        }
+      }
+    },
+    "reflex": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "when",
+        "actions"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(?!-)\\s*\\S",
+          "description": "Not blank, and not starting with -, which the command line takes for an option."
+        },
+        "name": {
+          "$ref": "#/definitions/string"
+        },
+        "enabled": {
+          "$ref": "#/definitions/boolean",
+          "description": "When false, the triggers don't run the reflex, but you can still run it by hand. Default true."
+        },
+        "priority": {
+          "anyOf": [{"type": "integer"}, {"$ref": "#/definitions/reference"}, {"type": "null"}],
+          "description": "Where two running reflexes change the same thing, the higher wins. Default 0."
+        },
+        "when": {
+          "$ref": "#/definitions/reflexTriggers"
+        },
+        "match": {
+          "enum": [
+            "all",
+            "any"
+          ],
+          "description": "Whether every trigger or any must hold. Default all."
+        },
+        "actions": {
+          "$ref": "#/definitions/reflexActions"
+        }
+      }
+    },
+    "reflexTriggers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "micActive": {
+          "$ref": "#/definitions/boolean"
+        },
+        "cameraActive": {
+          "$ref": "#/definitions/boolean"
+        },
+        "callActive": {
+          "$ref": "#/definitions/boolean",
+          "description": "A call app runs while the microphone or camera is in use."
+        },
+        "screenSharing": {
+          "$ref": "#/definitions/boolean",
+          "description": "Set with StableBar --sharing on or the command palette."
+        },
+        "onBattery": {
+          "$ref": "#/definitions/boolean"
+        },
+        "externalDisplayConnected": {
+          "$ref": "#/definitions/boolean"
+        },
+        "wifiSSID": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/string"
+          }
+        },
+        "frontApp": {
+          "type": "array",
+          "description": "Bundle identifiers, with * at the end for any that begins so.",
+          "items": {
+            "$ref": "#/definitions/string"
+          }
+        },
+        "meetingInProgress": {
+          "$ref": "#/definitions/boolean",
+          "description": "An event with attendees or a link to join is on now; needs calendar access."
+        },
+        "manual": {
+          "$ref": "#/definitions/boolean",
+          "description": "Runs only when turned on by hand."
+        }
+      }
+    },
+    "reflexActions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pauseMedia": {
+          "$ref": "#/definitions/boolean"
+        },
+        "duck": {
+          "$ref": "#/definitions/boolean"
+        },
+        "muteApps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/string"
+          }
+        },
+        "rewind": {
+          "type": "array",
+          "description": "Apps whose last seconds to keep, callApp for the call app.",
+          "items": {
+            "$ref": "#/definitions/string"
+          }
+        },
+        "clearRewind": {
+          "$ref": "#/definitions/boolean"
+        },
+        "keepAwake": {
+          "$ref": "#/definitions/boolean"
+        },
+        "hideDesktopIcons": {
+          "$ref": "#/definitions/boolean"
+        },
+        "hud": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "enum": [
+                  "privacy",
+                  "onAir",
+                  "micMute",
+                  "cameraMirror",
+                  "micLevel",
+                  "replay",
+                  "appMute",
+                  "appVolume",
+                  "appBoost",
+                  "duck",
+                  "palette",
+                  "tuckDocked",
+                  "git",
+                  "ci",
+                  "cleanURL",
+                  "pip",
+                  "meeting"
+                ]
+              },
+              {
+                "$ref": "#/definitions/hudItem"
+              }
+            ]
+          }
+        },
+        "profile": {
+          "$ref": "#/definitions/string",
+          "description": "A profile that exists, which applies while the reflex runs."
+        },
+        "hideWidgets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/string"
+          }
+        },
+        "tuckDocked": {
+          "$ref": "#/definitions/boolean"
+        },
+        "maskShelf": {
+          "$ref": "#/definitions/boolean"
+        },
+        "audioOutput": {
+          "$ref": "#/definitions/string"
+        },
+        "brightness": {
+          "anyOf": [{"type": "number", "minimum": 0, "maximum": 1}, {"$ref": "#/definitions/reference"}, {"type": "null"}],
+          "description": "The built-in display's brightness, from 0 to 1."
+        },
+        "command": {
+          "$ref": "#/definitions/string"
+        },
+        "revertCommand": {
+          "$ref": "#/definitions/string"
+        }
+      }
+    },
+    "configuration": {
+      "$ref": "#"
+    }
+  }
+}

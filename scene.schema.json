@@ -1,0 +1,702 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "StableBar scene",
+  "description": "One screen that StableBar --render-scenes draws offscreen. A scene runs nothing: its outputs, history and workspaces replace every command, provider and window manager.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["configuration", "draw"],
+  "if": { "required": ["dropZone"], "properties": { "dropZone": { "required": ["approach"] } } },
+  "then": { "properties": { "draw": { "const": "bar" } }, "not": { "required": ["widget"] } },
+  "properties": {
+    "$schema": { "type": "string" },
+    "configuration": {
+      "description": "A StableBar configuration, or the path of one relative to this file.",
+      "oneOf": [{ "type": "object" }, { "type": "string" }]
+    },
+    "packages": {
+      "description": "Package folders, relative to this file, installed as --install-package installs them. Packages are read from beside the configuration, so a scene with packages gives its configuration inline, and it's written to the scene's work folder. With barLink or shareLink, they're installed from the Store, and with barLink the Store lists them.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "packageOrigins": {
+      "description": "Why packages, by their path in packages, were installed from no source, as Settings and the Store show it: saved with Save as Theme, from a theme link, or the look of a bar link. The others came from a folder.",
+      "type": "object",
+      "additionalProperties": { "enum": ["saved", "themeLink", "barLink"] }
+    },
+    "storeIndex": {
+      "description": "Entries the Store lists, as if it had downloaded its index. None by default; the Store's index is never downloaded. A package in packages that it lists counts as installed from the Store. The others' archives aren't downloaded, so the wall shows their symbols in place of pictures.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "version", "archive", "sha256"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "version": { "type": "string" },
+          "kind": { "enum": ["widgets", "theme"] },
+          "description": { "type": "string" },
+          "author": { "type": "string" },
+          "category": { "type": "string" },
+          "symbol": { "type": "string" },
+          "minimumVersion": { "type": "string" },
+          "source": { "description": "The package's code repository.", "type": "string" },
+          "archive": { "type": "string" },
+          "sha256": { "type": "string" }
+        }
+      }
+    },
+    "outputs": {
+      "description": "Script outputs by widget id or provider name: an object as a script prints it, or plain text. A provider no widget shows, such as the microphone or nowPlaying behind the Sound details, takes the output under its name.",
+      "type": "object",
+      "additionalProperties": { "type": ["object", "string"] }
+    },
+    "errors": {
+      "description": "What each script widget, by id, has failed with since it printed its output 14 minutes ago.",
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "history": {
+      "description": "Graph samples by widget id or provider name.",
+      "type": "object",
+      "additionalProperties": { "type": "array", "items": { "type": "number" } }
+    },
+    "workspacePreview": {
+      "description": "With `bar` and `widget` naming a Workspaces widget: the workspace whose window preview the bar shows open under the widget. A scene captures nothing, so the windows in captured show a stand-in window of their size; the others show their app's icon, as a window StableBar can't capture does.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["workspace"],
+      "properties": {
+        "workspace": {"type": "string", "description": "The workspace's name, as in workspaces."},
+        "captured": {
+          "type": "object",
+          "description": "The windows that show a stand-in capture, by window-id, each with its width and height in points.",
+          "propertyNames": {"pattern": "^[0-9]+$"},
+          "additionalProperties": {"type": "array", "items": {"type": "number", "exclusiveMinimum": 0}, "minItems": 2, "maxItems": 2}
+        },
+        "hovered": {"type": "integer", "description": "The window-id of the tile under the pointer, which lifts and shows its title and buttons."}
+      }
+    },
+    "dock": {
+      "description": "The docked apps that are open and whose window is out or coming out, by bundle ID, a window dragged toward them, and an icon dragged out.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "open": {"type": "array", "items": {"type": "string"}, "description": "Docked apps that are open, with their window tucked away."},
+        "revealed": {"type": "array", "items": {"type": "string"}, "description": "Docked apps whose window is out."},
+        "revealing": {"type": "array", "items": {"type": "string"}, "description": "Docked apps still launching or coming out, after a click."},
+        "dragging": {"type": "boolean", "description": "Another app's window is being dragged toward the docked apps."},
+        "hovered": {"type": "string", "description": "The dockedApp widget under the dragged window's pointer, by widget ID."},
+        "justDocked": {"type": "string", "description": "The entry ID, widget/app, of an app just docked, which its icon greets."},
+        "pulled": {
+          "description": "A docked app's icon dragged out of its station: x and y points from where the drag began, and whether it has torn loose.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["entry"],
+          "properties": {
+            "entry": {"type": "string", "description": "The entry ID, widget/app, of the app whose icon is dragged."},
+            "x": {"type": "number"},
+            "y": {"type": "number"},
+            "torn": {"type": "boolean"}
+          }
+        }
+      }
+    },
+    "mixer": {
+      "description": "The Sound details' mixer, as on a Mac where these regular apps talk to CoreAudio, with System Audio Recording allowed.",
+      "type": "object",
+      "required": ["apps", "outputs"],
+      "additionalProperties": false,
+      "properties": {
+        "apps": {
+          "description": "The apps, each with its own volume, boost, leveling, mute and output device UID when it has one, and whether it plays now.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "volume": { "type": "number", "minimum": 0, "maximum": 1 },
+              "muted": { "type": "boolean" },
+              "output": { "type": "string" },
+              "boost": { "type": "number", "minimum": 1, "maximum": 3 },
+              "normalize": { "description": "Whether it levels its loudness.", "type": "boolean" },
+              "playing": { "type": "boolean" },
+              "rewind": { "description": "The seconds its rewind buffer holds, which turns rewind on for it.", "type": "number", "minimum": 0, "maximum": 30 },
+              "autoMuted": { "description": "Whether Autopilot mutes it for now, as a reflex does.", "type": "boolean" }
+            }
+          }
+        },
+        "replay": {
+          "description": "A replay of an app's last seconds, as the Sound details show it while it plays. The app must keep its sound.",
+          "type": "object",
+          "required": ["app", "seconds"],
+          "additionalProperties": false,
+          "properties": {
+            "app": { "type": "string" },
+            "seconds": { "type": "number", "minimum": 1, "maximum": 30 },
+            "elapsed": { "type": "number", "minimum": 0 }
+          }
+        },
+        "outputs": {
+          "description": "The output devices, the first being the default.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["uid", "name"],
+            "additionalProperties": false,
+            "properties": { "uid": { "type": "string" }, "name": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "dropZone": {
+      "description": "For `dropZone`, `shelf` and `shelfTab`, or `approach` alone for `bar`: what a drag carries over the drop zone, the slot it's over or the target it was dropped on, and what the shelf holds. The configuration's `dropZone` gives the targets.",
+      "type": "object",
+      "additionalProperties": false,
+      "not": { "required": ["hover", "processing"] },
+      "if": { "required": ["approach"] },
+      "then": { "maxProperties": 1 },
+      "properties": {
+        "payload": { "description": "What the drag carries, which dims the targets that can't take it; `files` by default.", "enum": ["files", "image", "text", "link"] },
+        "hover": { "description": "The id of the target whose slot the drag is over.", "type": "string" },
+        "processing": { "description": "The id of the target running on the drop. A scene gives hover or processing, not both.", "type": "string" },
+        "items": {
+          "description": "The shelf's items, newest first.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "oneOf": [{ "required": ["file"] }, { "required": ["link"] }, { "required": ["text"] }],
+            "dependencies": { "badge": ["file"], "detail": ["file"] },
+            "properties": {
+              "file": { "description": "A file's name.", "type": "string" },
+              "link": { "type": "string", "format": "uri" },
+              "text": { "type": "string" },
+              "badge": { "description": "What an action wrote beside a file's name, such as `-44%`.", "type": "string" },
+              "detail": { "description": "What an action wrote under a file's name, in place of its size.", "type": "string" }
+            }
+          }
+        },
+        "tab": { "description": "How the shelf's tab meets the bar, for `shelfTab`; `topAttached` by default.", "enum": ["underNotch", "topAttached", "bottomAttached", "floating"] },
+        "approach": { "description": "For `bar`, and alone: how far a drag from another app is from the bar, in points, which draws the bar swelling toward it under its middle.", "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 150 }
+      }
+    },
+    "palette": {
+      "description": "For `palette`: what's typed in the command palette and the commands it searches, in place of its sources. A query that is a sum, a conversion, a number in another base or a color lists its answer first, and a keyboard shortcut lists the commands with that shortcut first.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "query": { "description": "What's typed in the search field.", "type": "string" },
+        "clocks": { "description": "Whether the idle world clock strip shows below the search field; false by default.", "type": "boolean" },
+        "commands": {
+          "description": "The commands the palette searches, in their sources' order.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title"],
+            "properties": {
+              "title": { "type": "string" },
+              "kind": { "description": "What the command is, which picks its icon and label; `menu` by default.", "enum": ["menu", "menuBarItem", "window", "app", "dockedApp", "toggle", "audio", "popup", "reflex", "stableBar", "clipboard", "file", "script", "snippet", "system", "emoji", "agent"] },
+              "path": { "description": "The menus above a menu item, such as File and Export.", "type": "array", "items": { "type": "string" } },
+              "subtitle": { "description": "Where it comes from or its state, such as the app.", "type": "string" },
+              "shortcut": { "description": "Its key equivalent as a menu shows it, such as ⇧⌘E.", "type": "string" },
+              "symbol": { "description": "An SF Symbol drawn in place of the kind's.", "type": "string" },
+              "enabled": { "description": "Whether it can run; true by default.", "type": "boolean" },
+              "on": { "description": "Live switch state for an in-place toggle row.", "type": "boolean" },
+              "fallback": { "description": "Whether it's offered below the results of any search; false by default. A `stableBar` command that is one stands for Save for Later, so a sentence that says it's a timer, a reminder or an idea lists what it becomes first.", "type": "boolean" },
+              "favorite": { "description": "Whether it's a favorite, listed first before anything's typed; false by default.", "type": "boolean" },
+              "suggested": { "description": "Whether it ran lately, so it's listed under Suggestions before anything's typed; false by default.", "type": "boolean" },
+              "argument": { "description": "The name of the text it asks for before it runs, such as Query.", "type": "string" },
+              "input": { "description": "What's typed for its argument, which starts asking for it. One command at most.", "type": "string" },
+              "actions": {
+                "description": "What ⌘K lists for it, before making it a favorite and giving it an alias or a hotkey.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["title", "symbol"],
+                  "properties": {
+                    "title": { "type": "string" },
+                    "symbol": { "description": "An SF Symbol.", "type": "string" },
+                    "shortcut": { "description": "The keys that run it, such as ⌘Q.", "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "showsActions": { "description": "Whether ⌘K's list of actions is open on the selected command; false by default.", "type": "boolean" },
+        "reply": { "description": "What the agent answers, for an `agent` command with `input`, once it's sent.", "type": "string" }
+      }
+    },
+    "notes": {
+      "description": "For `notes`: the texts of the floating notes, newest first; the window shows the first.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "later": {
+      "description": "What the Later widget keeps, and what's typed in its popup.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kept": {
+          "description": "Sentences kept earlier, each read as the field reads it, so one whose time has passed is due.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text"],
+            "properties": {
+              "text": { "type": "string" },
+              "minutes": { "description": "How many minutes ago it was kept; 0 by default.", "type": "integer", "minimum": 0 },
+              "paused": { "description": "Whether its timer is paused.", "type": "boolean" }
+            }
+          }
+        },
+        "done": {
+          "description": "Sentences done this many minutes ago, oldest first, which History lists.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text"],
+            "properties": {
+              "text": { "type": "string" },
+              "minutes": { "description": "How many minutes ago it was done; 0 by default.", "type": "integer", "minimum": 0 },
+              "paused": { "type": "boolean" }
+            }
+          }
+        },
+        "showsHistory": { "description": "Shows History in place of what's kept; false by default.", "type": "boolean" },
+        "projects": {
+          "description": "The projects a sentence can name without a #.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "typed": { "description": "What's typed in the popup's field, which shows what it becomes.", "type": "string" },
+        "picking": { "description": "Opens the time picker below the field for a timer or a reminder.", "enum": ["timer", "reminder"] },
+        "things": {
+          "description": "The separate things Apple Intelligence found in what's typed, in its own words.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "asks": {
+          "description": "What Apple Intelligence found that a message in the field asks for, in its exact words, which a button offers to keep instead.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "editing": { "description": "The index of the kept item open for editing.", "type": "integer", "minimum": 0 }
+      }
+    },
+    "agents": {
+      "description": "The coding agents' sessions the Agents widget shows, in the order they started: working on task unless done or stopped with an error, and waiting while they ask to run tools.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["project"],
+        "additionalProperties": false,
+        "properties": {
+          "agent": {"enum": ["claude", "codex", "opencode", "gemini", "antigravity", "droid", "cursor", "copilot", "windsurf"]},
+          "project": {"type": "string"},
+          "branch": {"type": "string"},
+          "task": {"type": "string", "description": "The first line of the prompt it works on."},
+          "reply": {"type": "string", "description": "The start of its last message, which the popup shows once it's done."},
+          "minutes": {"type": "integer", "minimum": 0, "description": "Minutes since it last changed status."},
+          "subagents": {"type": "integer", "minimum": 0},
+          "done": {"type": "boolean"},
+          "error": {"type": "string"},
+          "asks": {
+            "description": "The tools it asks to run, with their input as the agent gives it.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["tool", "input"],
+              "additionalProperties": false,
+              "properties": {
+                "tool": {"type": "string"},
+                "input": {},
+                "always": {"description": "The rules the agent offers to always allow, such as Bash(npm test:*).", "type": "array", "items": {"type": "string"}}
+              }
+            }
+          },
+          "window": {"type": "integer", "description": "The window-id of the window it runs in, which marks its workspace."},
+          "threads": {
+            "description": "The T3 Code threads its thread delegated, working unless done or failed.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["title"],
+              "additionalProperties": false,
+              "properties": {"title": {"type": "string"}, "done": {"type": "boolean"}, "error": {"type": "boolean"}}
+            }
+          },
+          "expanded": {"type": "boolean", "description": "Whether the popup lists its delegated threads."}
+        }
+      }
+    },
+    "quickToggles": {
+      "description": "The Quick toggles' panel, as on a Mac with these settings. Without it, the panel shows no toggles and reads nothing from the Mac that draws it.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "states": {
+          "description": "Each toggle that shows, on or off. The others hide, as on a Mac without them.",
+          "type": "object",
+          "propertyNames": { "enum": ["bluetooth", "darkMode", "nightShift", "trueTone", "microphone", "desktopIcons", "dockAutohide", "hiddenFiles"] },
+          "additionalProperties": { "type": "boolean" }
+        },
+        "brightness": { "description": "The built-in display's brightness; without it, there's no built-in display.", "type": "number", "minimum": 0, "maximum": 1 },
+        "keepAwakeMinutes": { "description": "The minutes Keep awake has left; without it, Keep awake is off.", "type": "integer", "minimum": 1 },
+        "pickedColor": { "description": "The color the color picker last copied, as #RRGGBB.", "type": "string" },
+        "disks": { "description": "The names of the disks Eject Disks ejects.", "type": "array", "items": { "type": "string" } },
+        "networks": {
+          "description": "What a Wi-Fi scan found.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["ssid", "rssi"],
+            "additionalProperties": false,
+            "properties": {
+              "ssid": { "type": "string" },
+              "rssi": { "description": "The signal in dBm.", "type": "integer" },
+              "secure": { "description": "Whether it asks for a password. Secured by default.", "type": "boolean" },
+              "known": { "description": "Whether this Mac saved it.", "type": "boolean" }
+            }
+          }
+        },
+        "asking": { "description": "The network whose password the Wi-Fi card asks for, with its list open.", "type": "string" },
+        "scanning": { "description": "Whether a Wi-Fi scan is under way.", "type": "boolean" },
+        "expanded": { "description": "The tile whose details the panel shows open.", "enum": ["wifi", "bluetooth", "network", "keepAwake"] },
+        "displays": {
+          "description": "The displays, the first being the main one. Without them, brightness is the built-in display's.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "level"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "builtIn": { "type": "boolean" },
+              "level": { "description": "The brightness slider, from 0 to 1.", "type": "number", "minimum": 0, "maximum": 1 },
+              "ownBrightness": { "description": "Whether the slider sets the display's own brightness, as DDC/CI does when the display answers. True by default.", "type": "boolean" },
+              "modes": { "description": "Sizes in points, such as 1512x982, drawn at twice as many pixels, from larger text to more space.", "type": "array", "items": { "type": "string", "pattern": "^[1-9][0-9]{0,4}x[1-9][0-9]{0,4}$" } },
+              "current": { "type": "string" },
+              "defaultMode": { "type": "string" }
+            }
+          }
+        },
+        "expandedDisplay": { "description": "The display whose resolutions the panel shows, by name.", "type": "string" },
+        "mirrored": { "type": "boolean" },
+        "nightShiftStrength": { "description": "Night Shift's warmth, which shows while Night Shift is on.", "type": "number", "minimum": 0, "maximum": 1 },
+        "network": {
+          "description": "The Mac's addresses and its last speed test.",
+          "type": "object",
+          "required": ["interface", "address"],
+          "additionalProperties": false,
+          "properties": {
+            "interface": { "type": "string" },
+            "address": { "type": "string" },
+            "publicAddress": { "type": "string" },
+            "download": { "description": "Bits per second.", "type": "number" },
+            "upload": { "description": "Bits per second.", "type": "number" },
+            "responsiveness": { "description": "Round trips per minute.", "type": "number" }
+          }
+        }
+      }
+    },
+    "workspaces": {
+      "description": "AeroSpace's list-workspaces --json objects.",
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "desktopShortcuts": {
+      "description": "Switch to Desktop shortcuts enabled on the stand-in Mac, for setup and Settings. All off by default; workspaces supplies the desktops that exist.",
+      "type": "array",
+      "items": { "type": "integer", "minimum": 1, "maximum": 16 },
+      "uniqueItems": true
+    },
+    "windows": {
+      "description": "AeroSpace's list-windows --json objects.",
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "yabaiSpaces": {
+      "description": "yabai's query --spaces objects, drawn in place of workspaces, every space on display 1.",
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "yabaiWindows": {
+      "description": "yabai's query --windows objects.",
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "yabaiApps": {
+      "description": "The bundle identifier of each yabai window's pid, which StableBar otherwise reads from the running apps.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[0-9]+$" },
+      "additionalProperties": { "type": "string" }
+    },
+    "dockBadges": {
+      "description": "Dock badge labels by bundle identifier, for a Workspaces widget that shows badges.",
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "focusedWindow": { "description": "The window-id of the window the window manager reports as focused.", "type": "integer" },
+    "activeApp": { "description": "The active app's bundle identifier. Finder by default.", "type": "string" },
+    "appMenus": {
+      "description": "The menus App menus show on the bar, as with Accessibility allowed, and the one under the pointer in a bar scene.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["titles"],
+      "properties": {
+        "titles": { "description": "The menu titles, the app's name first.", "type": "array", "items": { "type": "string" } },
+        "hovered": { "description": "The title under the pointer, by its place in titles, from 0.", "type": "integer", "minimum": 0 }
+      }
+    },
+    "menu": {
+      "description": "The menu a popup scene shows in place of the widget's popup, as an app menu widget opens one: its items, with the values Accessibility gives a menu item.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title"],
+        "properties": {
+          "title": { "description": "The item's title. An empty title is a separator.", "type": "string" },
+          "key": { "description": "AXMenuItemCmdChar: the shortcut's character.", "type": "string" },
+          "virtualKey": { "description": "AXMenuItemCmdVirtualKey: the virtual key code of a key without a character.", "type": "integer" },
+          "glyph": { "description": "AXMenuItemCmdGlyph: the menu glyph of a key without a character.", "type": "integer" },
+          "modifiers": {
+            "description": "AXMenuItemCmdModifiers: 0 is ⌘ alone, then 1 adds ⇧, 2 ⌥, 4 ⌃, 8 removes ⌘ and 16 adds fn. 0 by default.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "enabled": { "description": "Whether the item can be chosen. True by default.", "type": "boolean" },
+          "checked": { "description": "Whether the item has a checkmark.", "type": "boolean" },
+          "mixed": { "description": "Whether the item has a dash, on for some of what it applies to.", "type": "boolean" },
+          "submenu": { "description": "Whether the item opens a submenu.", "type": "boolean" }
+        }
+      }
+    },
+    "menuBarItems": {
+      "description": "Sample items in the macOS menu bar for popup, settings or bar scenes, drawn with SF Symbols so a scene depends on no installed app.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "symbol"],
+        "properties": {
+          "title": { "description": "The item's title.", "type": "string" },
+          "symbol": { "description": "An SF Symbol drawn in place of the item's icon.", "type": "string" },
+          "app": { "description": "The owning app's name. Defaults to title.", "type": "string" },
+          "bundleID": { "description": "The owning app's bundle identifier.", "type": "string" },
+          "identifier": { "description": "The item's Accessibility identifier.", "type": "string" }
+        }
+      }
+    },
+    "draw": {
+      "description": "What to draw. `update` draws the update popup for a sample offer, with the request for a star on GitHub. `setup` draws a step of setup's tour, 1512 by 982 points by default, with the bar above it as the configuration has it: setup's choices show in the tour, not on the bar, since previewing them would start the commands of the widgets they add. `accessibilityGuide` draws the panel that shows how to allow StableBar in System Settings: the tile to drag into the Accessibility list, or from macOS 27.3 the steps, at `guideStep`. `share` draws Share My Bar for a 1512 by 982 point screen with the setup tour's wallpaper, at Bar only, `shareLink` the same with What it shares open, `sharePost` the same with the Share card open, and `shareDock` the dock it shows while a post is open, over the wallpaper, 560 by 140 points by default. `barLinkReview` draws the Store's review of the packages that barLink's ticked widgets need, as Use this bar opens it. `palette` draws the command palette searching everything for `palette`'s query, with its commands and the answer it works out from the query. `notes` draws the floating notes window showing the first of `notes`, in the palette's look. `dropZone` draws the drop zone's targets under the bar as a drag from another app shows them, `shelf` the shelf with `dropZone`'s items, and `shelfTab` the tab it rests on at the bar's edge, each over the wallpaper. `storeStage` draws the Store's large preview, 600 by 400 points by default, of `widget` as the page of an included widget draws it, or of the installed `package`, from its sample.json or theme.",
+      "enum": ["bar", "editBar", "popup", "settings", "uninstall", "update", "setup", "accessibilityGuide", "share", "shareLink", "sharePost", "shareDock", "barLinkReview", "palette", "notes", "dropZone", "shelf", "shelfTab", "storeStage"]
+    },
+    "widget": { "description": "The widget whose popup or Settings page to draw. With `bar`, the bar is drawn with that widget's popup open, below the bar or above a bar at the bottom, or, for a widget without a popup that has hover controls, those controls in their tooltip, or, for a Workspaces widget with workspacePreview, its window preview.", "type": "string" },
+    "group": { "description": "For `settings`, without `widget`: the group whose page Settings → Bar draws, with its widgets listed under it.", "type": "string" },
+    "view": { "description": "For `popup`: the view of the widget's popup to draw in place of its layout, under its back arrow.", "type": "string" },
+    "section": {
+      "description": "The Settings section to draw when no widget is named. `help` opens the first answer of its Questions; `feedback` draws Send feedback in Help, with a sample bug, bug report, GitHub account and coding agent; `crashes` draws Crashes in Status, with sample crash reports of a release, of a development build and of a launch that dyld stopped, which Crashes leaves out; `quits` draws Unexpected quits in Status, with sample quits that loginwindow and `osascript` asked for.",
+      "enum": ["general", "bar", "theme", "screens", "motion", "profiles", "packages", "labs", "autopilot", "commandPalette", "describeWidget", "workspaces", "assistants", "permissions", "configuration", "help", "feedback", "crashes", "quits", "support"]
+    },
+    "package": { "description": "With section packages, the installed package whose page the Store draws, on its Settings tab, or the included widget, by its ID in the widget catalog, whose page it draws. With section describeWidget, the described widget whose page to draw. With storeStage, without a widget, the installed package whose preview to draw.", "type": "string" },
+    "describing": {
+      "description": "With section describeWidget, a widget being written, or with a package, a change to it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "text": { "description": "What it was asked for, or empty for a fix.", "type": "string" },
+        "idea": { "description": "What its writer's quickest model expects it to be.", "type": "string" },
+        "thoughts": { "description": "How many tokens its writer has thought so far.", "type": "integer" },
+        "answer": {
+          "description": "What's written so far: the package it becomes, what its writer says about it, and what it's in the middle of.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["package", "notes", "writing"],
+          "properties": {
+            "package": { "description": "The package's folder, relative to this file.", "type": "string" },
+            "notes": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": { "plan": { "type": "string" }, "layoutNote": { "type": "string" }, "scriptNote": { "type": "string" } }
+            },
+            "writing": { "enum": ["reply", "plan", "package", "layoutNote", "config", "sample", "scriptNote", "script", "summary"] }
+          }
+        },
+        "reply": { "description": "What its writer said instead of writing it.", "type": "string" }
+      }
+    },
+    "pointedPart": { "description": "With section describeWidget and a package, the part of its preview the pointer is on, by its name.", "type": "string" },
+    "writerPanel": { "description": "With section describeWidget, opens the panel that chooses who writes widgets, on this assistant.", "enum": ["claude", "codex", "antigravity", "chat"] },
+    "sampleState": { "description": "With storeStage and a package, the state of the package's sample.json to draw, by name, in place of its first.", "type": "string" },
+    "store": {
+      "description": "With section packages, without a package: what the Store's wall shows.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tab": { "description": "Widgets by default.", "enum": ["widgets", "themes", "installed", "updates"] },
+        "group": { "description": "The group the widgets are narrowed to; everything by default.", "enum": ["apps", "system", "time", "developer", "utilities", "custom"] },
+        "search": { "type": "string" },
+        "layout": { "description": "Cards by default.", "enum": ["grid", "list"] },
+        "open": { "description": "The item in front of the wall: a package, or an included widget by its ID in the widget catalog.", "type": "string" }
+      }
+    },
+    "themeLink": { "description": "A theme folder relative to this file, opened as a link on Settings Theme. Requires draw settings and section theme, without a widget.", "type": "string" },
+    "barLink": { "description": "A bar link's JSON payload relative to this file, opened as a link on Settings Theme. Requires draw settings and section theme, without a widget, or draw barLinkReview.", "type": "string" },
+    "untickedWidgets": { "description": "With barLink, the IDs of the link's widgets that its card shows unticked.", "type": "array", "items": { "type": "string" } },
+    "xray": { "description": "For `settings` with a widget, a group or section bar: the bar stage shows X-Ray, with whose each pill is and why each widget is in it.", "type": "boolean" },
+    "tab": { "description": "The tab of the widget's Settings page: content, style or behavior; of the group's page: members, style or behavior. With section bar or theme and no widget, look draws Bar style and placement draws Position & visibility.", "enum": ["content", "members", "style", "behavior", "look", "placement"] },
+    "uninstall": {
+      "description": "What the Uninstall sheet shows for a sample Mac: its confirmation, or the steps that failed before StableBar quits. The confirmation by default.",
+      "enum": ["confirm", "failed"]
+    },
+    "starRequest": {
+      "description": "For `update`, the popup's star request, and for Support in `settings`, Star on GitHub: opening the repository, starring through a signed-in GitHub CLI, or thanking for the star, which Support shows as Starred on GitHub. Opening the repository by default.",
+      "enum": ["repository", "gitHubCLI", "thanked"]
+    },
+    "setup": {
+      "description": "For `setup`: the step to draw, the choices made before it, and what setup reads from the Mac, pinned so the drawing doesn't depend on the Mac that draws it. Every key is optional.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "step": {
+          "description": "The step of the tour: the intro once it has settled, Make it yours, Allow what your bar needs, or You're all set. From allow on, Automation's Allow has made the bar the menu bar, or put it below the menu bar when automation is false, unless automationAsked is false. intro by default.",
+          "enum": ["intro", "choose", "allow", "done"]
+        },
+        "preset": {
+          "description": "The preset picked on Make it yours.",
+          "enum": ["everyday", "minimal", "developer", "workday", "dashboard"]
+        },
+        "menuBarHides": {
+          "description": "Whether macOS hides its menu bar automatically. false by default.",
+          "type": "boolean"
+        },
+        "accessibility": {
+          "description": "Whether macOS allows StableBar Accessibility. true by default.",
+          "type": "boolean"
+        },
+        "automation": {
+          "description": "Whether macOS lets StableBar control System Events, which hiding or showing the menu bar needs. true by default.",
+          "type": "boolean"
+        },
+        "automationAsked": {
+          "description": "Whether Automation's Allow has been clicked on Allow what your bar needs. With false and a menu bar that shows, the bar waits on the stage above the card. true by default.",
+          "type": "boolean"
+        },
+        "calendars": {
+          "description": "Whether macOS allows StableBar full Calendar access. true by default.",
+          "type": "boolean"
+        },
+        "battery": {
+          "description": "Whether the Mac has an internal battery, which presets add Battery for. true by default.",
+          "type": "boolean"
+        },
+        "inApplications": {
+          "description": "Whether StableBar runs from an Applications folder, which Open at login needs. true by default.",
+          "type": "boolean"
+        },
+        "suggested": {
+          "description": "Store index entries Make it yours shows under Found on your Mac, as if the Mac had their tools. None by default; the Store's index is never downloaded.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "version", "archive", "sha256"],
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "version": { "type": "string" },
+              "description": { "type": "string" },
+              "symbol": { "type": "string" },
+              "archive": { "type": "string" },
+              "sha256": { "type": "string" }
+            }
+          }
+        },
+        "storeWidgets": {
+          "description": "Store index entries for the widgets presets can add, as if the Store listed them for this Mac; presets draw them with their symbol. Without it, the Store can't be reached and presets leave out their Store widgets. The Store's index is never downloaded.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "version", "archive", "sha256"],
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "version": { "type": "string" },
+              "description": { "type": "string" },
+              "symbol": { "type": "string" },
+              "archive": { "type": "string" },
+              "sha256": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "applicationMove": {
+      "description": "Draw the Move to Applications row in setup or Settings General without touching any app: its button, confirmation, existing copy, failure, progress, or direction back to an open setup. A setup scene also needs setup.inApplications false.",
+      "enum": ["ready", "replace", "useExisting", "failed", "moving", "setupOpen"]
+    },
+    "windowsUnderBar": {
+      "description": "Draw Position & visibility, or setup's Allow card, as if this window manager ran and left a window under the bar, with the warning and the gap it needs for the scene's bar. Drawing never reads this Mac's windows.",
+      "enum": ["aerospace", "yabai", "omniwm"]
+    },
+    "workspaceManagers": {
+      "description": "The window managers Workspace manager finds on this Mac, whatever the Mac that draws has. Every one by default. macOS Spaces is always listed.",
+      "type": "array",
+      "items": { "enum": ["aerospace", "yabai", "omniwm", "rift", "kiwidesk"] },
+      "uniqueItems": true
+    },
+    "iCloudFiles": {
+      "description": "The files of a sample iCloud Drive folder, as paths inside it, that the configuration folder syncs with, for Settings General. Sync with iCloud shows on, and warns about the conflict copies among them, such as `config 2.json`, of the files the bar reads.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "shareScreen": {
+      "description": "For `share`, `shareLink`, `sharePost` and `shareDock`: the screen Share My Bar draws the bar on. `this` is the scene's 1512 by 982 point screen without a notch, and `air13`, `pro14` and `pro16` a 13-inch MacBook Air, 14-inch and 16-inch MacBook Pro at their default sizes, with the notch. this by default.",
+      "enum": ["this", "air13", "pro14", "pro16"]
+    },
+    "sharePreset": {
+      "description": "For `share`, `shareLink`, `sharePost` and `shareDock`: the shape of the image Share My Bar draws. `bar` is the bar alone on a strip of wallpaper, and `landscape`, `square` and `portrait` are 16:9, 1:1 and 4:5. bar by default.",
+      "enum": ["bar", "landscape", "square", "portrait"]
+    },
+    "macOSMajorVersion": {
+      "description": "The macOS major version for feature availability in setup and Settings. 26 by default, independently of the Mac that draws.",
+      "type": "integer",
+      "minimum": 14
+    },
+    "macOSMinorVersion": {
+      "description": "The macOS minor version beside `macOSMajorVersion`, such as 3 for macOS 27.3, which renamed Accessibility and changed how an app gets it. 0 by default.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "guideStep": {
+      "description": "The step the `accessibilityGuide` drawing shows on macOS 27.3 or later. `limited` is after Choose Apps, which isn't enough. `add` by default.",
+      "enum": ["add", "override", "review", "confirm", "limited"]
+    },
+    "appearances": {
+      "description": "The appearances to draw, each to its own image. Both by default.",
+      "type": "array",
+      "items": { "enum": ["dark", "light"] },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "accessibilityDisplay": {
+      "description": "For `bar` and `popup`: the settings of System Settings → Accessibility → Display to draw with. The others are off, whatever the Mac that draws has. macOS turns on Reduce transparency with Increase contrast, so list both to draw what a Mac with Increase contrast shows.",
+      "type": "array",
+      "items": { "enum": ["increaseContrast", "reduceTransparency"] },
+      "uniqueItems": true
+    },
+    "wallpaper": { "description": "For `bar` and `popup`: an image relative to this file, drawn behind the bar or popup in place of the setup tour's wallpaper, scaled to fill and aligned to the top. For `settings` and `setup`: the Mac's wallpaper, which the previews of the bar show in place of the drawn backdrop. For `share`, `shareLink`, `sharePost` and `shareDock`: the screen's wallpaper, in place of the setup tour's.", "type": "string" },
+    "width": { "description": "The image's width in points.", "type": "number", "minimum": 100, "maximum": 4000 },
+    "height": { "description": "The image's height in points.", "type": "number", "minimum": 20, "maximum": 4000 }
+  }
+}
