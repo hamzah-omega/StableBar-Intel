@@ -1493,7 +1493,7 @@ private struct TurnsPopup: View {
     let turns: Turns
     let block: PopupBlock
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         ScrollView {
             PopupBlockView(block: block, inheritedStyle: WidgetStyle(fontSize: 13), fields: [:],
                            context: BlockContext(lists: ["turns": turns.rows], open: { _ in }, runAction: { _, _ in }))

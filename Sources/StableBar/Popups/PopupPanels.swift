@@ -177,7 +177,7 @@ struct PopupShadowView: View {
     let y: Double
     let inset: CGFloat
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Canvas { context, size in
             let shape = RoundedRectangle(cornerRadius: cornerRadius).path(in: CGRect(origin: .zero, size: size).insetBy(dx: inset, dy: inset))
             var shadow = context
@@ -224,7 +224,7 @@ struct PopupCanvas<Content: View>: View {
     var followsSizeOnly = false
     @ViewBuilder let content: Content
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let fixedHeight = (!followsSizeOnly && size.liveMaxHeight != nil) ? nil : size.height.map { $0 + inset * 2 }
         content
             .frame(height: fixedHeight)

@@ -159,7 +159,7 @@ struct SettingsView: View {
     @State private var flagsMonitor: Any?
     @State private var highlightedResult = 0
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         GeometryReader { geometry in
             let compact = geometry.size.width < 900
             HStack(spacing: 0) {
@@ -339,7 +339,7 @@ private struct SettingsNavigation: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var searching: Bool
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         if compact {
             HStack {
                 Menu {
@@ -530,7 +530,7 @@ private struct SettingsSearchResults: View {
     let editor: ConfigurationEditor
     @Binding var highlightedResult: Int
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let results = editor.searchResults
         VStack(alignment: .leading, spacing: 0) {
             if results.isEmpty {
@@ -554,7 +554,7 @@ private struct SearchResultRow: View {
     let highlighted: Bool
     let select: () -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button(action: select) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(result.title)
@@ -851,7 +851,7 @@ struct OverrideRow<Control: View>: View {
     var sourceDetails: PropertySourceView? = nil
     @ViewBuilder let control: Control
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         SettingRow(title: title, property: sourceDetails?.property, source: source, reset: reset) { control }
     } }
 }
@@ -868,7 +868,7 @@ struct TokenPicker: View {
         })
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Picker("Color", selection: selection) {
             ForEach(themeTokens, id: \.name) { Text($0.title).tag($0.name) }
             if let token, !themeTokens.contains(where: { $0.name == token }) { Text(token).tag(token) }
@@ -884,7 +884,7 @@ struct ColorWells: View {
     let color: HexColor?
     let set: (ConfigurationValue) -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let shown = color ?? HexColor(0)
         Image(systemName: "sun.max").foregroundStyle(.secondary)
         ColorPicker("Light", selection: Binding(get: { HexColor(shown.light).color }, set: {

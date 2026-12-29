@@ -15,7 +15,7 @@ struct DescribedWidgetErrorCard: View {
 
     private var writer: WidgetWriter { store.packageLibrary.described.choice.writer }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red)

@@ -81,7 +81,7 @@ import Testing
 private struct TileKeyboardHarness: View {
     let probe: TileKeyboardProbe
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         HStack {
             ForEach(0..<2) { index in
                 SetupTile(selected: index == 0, focusChanged: { focused in

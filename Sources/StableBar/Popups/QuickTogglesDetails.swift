@@ -46,7 +46,7 @@ struct QuickTogglesDetails: View {
         _lastPickedColor = State(initialValue: toggles.pickedColor)
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let shown = tiles.filter(isShown)
         VStack(alignment: .leading, spacing: 10) {
             ForEach(groups(of: shown), id: \.self) { group in
@@ -125,7 +125,7 @@ struct QuickTogglesDetails: View {
 
     private func card(@ViewBuilder _ content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 10, content: content)
-            .coordinateSpace(.named(Self.cardSpace))
+            .coordinateSpace(name: Self.cardSpace)
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: cardRadius).fill(appearance.foreground.opacity(0.07)))
@@ -749,7 +749,7 @@ private struct ResolutionButton: View {
         _turn = State(initialValue: Spring(expanded ? 180 : 0, role: .press, epsilon: 0.1))
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button(action: action) {
             HStack(spacing: 3) {
                 Text(verbatim: label).monospacedDigit()
@@ -792,7 +792,7 @@ private struct PillLabel: View {
         _turn = State(initialValue: Spring(expanded ? 180 : 0, role: .press, epsilon: 0.1))
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button(action: action) {
             HStack(spacing: 4) {
                 VStack(alignment: .leading, spacing: 1) {
@@ -839,7 +839,7 @@ private struct Chip: View {
     let action: () -> Void
     @State private var hovered = false
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button(action: action) {
             HStack(spacing: 5) {
                 Image(systemName: tile.symbol).font(.system(size: 12, weight: .semibold)).frame(width: 14)
@@ -857,7 +857,7 @@ private struct Chip: View {
         .buttonStyle(PressButtonStyle())
         .tileTilt()
         .onHover { hovered = $0 }
-        .accessibilityLabel(tile.help).accessibilityValue(on ? "On" : "Off").accessibilityAddTraits(.isToggle)
+        .accessibilityLabel(tile.help).accessibilityValue(on ? "On" : "Off").accessibilityAddTraits(.toggle)
         .modifier(FocusRing(cornerRadius: radius))
     } }
 }
@@ -872,7 +872,7 @@ private struct ToolButton: View {
     let hover: (String, NSView, Bool) -> Void
     let action: () -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button(action: action) {
             RoundFace(symbol: done ? "checkmark" : tile.symbol, active: false, size: 34, appearance: appearance)
                 .opacity(busy ? 0.4 : 1)
@@ -893,7 +893,7 @@ struct BarTooltip: ViewModifier {
     let hover: (String, NSView, Bool) -> Void
     @State private var anchor = NSView()
 
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         content
             .background(MenuAnchor(view: anchor))
             .onHover { hover(text, anchor, $0) }
@@ -907,7 +907,7 @@ private struct Spinner: View {
     var size = 10.0
     @Environment(\.fixedDate) private var fixedDate
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         TimelineView(.animation(paused: fixedDate != nil)) { context in
             Circle().trim(from: 0, to: 0.7)
                 .stroke(style: StrokeStyle(lineWidth: max(size / 7, 1.2), lineCap: .round))
@@ -947,7 +947,7 @@ private struct KeepAwakeDurationControl: View {
         chosen.flatMap { until in choices.firstIndex { $0.until == until } }
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let press = PressSink.look(amount: model.press.value, depth: 0.05, feel: SpringClock.shared.feel)
         let inner = max(radius - 2, 0)
         HStack(spacing: 2) {
@@ -992,7 +992,7 @@ private struct KeepAwakeDurationControl: View {
             }
         }
         .background(RoundedRectangle(cornerRadius: radius).fill(appearance.foreground.opacity(0.08)))
-        .coordinateSpace(.named("keep-awake-durations"))
+        .coordinateSpace(name: "keep-awake-durations")
         .contentShape(Rectangle())
         .physicalPress(began: { model.begin($0.x) }, changed: {
             if selectedIndex != nil { model.move($0.x) }
@@ -1057,7 +1057,7 @@ private struct NetworkRow: View {
     let appearance: WidgetAppearance
     let select: () -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         if current {
             row.accessibilityElement(children: .combine).accessibilityValue("Connected")
         } else {
@@ -1105,7 +1105,7 @@ private struct BluetoothDeviceRow: View {
     @State private var hovered = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let pillRadius = min(radius, 6)
         let actionLabel = device.connected ? "Disconnect" : "Connect"
         let pillForeground: Color = if hovered && !disabled {
@@ -1216,7 +1216,7 @@ struct AccentButton: View {
     let appearance: WidgetAppearance
     let action: () -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button(action: action) {
             Text(title).font(.system(size: 12, weight: .medium)).foregroundStyle(appearance.accentText)
                 .padding(.horizontal, 10).padding(.vertical, 4)

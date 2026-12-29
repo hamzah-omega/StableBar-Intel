@@ -79,7 +79,7 @@ struct DesktopShortcutSettings: View {
     let workspaces: WorkspaceStore
     @State private var error: String?
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading) {
             HStack(alignment: .firstTextBaseline, spacing: 7) {
                 VStack(alignment: .leading, spacing: 2) {

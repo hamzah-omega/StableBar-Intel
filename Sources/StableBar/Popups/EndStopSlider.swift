@@ -232,7 +232,7 @@ struct EndStopSlider: View {
     }
 
     /// Its title beside it, as the native slider shows its label, unless labels are hidden, as in hover controls.
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         LabeledContent {
             slider
         } label: {

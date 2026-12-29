@@ -11,7 +11,7 @@ struct WidgetImage: View {
     @Environment(\.imageFolders) private var imageFolders
     @Environment(\.offscreenSnapshot) private var offscreen
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Group {
             if let image {
                 Image(nsImage: image).renderingMode(tinted ? .template : .original).resizable().aspectRatio(contentMode: fit == .fill ? .fill : .fit)

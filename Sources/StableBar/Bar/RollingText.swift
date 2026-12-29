@@ -297,7 +297,7 @@ struct RollingText: View {
     @State private var live = false
     @Environment(\.offscreenSnapshot) private var offscreen
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let base = Group {
             if fontSpec.monospacedDigits {
                 Text(text).lineLimit(1).monospacedDigit()
@@ -340,7 +340,7 @@ private struct RollingTextLayer: NSViewRepresentable {
     }
 
     func updateNSView(_ view: RollingTextNSView, context: Context) {
-        let resolved = foreground.resolve(in: context.environment)
+        let resolved = foreground.resolved(in: context.environment)
         let scale = max(context.environment.displayScale, 1)
         view.configure(text: text, fontSpec: fontSpec, color: resolved, alignment: alignment,
                        transition: transition, animation: animation, scale: scale)
@@ -361,7 +361,7 @@ final class RollingGlyphCache {
     private struct GlyphKey: Hashable {
         let character: String
         let font: RollingFontSpec
-        let color: Color.Resolved
+        let color: ResolvedColor
         let scale: CGFloat
     }
 
@@ -378,7 +378,7 @@ final class RollingGlyphCache {
         return created
     }
 
-    func glyph(for character: String, fontSpec: RollingFontSpec, color: Color.Resolved, scale: CGFloat) -> Entry? {
+    func glyph(for character: String, fontSpec: RollingFontSpec, color: ResolvedColor, scale: CGFloat) -> Entry? {
         let key = GlyphKey(character: character, font: fontSpec, color: color, scale: scale)
         if let cached = glyphs[key] { return cached }
         if glyphs.count >= 512 { glyphs.removeAll(keepingCapacity: true) }
@@ -439,7 +439,7 @@ final class RollingTextNSView: NSView {
     struct Configuration: Equatable {
         let text: String
         let fontSpec: RollingFontSpec
-        let color: Color.Resolved
+        let color: ResolvedColor
         let alignment: Alignment
         let transition: WidgetTransition
         let animation: WidgetAnimation
@@ -489,7 +489,7 @@ final class RollingTextNSView: NSView {
         if window == nil { clearExitingLayers() }
     }
 
-    func configure(text: String, fontSpec: RollingFontSpec, color: Color.Resolved, alignment: Alignment,
+    func configure(text: String, fontSpec: RollingFontSpec, color: ResolvedColor, alignment: Alignment,
                    transition: WidgetTransition, animation: WidgetAnimation, scale: CGFloat) {
         let next = Configuration(text: text, fontSpec: fontSpec, color: color, alignment: alignment,
                                  transition: transition, animation: animation, scale: scale)
@@ -962,7 +962,7 @@ final class RollingTextNSView: NSView {
     private func motionAnimation(keyPath: String, animation: WidgetAnimation) -> CABasicAnimation {
         switch animation.curve {
         case .smooth, .spring:
-            let spring = CASpringAnimation(perceptualDuration: animation.duration, bounce: 0)
+            let spring = CASpringAnimation.perceptual(duration: animation.duration, bounce: 0)
             spring.keyPath = keyPath
             spring.duration = spring.settlingDuration
             return spring

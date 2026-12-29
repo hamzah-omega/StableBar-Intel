@@ -9,7 +9,7 @@ extension EKAuthorizationStatus {
 
 extension EKEventStore {
     func requestCalendarAccess(completion: @escaping @Sendable (Bool, (any Error)?) -> Void) {
-        if #available(macOS 14, *) {
+        if #available(macOS 14, *), !Fallbacks.forced {
             requestFullAccessToEvents(completion: completion)
         } else {
             requestAccess(to: .event, completion: completion)

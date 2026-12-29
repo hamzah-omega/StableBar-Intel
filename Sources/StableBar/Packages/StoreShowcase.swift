@@ -26,7 +26,7 @@ struct StoreShowcase<Status: View, Actions: View>: View {
     @FocusState private var focused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         GeometryReader { proxy in
             ZStack {
                 // The wall is gone before there's something to read over it, and stays in sight only around the edges.
@@ -72,7 +72,7 @@ struct StoreShowcase<Status: View, Actions: View>: View {
             move()
         }
         .onChanged(of: returning) { move() }
-        .onChanged(of: entry.id) { AccessibilityNotification.Announcement(entry.item.name).post() }
+        .onChanged(of: entry.id) { announceToVoiceOver(entry.item.name) }
         .task(id: entry.id) {
             // Building the live widget takes a few frames, which the item's way here can't spare.
             try? await Task.sleep(for: .milliseconds(450))
@@ -142,7 +142,7 @@ private struct StoreShowcaseItem<Status: View, Actions: View>: View, Animatable 
     /// The state of the package's sample shown. An update can leave it fewer than there were.
     private var state: Int { min(chosenState, max(0, states.count - 1)) }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let drawn = entry.picture.size!
         // A tile alone is shown larger than it is, where only its picture is sharp.
         let isLive = arrived && entry.isDrawable && (state != 0 || drawn.popup != nil)
@@ -234,7 +234,7 @@ private struct StoreLiveWidget: View, Equatable {
         one.id == other.id && one.version == other.version && one.state == other.state && one.style == other.style
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         switch content {
         case let .widgets(data, symbol):
             let scene = StoreWidgetScene(data: data, symbol: symbol, state: state, look: look, scheme: style.scheme)

@@ -66,7 +66,7 @@ struct StorePictureView: View {
     /// How far it's lifted off the wall, from 0 to 1, which its shadow shows.
     let lift: CGFloat
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(spacing: scale.gap) {
             if let tile = size.tile { part(picture.images?.tile, size: tile, scale: scale.tile, radius: tile.height / 2) }
             if let popup = size.popup {
@@ -129,7 +129,7 @@ struct StoreCard<Caption: View>: View {
 
     static var radius: CGFloat { 16 }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let size = picture.size!
         let inset = size.inset
         VStack(alignment: .leading, spacing: 0) {
@@ -184,7 +184,7 @@ struct StoreRow<Marks: View, Offer: View>: View {
     @ViewBuilder let marks: Marks
     @ViewBuilder let offer: Offer
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let size = picture.size!
         let plate = StoreRowPlate.size(size)
         HStack(spacing: 12) {
@@ -300,7 +300,7 @@ struct StoreThemeScene: View {
     let theme: ThemePreview
     let scheme: ColorScheme
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         ThemeScene(theme: theme, scheme: scheme)
             .frame(width: Self.size.width, height: Self.size.height)
             .storeSamples(scheme)

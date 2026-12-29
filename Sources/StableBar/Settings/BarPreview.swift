@@ -243,7 +243,7 @@ struct BarPreview: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.showsHandleBand) private var showsHandleBand
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let look = store.configuration?.onScreen(kind)
         GeometryReader { geometry in
             let band = showsHandleBand ? BarStageLayout.handleBand : 0
@@ -322,7 +322,7 @@ private struct BarStageOverlay: View {
 
     private var motion: Animation { reduceMotion ? .easeOut(duration: 0.12) : .snappy(duration: 0.2) }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let subject = drag.subject
         let selectedPillGroup = layout.widgets.first { $0.id == selected }?.group
         ZStack(alignment: .topLeading) {
@@ -450,7 +450,7 @@ private struct PillHandle: View {
     let origin: GroupOrigin
     let selected: Bool
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let shape = UnevenRoundedRectangle(topLeadingRadius: 5, bottomLeadingRadius: 3, bottomTrailingRadius: 3, topTrailingRadius: 5)
         HStack(spacing: 4) {
             if selected {
@@ -476,7 +476,7 @@ private struct Tag: View {
 
     let text: String
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Text(text)
             .font(.system(size: 8.5, weight: .medium, design: .monospaced))
             .foregroundStyle(.white)
@@ -500,7 +500,7 @@ private struct DragCues: View {
     let dwell: GroupDragStateMachine.Dwell
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let moving = layout.moving(subject)
         let ready = dwell == .ready
         ZStack(alignment: .topLeading) {
@@ -666,7 +666,7 @@ private struct StageLabelRow: Layout {
 
 /// X-Ray's key to the pills' outlines.
 struct StageLegend: View {
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         HStack(spacing: 9) {
             item(GroupOrigin(.user), "Your group")
             item(GroupOrigin(.theme(themeID: "", themeName: "", customized: false)), "Theme rule")
@@ -694,7 +694,7 @@ private struct SelectionDock: View {
     let group: () -> Void
     let clear: () -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         HStack(spacing: 8) {
             Text("\(count) widgets selected").font(.system(size: 11.5, weight: .medium)).foregroundStyle(.secondary).fixedSize()
             Button(action: group) {

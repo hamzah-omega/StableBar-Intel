@@ -45,7 +45,7 @@ private struct GrowingPreviewCard: View {
     let growth: PreviewGrowth
     let measured: (CGFloat) -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         card
             .fixedSize()
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { measured($0) }

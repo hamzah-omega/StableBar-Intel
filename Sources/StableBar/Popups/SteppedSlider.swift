@@ -61,7 +61,7 @@ struct SteppedSlider<Label: View>: View {
         return !steps.ticksFit(width: width - labelWidth)
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Group {
             if plain {
                 Slider(value: Binding(get: { value }, set: { value = steps.stepped($0) }), in: range) {

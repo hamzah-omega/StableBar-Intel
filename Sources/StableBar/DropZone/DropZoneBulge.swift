@@ -101,7 +101,7 @@ struct DropZoneBulgeView: View {
     /// Between a see-through bar and the droplet under it.
     static let gap: CGFloat = 3
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let scheme = look.colorScheme ?? colorScheme
         GeometryReader { proxy in
             let attached = look.attached(dark: scheme == .dark, upward: upward, at: position, barSize: bar.size)

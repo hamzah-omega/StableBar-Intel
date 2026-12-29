@@ -100,7 +100,7 @@ struct GroupInspectorHeader: View {
     @Perception.Bindable var editor: ConfigurationEditor
     let studio: GroupStudio
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let members = studio.members
         let changes = studio.provenance.changesByGroup[studio.group] ?? []
         let blocker = WidgetGrouping(store: editor.store).ungroupBlocker(studio.group)
@@ -151,7 +151,7 @@ struct GroupInspectorPanel: View {
 
     private var store: BarStore { editor.store }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         if case let .screenTheme(screen, _, name)? = studio.source {
             SettingsCallout(systemImage: "display",
                             text: Text("Only \(screen.phrase)’s theme, \(name), has this group, so it changes in Appearance for that screen.")) {
@@ -182,7 +182,7 @@ private struct GroupMembersTab: View {
 
     private var store: BarStore { editor.store }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let members = studio.members
         let grouping = WidgetGrouping(store: store)
         if studio.origin.isTheme, let theme = studio.themeName {
@@ -386,7 +386,7 @@ private struct RuleChip: View {
     let remove: () -> Void
     @State private var hovering = false
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let matching = count > 0
         HStack(spacing: 5) {
             Text(title).lineLimit(1).foregroundStyle(matching ? .primary : .secondary)
@@ -506,7 +506,7 @@ private struct GroupStyleTab: View {
 
     private var store: BarStore { editor.store }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let group = studio.group
         let values: [String: ConfigurationValue] = if case let .object(properties)? = studio.definition?.style.configurationValue { properties } else { [:] }
         GroupAnatomy(store: store, studio: studio)
@@ -567,7 +567,7 @@ private struct PresetTile: View {
         return .white.opacity(0.85)
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button(action: action) {
             VStack(spacing: 6) {
                 ZStack {
@@ -607,7 +607,7 @@ private struct GroupAnatomy: View {
     let store: BarStore
     let studio: GroupStudio
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let style = studio.style
         VStack(spacing: 0) {
             ZStack {
@@ -662,7 +662,7 @@ private struct GroupBehaviorTab: View {
 
     private var store: BarStore { editor.store }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let members = studio.members
         let unit = BarUnit.make(widgets: members, groups: studio.groups).first
         SettingsGroup("Placement") {

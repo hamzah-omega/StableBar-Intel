@@ -12,7 +12,7 @@ struct GroupNameField: View {
     @State private var text = ""
     @FocusState private var focused: Bool
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         field
             .labelsHidden()
             .focused($focused)

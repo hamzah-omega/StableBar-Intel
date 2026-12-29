@@ -92,7 +92,7 @@ private let minutes = EndStopSliderTrack(width: 104, knobWidth: 10, minimum: 15,
 private struct HostedSliderView: View {
     let slider: HostedSlider
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         EndStopSlider(title: "Minutes", value: slider.value, minimum: 15, maximum: 240, step: 15,
                       endStop: SliderEndStop(value: 0, label: "∞")) {
             slider.sent.append($0)

@@ -23,7 +23,7 @@ struct AppearanceView: View {
         return Set([gallery.selectedKey] + own.map(\.key))
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(spacing: 0) {
             SettingsPageHeader(editor.appearanceTab == .themes ? CustomizationSection.appearance.rawValue : editor.appearanceTab.title,
                                parent: editor.appearanceTab == .themes ? nil
@@ -76,7 +76,7 @@ struct AppearanceView: View {
             await gallery.refresh()
             await gallery.loadStore()
         }
-        .sheet(item: $advanced) { ThemeAdvancedSheet(editor: editor, sheet: $0, screen: screen) }
+        .sheet(item: $advanced) { Tracked { ThemeAdvancedSheet(editor: editor, sheet: $0, screen: screen) } }
         // A group's page asks to edit the look of one kind of screen, such as a group only that screen's theme has.
         .onChanged(of: editor.appearanceScreen, initial: true) { _, requested in
             guard let requested else { return }
@@ -378,7 +378,7 @@ struct ThemeAdvancedSheet: View {
 
     private var store: BarStore { editor.store }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(spacing: 0) {
             Form {
                 switch sheet {
@@ -501,7 +501,7 @@ struct EditingMenu: View {
         return parts.joined(separator: ", ")
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Menu {
             Section("Screens") {
                 let connected = Set(NSScreen.screens.map { ScreenKind(BarDisplay(screen: $0)) })
@@ -547,7 +547,7 @@ struct EditingScopeLine: View {
     @Binding var screen: ScreenKind?
     let kept: String
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         if let screen {
             ScopeLine(text: "Editing \(screen.phrase) only. Other screens keep their \(kept).", action: "Edit All Screens") { self.screen = nil }
         } else if editor.hasSetups, !editor.themeChangesEveryBar {
@@ -564,7 +564,7 @@ private struct CustomizeTile: View {
     let open: () -> Void
     @State private var hovering = false
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button(action: open) {
             HStack(spacing: 10) {
                 Group {
@@ -598,7 +598,7 @@ private struct ScopeLine: View {
     let action: String
     let perform: () -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         HStack(spacing: 10) {
             Text(text)
             Spacer(minLength: 8)

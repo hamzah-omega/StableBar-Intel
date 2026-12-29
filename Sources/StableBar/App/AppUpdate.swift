@@ -305,7 +305,7 @@ struct UpdateDetails: View {
     @State private var releases: [UpdateRelease] = []
     @State private var notesError = ""
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading, spacing: appearance.spacing) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("StableBar \(version)").fontWeight(.semibold)
@@ -387,7 +387,7 @@ private struct ReleaseChanges: View {
     let version: String
     let changes: [String]
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading, spacing: 6) {
             Text("Changes in \(version)").fontWeight(.semibold)
             ForEach(Array(changes.enumerated()), id: \.offset) { _, change in

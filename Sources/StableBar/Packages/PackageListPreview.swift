@@ -12,7 +12,7 @@ struct WidgetSampleContent: View {
     /// The history a sample graph draws.
     static let samples = (0..<60).map { [0.2, 0.35, 0.24, 0.5, 0.38, 0.24][$0 % 6] }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Group {
             switch widget.content {
             case .workspaces:

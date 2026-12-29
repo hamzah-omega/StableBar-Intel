@@ -12,7 +12,7 @@ struct UninstallSettings: View {
         _uninstall = State(initialValue: UninstallController(store: store))
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         SettingRow(title: "Uninstall StableBar",
                    hint: UninstallSystem.isAvailable ? "Put back the macOS settings StableBar changed, remove what it added, then move it to the Trash."
                        : "Uninstall works from StableBar.app.") {
@@ -87,7 +87,7 @@ struct UninstallSheet: View {
 
     private var snapshot: UninstallSnapshot { controller.flow.snapshot }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let phase = controller.flow.phase
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 14) {
@@ -203,7 +203,7 @@ struct UninstallSheet: View {
 private struct UninstallStepLabelStyle: LabelStyle {
     var warning = false
 
-    func makeBody(configuration: LabelStyleConfiguration) -> some View { WithPerceptionTracking {
+    func makeBody(configuration: LabelStyleConfiguration) -> some View { Tracked {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             configuration.icon
                 .font(.system(size: 11, weight: .semibold))

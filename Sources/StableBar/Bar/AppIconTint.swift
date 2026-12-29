@@ -12,7 +12,7 @@ extension View {
 /// Whether text in `color` reads light, on a darker surface. Text sits on the surface of its appearance unless it's too
 /// close to it to read there, under about 2:1 contrast with white or black, as text on an accent's fill is: so a muted
 /// gray reads dark in light mode and light in dark mode.
-func readsLight(_ color: Color.Resolved, in colorScheme: ColorScheme) -> Bool {
+func readsLight(_ color: ResolvedColor, in colorScheme: ColorScheme) -> Bool {
     let luminance = 0.2126 * color.linearRed + 0.7152 * color.linearGreen + 0.0722 * color.linearBlue
     return luminance > (colorScheme == .dark ? 0.05 : 0.5)
 }
@@ -22,12 +22,12 @@ private struct AppIconTint: ViewModifier {
     let color: Color
     @Environment(\.self) private var environment
 
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         switch appIcons {
         case .color:
             content
         case .tinted:
-            let light = readsLight(color.resolve(in: environment), in: environment.colorScheme)
+            let light = readsLight(color.resolved(in: environment), in: environment.colorScheme)
             content.hidden()
                 .overlay {
                     ZStack {

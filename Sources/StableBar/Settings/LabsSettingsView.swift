@@ -4,7 +4,7 @@ import SwiftUI
 struct LabsSettingsView: View {
     let editor: ConfigurationEditor
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(spacing: 0) {
             if editor.labsFeature == .describeWidget { DescribeWidgetView(editor: editor) } else { settings }
         }
@@ -118,7 +118,7 @@ struct SoundSettings: View {
     let editor: ConfigurationEditor
     private var store: BarStore { editor.store }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let audio = (try? store.effectiveDocument["audio"]?.decoded([String: ConfigurationValue].self)) ?? [:]
         let ducking = StyleFields(store: store, path: "audio.ducking",
                                   values: (try? audio["ducking"]?.decoded([String: ConfigurationValue].self)) ?? [:],

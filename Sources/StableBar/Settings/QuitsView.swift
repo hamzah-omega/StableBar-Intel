@@ -8,7 +8,7 @@ struct QuitsView: View {
     let crashes: CrashReports
     @State private var copiedID: QuitRecord.ID?
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Form {
             Section {
                 if crashes.quits.isEmpty {

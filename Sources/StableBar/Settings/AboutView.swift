@@ -10,7 +10,7 @@ extension EnvironmentValues {
 struct AboutView: View {
     let update: AppUpdate?
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Form {
             Section {
                 HStack(spacing: 16) {
@@ -50,7 +50,7 @@ private struct VersionRow: View {
     let update: AppUpdate?
     @Environment(\.fixedVersion) private var fixedVersion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let version = fixedVersion ?? AppVersion()
         SettingRow(title: "StableBar \(version.version ?? "version unavailable")",
                    hint: version.build.map { "\(version.channel.rawValue) · build \($0)" } ?? version.channel.rawValue) {
@@ -74,7 +74,7 @@ private struct UpdateSettings: View {
         _installsAutomatically = State(initialValue: update.updater.automaticallyDownloadsUpdates)
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         if let version = update.version {
             SettingRow(title: "StableBar \(version) is available") {
                 Button(update.action, action: update.proceed).disabled(!update.canProceed)

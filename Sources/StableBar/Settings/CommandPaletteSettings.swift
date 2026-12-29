@@ -14,7 +14,7 @@ struct CommandPaletteSettings: View {
     @State private var icons = WorkspaceAppIcons()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let palette = fields("commandPalette", action: .commandPalette)
         let clipboard = StyleFields(store: store, path: "commandPalette.clipboard",
                                     values: (try? palette.values["clipboard"]?.decoded([String: ConfigurationValue].self)) ?? [:],

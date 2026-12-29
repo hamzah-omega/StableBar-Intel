@@ -22,7 +22,7 @@ private struct PixelBorder<Outline: InsettableShape, Content: ShapeStyle>: View 
     @Environment(\.pixelLength) private var pixel
     @Environment(\.offscreenSnapshot) private var offscreen
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         var style = style
         if style.lineWidth > 0 {
             if !offscreen {

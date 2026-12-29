@@ -200,6 +200,9 @@ enum DropShelfActions {
     }
 
     private static func renderForegroundMask(handler: VNImageRequestHandler, stem: String, into folder: URL) throws -> URL {
+        guard #available(macOS 14, *) else {
+            throw CommandFailure(message: "Removing a background needs macOS 14 or later.")
+        }
         let request = VNGenerateForegroundInstanceMaskRequest()
         try handler.perform([request])
         guard let result = request.results?.first, !result.allInstances.isEmpty else {

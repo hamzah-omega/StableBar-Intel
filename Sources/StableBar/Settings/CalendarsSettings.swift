@@ -15,7 +15,7 @@ struct CalendarsSettings: View {
     @Environment(\.calendarsSample) private var sample
     @State private var accounts: [String: [String]]?
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Group {
             if let accounts {
                 let titles = Set(accounts.values.joined()).sorted()

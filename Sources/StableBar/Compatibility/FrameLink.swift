@@ -10,7 +10,7 @@ import CoreVideo
     init(screen: NSScreen?, onFrame: @escaping @MainActor () -> Void) {
         self.onFrame = onFrame
         super.init()
-        if #available(macOS 14, *), let screen = screen ?? NSScreen.main {
+        if #available(macOS 14, *), !Fallbacks.forced, let screen = screen ?? NSScreen.main {
             let link = screen.displayLink(target: self, selector: #selector(frame))
             link.add(to: .main, forMode: .common)
             stop = { link.invalidate() }

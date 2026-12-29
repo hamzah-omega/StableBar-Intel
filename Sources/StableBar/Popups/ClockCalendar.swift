@@ -43,7 +43,7 @@ struct ClockCalendar: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.fixedDate) private var fixedDate
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         TimelineView(.periodic(from: .now, by: 60)) { context in
             let now = fixedDate ?? context.date
             let zone = timeZone.flatMap(TimeZone.init(identifier:)) ?? .autoupdatingCurrent

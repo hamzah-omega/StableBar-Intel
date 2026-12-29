@@ -8,7 +8,7 @@ struct PositionSettings<Global: View>: View {
 
     private var store: BarStore { editor.store }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let bar = editor.fields(["bar"], on: screen, values: editor.values("bar", on: screen))
         let position = (screen.map { store.configuration?.bar(on: $0) } ?? store.configuration?.bar)?.position ?? .top
         VStack(alignment: .leading, spacing: 0) {

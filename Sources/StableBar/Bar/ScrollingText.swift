@@ -11,7 +11,7 @@ struct ScrollingText: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.measuringBarWidths) private var measuring
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         // As wide as the text, or as the offered width when the text is wider, so a short text
         // leaves no gap after it within a block's maxWidth.
         Text(text)

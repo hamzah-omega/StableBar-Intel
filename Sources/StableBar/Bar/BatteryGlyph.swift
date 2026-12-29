@@ -42,7 +42,7 @@ struct BatteryGlyph: View {
     private var nubWidth: Double { max(1.5, height * 0.15) }
     var size: CGSize { CGSize(width: bodyWidth + 0.5 + nubWidth, height: height) }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Canvas { context, _ in draw(in: &context) }
             .frame(width: size.width, height: size.height)
             .accessibilityElement()

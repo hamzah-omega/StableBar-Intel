@@ -23,7 +23,7 @@ struct DescribedWidgetParts: View {
 
     private var front: Int? { pointed ?? hovered ?? sample.flatMap { name in blocks.firstIndex { $0.name == name } } }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         GeometryReader { proxy in
             let lit = front.flatMap { blocks.indices.contains($0) ? blocks[$0].path : nil }
             ForEach(blocks.indices, id: \.self) { index in
@@ -83,7 +83,7 @@ private struct DescribedWidgetPartEditor: View {
 
     private var request: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading, spacing: 12) {
             Text(edit.name).font(.system(size: 13, weight: .semibold)).lineLimit(1)
             HStack(spacing: 8) {

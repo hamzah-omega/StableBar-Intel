@@ -26,7 +26,7 @@ struct LoginItemSettings: View {
             : "Move StableBar to Applications to open it at login."
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         SettingRow(title: "Open at login", hint: hint) {
             if let applicationMove, applicationMove.canMoveFromSettings(setupIsOpen: store.barEditing.setupIsOpen) {
                 ApplicationMoveControls(controller: applicationMove, resume: {

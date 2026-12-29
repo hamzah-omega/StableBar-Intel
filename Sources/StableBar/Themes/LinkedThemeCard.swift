@@ -12,7 +12,7 @@ struct LinkedThemeCard: View {
     private var name: String { candidate.choice.manifest.name }
     private var trying: Bool { candidate.state == .trying }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 Image(systemName: "link")
@@ -122,7 +122,7 @@ struct LinkedThemeErrorCard: View {
     let message: String
     let dismiss: () -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         HStack(spacing: 10) {
             Text(message).font(.callout).foregroundStyle(.red).textSelection(.enabled)
             Spacer(minLength: 10)
@@ -134,7 +134,7 @@ struct LinkedThemeErrorCard: View {
 }
 
 struct LinkedThemeCardStyle: ViewModifier {
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         content
             .background(SettingsPalette.group, in: RoundedRectangle(cornerRadius: 11))
             .overlay(RoundedRectangle(cornerRadius: 11).pixelBorder(Color.accentColor.opacity(0.45)))

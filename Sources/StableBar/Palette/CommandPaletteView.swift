@@ -20,7 +20,7 @@ struct CommandPaletteView: View {
     /// Reduce Motion or `bar.motion` set to none.
     private var reducesMotion: Bool { palette.motion.feel.reduced }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let motion = palette.motion
         let machine = palette.machine
 
@@ -133,7 +133,7 @@ private struct PaletteCardMotionShell<Content: View>: View {
         self.content = content()
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let pose = motion.cardTransform
         let lift = motion.lift.value
         let foreground = look.foreground
@@ -176,7 +176,7 @@ private struct PaletteSpecularRimOverlay: View {
     let motion: PaletteMotion
     let shape: RoundedRectangle
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let sheen = 0.18 + 0.14 * motion.lift.value
         let center = min(max(motion.specularX, 0.1), 0.9)
         let left = max(0, center - 0.28)
@@ -208,7 +208,7 @@ private struct PaletteWallImpactOverlay: View {
     let shape: RoundedRectangle
     let accent: Color
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let glow = motion.impactGlow.value
         if let edge = motion.impactEdge, glow > 0.005 {
             let (start, end): (UnitPoint, UnitPoint) = switch edge {
@@ -236,7 +236,7 @@ private struct PaletteCenterMagnetOverlay: View {
     let motion: PaletteMotion
     let accent: Color
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         if motion.snappedToCenter {
             VStack {
                 Capsule()
@@ -258,7 +258,7 @@ private struct PaletteBorderOverlay: View {
     let shape: RoundedRectangle
     let contrast: ColorSchemeContrast
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let foreground = look.foreground
         if let border = look.border {
             shape.pixelBorder(contrast == .increased ? foreground : border.color,
@@ -276,7 +276,7 @@ private struct PaletteRefusalOverlay: View {
     let motion: PaletteMotion
     let shape: RoundedRectangle
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let glow = motion.refusalGlow.value
         if glow > 0.005 {
             shape.pixelBorder(Color.red.opacity(0.55 * glow), width: 1.5)
@@ -301,7 +301,7 @@ private struct PaletteCardContent: View {
     let focusOnAppear: Bool
     let icons: WorkspaceAppIcons
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(spacing: 0) {
             PaletteSearchHeader(
                 scope: machine.scope,
@@ -440,7 +440,7 @@ private struct PaletteSearchHeader: View {
     let onQueryChange: (String) -> Void
     @FocusState private var focused: Bool
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let accent = look.accent
         let foreground = look.foreground
         let showClear = !query.isEmpty
@@ -511,7 +511,7 @@ private struct PaletteWorldClockStrip: View {
     let onCopyClock: (Int) -> Void
     let onJoin: (URL) -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         if let fixedClockDate {
             worldClockRow(at: fixedClockDate)
         } else {
@@ -604,7 +604,7 @@ private struct PaletteHeroAnswerView: View {
     let onCopyAnswer: (Int) -> Void
     @Environment(\.colorSchemeContrast) private var contrast
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let choices = answer.choices
         let activeChip = min(chip, max(choices.count - 1, 0))
         let chosenAnswer = answer.choosing(activeChip)
@@ -848,7 +848,7 @@ private struct PaletteResultsListView: View {
         return elements
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let start = machine.listStartIndex
         let listCount = max(machine.results.count - start, 0)
         let elements = listElements()
@@ -1028,7 +1028,7 @@ private struct PaletteRowView: View, Equatable {
             && lhs.reducesMotion == rhs.reducesMotion
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let command = result.command
         let accent = look.accent
         let foreground = look.foreground
@@ -1112,7 +1112,7 @@ private struct PaletteRowView: View, Equatable {
         .opacity((command.isEnabled ? 1 : 0.42) * pressLook.opacity)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(command.isOn != nil ? [.isToggle] : (selected ? [.isButton, .isSelected] : .isButton))
+        .accessibilityAddTraits(command.isOn != nil ? [.toggle] : (selected ? [.isButton, .isSelected] : .isButton))
         .accessibilityValue(command.isOn.map { $0 ? "On" : "Off" } ?? "")
         .accessibilityAction { onChoose() }
     } }
@@ -1193,7 +1193,7 @@ private struct PaletteFooterView: View {
 
     @State private var footerHovered = false
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let actionLabel = replied ? "Copy" : offersSignIn ? "Sign in" : selectedCommand?.action ?? (scope == .clipboard ? "Paste" : "Run")
         let showsMove = resultCount > 1 && !replied
         let tabLabel = canCycleChips ? "Format" : scope == .clipboard ? "Filter"
@@ -1250,7 +1250,7 @@ private struct PaletteFooterGripView: View {
     let showsMove: Bool
     let canCycleChips: Bool
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let gripActive = footerHovered || motion.isDragging
         let snapped = motion.snappedToCenter
         let gripWidth: CGFloat = snapped ? 48 : (gripActive ? 42 : 32)
@@ -1274,7 +1274,7 @@ private struct PaletteKeycapHintView: View {
     let label: String
     let look: PaletteLook
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let foreground = look.foreground
         HStack(spacing: 4) {
             Text(key)
@@ -1301,7 +1301,7 @@ private struct PaletteActionsView: View {
     let look: PaletteLook
     let onChoose: (String) -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         VStack(spacing: 2) {
             ForEach(Array(actions.enumerated()), id: \.element.id) { index, action in
@@ -1344,7 +1344,7 @@ private struct PaletteReplyView: View {
     let reply: CommandPaletteStateMachine.Reply
     let look: PaletteLook
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading, spacing: 10) {
             Label(reply.agent, systemImage: "sparkles")
                 .font(look.font(size: 11, weight: .semibold))
@@ -1392,7 +1392,7 @@ private struct PaletteClipboardPreview: View {
         }
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Group {
             switch entry.content {
             case let .text(text, _):

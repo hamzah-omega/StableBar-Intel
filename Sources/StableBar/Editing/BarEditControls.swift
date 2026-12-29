@@ -139,7 +139,7 @@ struct BarEditControlsView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.displayScale) private var displayScale
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let shape = RoundedRectangle(cornerRadius: 12)
         HStack(spacing: 12) {
             Text("Drag to move · − removes · click a widget to change it")
@@ -176,7 +176,7 @@ private struct BarEditControlsButtonStyle: ButtonStyle {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.isEnabled) private var isEnabled
 
-    func makeBody(configuration: ButtonStyleConfiguration) -> some View { WithPerceptionTracking {
+    func makeBody(configuration: ButtonStyleConfiguration) -> some View { Tracked {
         let shape = RoundedRectangle(cornerRadius: 5)
         let secondary = colorScheme == .dark ? Color.white : .black
         configuration.label

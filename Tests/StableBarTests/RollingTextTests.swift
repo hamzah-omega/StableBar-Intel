@@ -381,7 +381,7 @@ private struct CounterHostContent: View {
     let model: CounterModel
     let spec = RollingFontSpec(name: "system", size: 13, weight: "regular", monospacedDigits: true)
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         RollingText(text: model.text, fontSpec: spec, foreground: .white, alignment: .trailing,
                     transition: .numeric, animation: WidgetAnimation(curve: .smooth, duration: 0.35))
             .font(.system(size: 13))
@@ -560,7 +560,7 @@ private final class LayoutCountingHostingView<Content: View>: NSHostingView<Cont
         let model: CounterModel
         let inButton: Bool
         let spec = RollingFontSpec(name: "system", size: 13, weight: "regular", monospacedDigits: true)
-        var body: some View { WithPerceptionTracking {
+        var body: some View { Tracked {
             let label = RollingText(text: model.text, fontSpec: spec, foreground: .white, alignment: .trailing,
                                     transition: .numeric, animation: WidgetAnimation())
                 .font(.system(size: 13))
@@ -682,7 +682,7 @@ private final class LayoutCountingHostingView<Content: View>: NSHostingView<Cont
     struct Probe: View {
         let model: CounterModel
         let spec = RollingFontSpec(name: "system", size: 13, weight: "regular", monospacedDigits: false)
-        var body: some View { WithPerceptionTracking {
+        var body: some View { Tracked {
             RollingText(text: model.text, fontSpec: spec, foreground: .white, alignment: .leading,
                         transition: .roll, animation: WidgetAnimation(curve: .smooth, duration: 0.25))
                 .font(.system(size: 13))

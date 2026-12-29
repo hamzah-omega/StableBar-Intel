@@ -18,7 +18,7 @@ struct PopupSlider: View {
     let appearance: WidgetAppearance
     let onChange: (Double) -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         PhysicalSteppedSlider(title: title, value: min(max(value, minimum), maximum), range: minimum...maximum, step: step,
                               appearance: appearance, onChange: onChange)
     } }
@@ -30,7 +30,7 @@ struct PopupToggle: View {
     let appearance: WidgetAppearance
     let onChange: (Bool) -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         PhysicalCheckbox(title: title, isOn: value, appearance: appearance, onChange: onChange)
     } }
 }
@@ -49,7 +49,7 @@ struct PopupInput: View {
     @FocusState private var focused: Bool
     @Environment(\.barPreview) private var preview
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         if sendButton {
             // The block's style draws the field's shape, as an AI app's message field.
             HStack(alignment: .bottom, spacing: 8) {
@@ -156,22 +156,26 @@ struct PopupChooser: View {
         }
     }
 
+    /// The option and level chosen in the current group.
+    private var choice: String {
+        let option = "  ·  \(title(option(of: current), in: options(of: current)))"
+        guard !levels(of: current).isEmpty else { return option }
+        return option + "  ·  \(title(level(of: current), in: levels(of: current)))"
+    }
+
     private func togglePanel() {
         // A click on the label while the panel shows closes the panel as the mouse goes down, before the click's action.
         guard showsPanel || Date.now.timeIntervalSince(panelClosed) > 0.3 else { return }
         showsPanel.toggle()
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Group {
             if presets.isEmpty {
                 Button(action: togglePanel) {
                     HStack(spacing: 6) {
                         if let icon = row(current)["icon"] { Image(systemName: icon).replacesSymbol() }
-                        (Text(row(current)["title"] ?? current).fontWeight(.semibold)
-                            + Text("  ·  \(title(option(of: current), in: options(of: current)))"
-                                   + (levels(of: current).isEmpty ? "" : "  ·  \(title(level(of: current), in: levels(of: current)))"))
-                            .foregroundStyle(.secondary))
+                        (Text(row(current)["title"] ?? current).fontWeight(.semibold) + Text(choice).foregroundColor(.secondary))
                             .lineLimit(1)
                             .contentTransition(.interpolate)
                         chevron
@@ -203,7 +207,7 @@ struct PopupChooser: View {
                         .buttonStyle(PressButtonStyle(depth: 0.08))
                         .modifier(FocusRing { FocusRingShape(shape: Capsule(), outset: 0) })
                 }
-                .coordinateSpace(.named(Self.chipSpace))
+                .coordinateSpace(name: Self.chipSpace)
                 .background(alignment: .topLeading) { chipHighlight }
                 .onChanged(of: activeChip, initial: true) { _, index in chipModel.select(index, haptic: false) }
                 .onChanged(of: chipCount) { chipFrames = chipFrames.filter { $0.key < chipCount } }
@@ -214,7 +218,7 @@ struct PopupChooser: View {
         .animation(.snappy(duration: 0.25), value: showsPanel)
         // The label's width changes with the choice; the panel stays put under a fixed stretch of it.
         .overlay(alignment: .leading) {
-            Color.clear.frame(width: 200).allowsHitTesting(false).popover(isPresented: $showsPanel, arrowEdge: .bottom) { panel }
+            Color.clear.frame(width: 200).allowsHitTesting(false).popover(isPresented: $showsPanel, arrowEdge: .bottom) { Tracked { panel } }
         }
         .onChanged(of: showsPanel) { if !showsPanel { panelClosed = .now } }
         .onChanged(of: chosen) { group = nil }
@@ -454,7 +458,7 @@ private struct ChooserChip<Label: View>: View {
     let action: () -> Void
     @ViewBuilder let label: Label
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button(action: action) {
             label
                 .lineLimit(1)
@@ -476,7 +480,7 @@ private struct ChooserRow<Label: View>: View {
     @ViewBuilder let label: Label
     let choose: () -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         label
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
@@ -515,7 +519,7 @@ private struct LevelBar: View {
     @State private var hovered: Int?
     @State private var edge = Spring(0, role: .lead, epsilon: 0.05)
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let index = dragged ?? levels.firstIndex { $0["value"] == chosen } ?? 0
         GeometryReader { proxy in
             let geometry = SegmentGeometry(frames: levels.indices.map { frame($0, width: proxy.size.width) })
@@ -577,7 +581,7 @@ struct PopupSegmented: View {
     let appearance: WidgetAppearance
     let onChange: (String) -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         PhysicalSegmented(title: title, options: options, selection: value, appearance: appearance, onChange: onChange)
     } }
 }
@@ -588,7 +592,7 @@ struct PopupMenuRow: View {
     let runAction: (String) -> Void
     @FocusState private var focused: Bool
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Group {
             if let command = item.onClick {
                 Button { runAction(command) } label: { label }

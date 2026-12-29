@@ -157,7 +157,7 @@ struct LaterPillView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var later: Later { sample ?? .shared }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let due = later.items.filter(\.rang)
         let shown = later.shown
         HStack(spacing: 5) {
@@ -202,7 +202,7 @@ private struct LaterCountdown<Content: View>: View {
     @ViewBuilder let content: (Date) -> Content
     @Environment(\.fixedDate) private var fixedDate
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         if let still = item.pausedAt ?? fixedDate {
             content(still)
         } else {
@@ -216,7 +216,7 @@ private struct LaterRing: View {
     let size: Double
     let color: Color
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         ProgressRing(value: value, animation: WidgetAnimation(curve: .smooth, duration: 0.4), color: color,
                      track: AnyShapeStyle(color.opacity(0.22)), lineWidth: max(size * 0.16, 1.5), gap: 0)
             .frame(width: size, height: size)
@@ -229,7 +229,7 @@ private struct LaterLanding: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var swell = 0.0
 
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         content
             .scaleEffect(reduceMotion ? 1 : 1 + swell * 0.1)
             .opacity(reduceMotion ? 1 - swell * 0.5 : 1)
@@ -289,7 +289,7 @@ struct LaterDetails: View {
     private var ideas: [LaterItem] { items.filter { $0.due == nil }.reversed() }
     private var listed: [LaterItem] { showsHistory ? [] : due + coming + ideas }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading, spacing: 10) {
             LaterComposer(draft: later.draft, later: later, appearance: appearance, radius: radius, isFocused: isTyping && selected == nil, keep: keep) { field }
             if showsHistory {
@@ -304,7 +304,7 @@ struct LaterDetails: View {
             if found == nil, later.showsHistory || !later.history.isEmpty { historyButtons.transition(.opacity) }
         }
         .foregroundStyle(appearance.foreground)
-        .coordinateSpace(.named(LaterArrival.space))
+        .coordinateSpace(name: LaterArrival.space)
         .animation(reduceMotion ? .easeOut(duration: 0.15) : Self.motion.value,
                    value: Layout(items: later.items, draft: later.draft, edit: later.edit, undoable: later.undoable, history: later.history, showsHistory: later.showsHistory))
         .onAppear {
@@ -416,7 +416,7 @@ struct LaterDetails: View {
         return LaterRow(item: item, edit: later.edit?.id == item.id ? later.edit : nil, later: later, appearance: appearance, hover: hover, colors: colors,
                         radius: radius, isSelected: selected == item.id) { focus += 1 }
             .opacity(dims ? 0.35 : 1)
-            .transition(LaterArrival(travels: isKeeping && !reduceMotion, radius: radius - 1))
+            .transition(.laterArrival(travels: isKeeping && !reduceMotion, radius: radius - 1))
     }
 
     private func keep() {
@@ -487,13 +487,15 @@ private extension LaterTimeStep {
 
 /// How a row comes into the list: what was just kept lifts off the field as a card and is set down in its place, and the
 /// rest fades in.
-private struct LaterArrival: Transition {
+private struct LaterArrival: ViewModifier {
     nonisolated static let space = "later"
-    let travels: Bool
+    /// It's in the list, rather than on its way in or out.
+    let isPlaced: Bool
+    let isLeavingField: Bool
     let radius: Double
 
-    func body(content: Content, phase: TransitionPhase) -> some View {
-        let isLeavingField = travels && phase == .willAppear, card = RoundedRectangle(cornerRadius: radius, style: .continuous)
+    func body(content: Content) -> some View {
+        let card = RoundedRectangle(cornerRadius: radius, style: .continuous)
         content
             .background {
                 // It covers the rows it passes.
@@ -502,10 +504,19 @@ private struct LaterArrival: Transition {
                     .opacity(isLeavingField ? 1 : 0)
                     .animation(.easeOut(duration: 0.16).delay(0.2), value: isLeavingField)
             }
-            .opacity(phase.isIdentity ? 1 : 0)
+            .opacity(isPlaced ? 1 : 0)
             // It shows as it sets off, not halfway.
-            .animation(.easeOut(duration: 0.1), value: phase.isIdentity)
+            .animation(.easeOut(duration: 0.1), value: isPlaced)
             .frameEffect(in: .named(Self.space)) { view, frame in view.offset(y: isLeavingField ? -frame.minY : 0) }
+    }
+}
+
+private extension AnyTransition {
+    static func laterArrival(travels: Bool, radius: Double) -> AnyTransition {
+        let placed = LaterArrival(isPlaced: true, isLeavingField: false, radius: radius)
+        return .asymmetric(
+            insertion: .modifier(active: LaterArrival(isPlaced: false, isLeavingField: travels, radius: radius), identity: placed),
+            removal: .modifier(active: LaterArrival(isPlaced: false, isLeavingField: false, radius: radius), identity: placed))
     }
 }
 
@@ -518,7 +529,7 @@ private struct LaterExamples: View {
     @Environment(\.fixedDate) private var fixedDate
     @State private var hovered: String?
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let now = fixedDate ?? .now
         VStack(alignment: .leading, spacing: 2) {
             ForEach(["2hr", "tom 9 invoice", "every friday 16h timesheet", "Migrate app to Rust"], id: \.self) { text in
@@ -557,7 +568,7 @@ private struct LaterHistory: View {
     let restore: (LaterDone) -> Void
     @Environment(\.fixedDate) private var fixedDate
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let now = fixedDate ?? .now
         let groups = Dictionary(grouping: done) { Calendar.autoupdatingCurrent.startOfDay(for: $0.date) }.sorted { $0.key > $1.key }
         if groups.isEmpty {
@@ -591,7 +602,7 @@ private struct LaterHistoryRow: View {
     let restore: (LaterDone) -> Void
     @State private var hovered = false
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let size = appearance.fontSize
         HStack(spacing: 9) {
             Image(systemName: "checkmark").font(.system(size: size - 3, weight: .semibold)).opacity(0.45).frame(width: 17)
@@ -652,7 +663,7 @@ private struct LaterRow: View {
 
     private var size: Double { appearance.fontSize }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let shape = RoundedRectangle(cornerRadius: radius - 1, style: .continuous), active = hovered || isSelected || edit != nil
         HStack(alignment: .top, spacing: 9) {
             doneButton

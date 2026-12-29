@@ -169,7 +169,7 @@ struct StarRequestLine: View {
     let request: StarRequest
     let appearance: WidgetAppearance
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             if case let .thanked(account) = request.state {
                 HStack(alignment: .firstTextBaseline, spacing: 5) {

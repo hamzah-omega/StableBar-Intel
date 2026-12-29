@@ -83,7 +83,7 @@ struct AppMenuView: View {
         return widths.count == items.count ? widths : nil
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let collapsed = expandOnHover && !expanded
         let count = collapsed ? min(items.count, 1)
             : shrink > 0.5 && !isAppleMenu ? widths.map { Self.visibleCount(widths: $0, available: $0.reduce(0, +) - shrink, overflowWidth: overflowWidth) } ?? items.count
@@ -181,7 +181,7 @@ private struct AppMenuOverflowButton: View {
             .padding(padding)
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button(action: open) {
             Self.label(padding: padding)
                 .frame(height: appearance.height)
@@ -215,7 +215,7 @@ private struct AppMenuTitle: View {
     @State private var anchor = AppMenuTitleView()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let foreground = highlighted ? appearance.hoverForeground : appearance.foreground
         Button(action: open) {
             Group {

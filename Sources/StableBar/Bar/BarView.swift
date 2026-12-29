@@ -57,7 +57,7 @@ struct BarView: View {
 
     private var sampleAppMenus: [String] { preview ? stageAppMenus : store.barEditing.setupAppMenus }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let bar = store.configuration?.bar(on: ScreenKind(display))
         let menuBar = menuBarScheme ?? (offscreen ? nil : MenuBarAppearance.shared.schemes[display.id])
         let scheme = bar?.colorScheme(menuBar: menuBar, system: colorScheme) ?? colorScheme
@@ -127,7 +127,7 @@ struct BarView: View {
 struct BarDividerLine: View {
     let divider: WidgetStyle
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         RoundedRectangle(cornerRadius: divider.cornerRadius ?? 0)
             .fill(divider.background!.shapeStyle)
             .frame(width: divider.width ?? 1, height: divider.height ?? 16)
@@ -174,7 +174,7 @@ struct PlacedUnits: View {
         _focusedWidget = focusedWidget
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         GeometryReader { geometry in
             let growth = Dictionary(uniqueKeysWithValues: units.map { unit in
                 (unit.id, max((measuredWidths[unit.id] ?? 0) - (restingWidths[unit.id] ?? 0), 0))
@@ -217,7 +217,7 @@ struct PlacedUnits: View {
                             .environment(\.barExpansion, plan.cramped.contains(unit.id) ? .cramped : growth[unit.id]! > 0 ? .granted : .collapsed)
                             .environment(\.barFocus, $focusedWidget)
                             .environment(\.focusesWidgets, focusesWidgets)
-                            .geometryGroup()
+                            .groupsGeometry()
                             .frame(width: placement.width, height: geometry.size.height / scale, alignment: alignment)
                             .transformAnchorPreference(key: BarAnchorPreference.self, value: .bounds) { anchors, bounds in
                                 anchors.viewports[unit.id] = bounds
@@ -311,7 +311,7 @@ struct BarMeasuringOverlay: View {
     let store: BarStore
     let displayID: Int
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         HStack(spacing: 0) {
             ForEach(units + [BarView.moreWidgetsUnit]) { unit in
                 BarUnitView(unit: unit, config: config, store: store, display: displayID)
@@ -347,7 +347,7 @@ private struct BarEditStart: View {
     let display: BarDisplay
     let widths: [String: CGFloat]
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         BarEditView(store: store, display: display, widths: widths)
     } }
 }
@@ -356,7 +356,7 @@ private struct BarContextMenu: View {
     let store: BarStore
     let display: Int
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Group {
             Label { Text("StableBar") } icon: { if let heading = MenuIcon.heading { Image(nsImage: heading) } }
             if store.barEditing.isAvailable { item(store.barEditing.menuTitle, store.barEditing.menuIcon, action: store.barEditing.toggle) }
@@ -392,7 +392,7 @@ struct WidgetContextMenu: View {
     /// For a menu that lists other commands first.
     var dividerAbove = false
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         if store.barEditing.allowsWidgetActions, widget.actions?.rightClick == nil,
            store.configuration?.widgets.contains(where: { $0.id == widget.id }) == true {
             if dividerAbove { Divider() }
@@ -411,7 +411,7 @@ private struct MoreWidgetsButton: View {
     let id: String
     @State private var anchor = NSView()
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button {
             store.popup.showWidgets(defaults: config.popupDefaults.popupStyle(over: config.defaults), store: store, anchor: anchor) {
                 HStack(spacing: config.bar.spacing) {

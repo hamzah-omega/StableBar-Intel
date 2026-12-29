@@ -34,7 +34,7 @@ struct LaterTimePicker: View {
         _week = State(initialValue: max(days, 0) / 7)
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(spacing: 9) {
             if kind == .timer { timer } else { reminder }
             HStack(spacing: 4) {
@@ -161,7 +161,7 @@ private struct LaterChoice<Label: View>: View {
     @ViewBuilder let label: Label
     @State private var hovered = false
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
         Button {
             Haptic.detent()
@@ -211,17 +211,19 @@ private struct LaterRuler: View {
         _offset = State(initialValue: Spring(Double(position), role: .follow, epsilon: 0.01))
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
+        // Read here, where it's tracked: a canvas draws later.
+        let offset = offset.value
         Canvas { context, size in
-            let middle = size.width / 2, reach = Int(middle / Self.spacing) + 4, center = Int(offset.value.rounded())
+            let middle = size.width / 2, reach = Int(middle / Self.spacing) + 4, center = Int(offset.rounded())
             for tick in max(center - reach, 0)..<min(max(center + reach, 1), ticks) {
-                let x = middle + (Double(tick) - offset.value) * Self.spacing, text = label(tick)
+                let x = middle + (Double(tick) - offset) * Self.spacing, text = label(tick)
                 let strength = max(1 - abs(x - middle) / middle, 0) * (tick < lowest ? 0.3 : 1)
                 context.fill(Path(roundedRect: CGRect(x: x - 0.5, y: 3, width: 1, height: text == nil ? 6 : 11), cornerRadius: 0.5),
                              with: .color(appearance.foreground.opacity((text == nil ? 0.4 : 0.75) * strength)))
                 if let text {
                     context.draw(Text(text).font(.system(size: appearance.fontSize - 4)).monospacedDigit()
-                        .foregroundStyle(appearance.foreground.opacity(0.75 * strength)), at: CGPoint(x: x, y: 24))
+                        .foregroundColor(appearance.foreground.opacity(0.75 * strength)), at: CGPoint(x: x, y: 24))
                 }
             }
         }
@@ -290,7 +292,7 @@ struct LaterScroll: ViewModifier {
     let onScroll: (NSEvent) -> Void
     @State private var monitor = LaterScrollMonitor()
 
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         // Each event starts from what the one before changed.
         monitor.onScroll = onScroll
         return content

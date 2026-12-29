@@ -6,7 +6,7 @@ struct NativeWidgetSettings: View {
     let widget: WidgetConfiguration
     let provider: ProviderConfiguration
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Group {
             switch provider.type {
             case "system":

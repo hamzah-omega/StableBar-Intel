@@ -11,7 +11,7 @@ struct ThemeGroupingToolbar: View {
     private enum Confirmation { case keep, reset }
     @State private var confirmation: Confirmation?
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let theme = editor.selectedTheme.name
         let paused = provenance.summary.paused
         let changes = provenance.groupingChanges
@@ -88,7 +88,7 @@ struct GroupChangesButton: View {
     let memberships: [String: GroupProvenance.Membership]
     @State private var showing = false
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button { showing.toggle() } label: {
             HStack(spacing: 4) {
                 Text(label)
@@ -101,9 +101,9 @@ struct GroupChangesButton: View {
         .fixedSize()
         .help(title)
         .accessibilityLabel("\(label), \(title)")
-        .popover(isPresented: $showing, arrowEdge: .bottom) {
+        .popover(isPresented: $showing, arrowEdge: .bottom) { Tracked {
             details
-        }
+        } }
     } }
 
     var details: some View {
@@ -170,7 +170,7 @@ struct GroupChangesButton: View {
 struct GroupingHelpButton: View {
     @State private var showing = false
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button { showing.toggle() } label: {
             Image(systemName: "questionmark.circle")
                 .font(.system(size: 15))
@@ -181,7 +181,7 @@ struct GroupingHelpButton: View {
         .foregroundStyle(.secondary)
         .accessibilityLabel("How to group widgets")
         .help("How to group widgets")
-        .popover(isPresented: $showing, arrowEdge: .bottom) {
+        .popover(isPresented: $showing, arrowEdge: .bottom) { Tracked {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Grouping widgets").font(.headline)
                 Text("Drag a widget onto another to group them. Drag it out to remove it from the group.")
@@ -193,6 +193,6 @@ struct GroupingHelpButton: View {
             .frame(width: 280)
             .fixedSize(horizontal: false, vertical: true)
             .padding(16)
-        }
+        } }
     } }
 }

@@ -448,11 +448,11 @@ final class CommandPalette {
             announcement = Task { [weak self] in
                 try? await Task.sleep(for: .milliseconds(250))
                 guard !Task.isCancelled, let self, isOpen else { return }
-                AccessibilityNotification.Announcement(PaletteAnnouncement.summary(machine)).post()
+                announceToVoiceOver(PaletteAnnouncement.summary(machine))
             }
         default:
             if let message = PaletteAnnouncement.change(from: before, to: machine) {
-                AccessibilityNotification.Announcement(message).post()
+                announceToVoiceOver(message)
             }
         }
     }

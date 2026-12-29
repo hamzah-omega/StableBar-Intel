@@ -7,7 +7,7 @@ struct DropZoneSettings: View {
     let editor: ConfigurationEditor
     private var store: BarStore { editor.store }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let values = (try? store.effectiveDocument["dropZone"]?.decoded([String: ConfigurationValue].self)) ?? [:]
         let zone = StyleFields(store: store, path: "dropZone", values: values,
                                set: { editor.change(ConfigurationEdit(action: .dropZone, properties: $0)) },

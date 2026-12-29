@@ -512,6 +512,6 @@ private func rules(_ json: String) throws -> [StyleRule] {
     for (color, scheme, light) in [(muted, ColorScheme.light, false), (muted, .dark, true), (onAccent, .light, true), (onAccent, .dark, false)] {
         var environment = EnvironmentValues()
         environment.colorScheme = scheme
-        #expect(readsLight(color.color.resolve(in: environment), in: scheme) == light)
+        #expect(readsLight(color.color.resolved(in: environment), in: scheme) == light)
     }
 }

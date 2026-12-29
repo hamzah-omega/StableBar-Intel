@@ -55,7 +55,7 @@ struct WidgetAnimation: Decodable, Equatable, Sendable {
             case .snappy: 0.15
             default: 0.3
             }
-            let spring = CASpringAnimation(perceptualDuration: duration, bounce: bounce)
+            let spring = CASpringAnimation.perceptual(duration: duration, bounce: bounce)
             spring.keyPath = keyPath
             spring.duration = spring.settlingDuration
             return spring

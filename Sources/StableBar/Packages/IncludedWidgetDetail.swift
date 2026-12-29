@@ -16,7 +16,7 @@ struct IncludedWidgetDetail: View {
     @Environment(\.fixedVersion) private var fixedVersion
 
     /// Its sections, for the Store's Form.
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Section {} header: {
             VStack(alignment: .leading, spacing: 14) {
                 StoreItemHeader(symbol: choice.symbol, category: choice.category, name: choice.name, origin: .included,
@@ -87,7 +87,7 @@ struct WidgetRemoval: View {
     let widgets: [WidgetConfiguration]
     let remove: (WidgetConfiguration) -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         if widgets.count == 1 {
             Button("Remove") { remove(widgets[0]) }
                 .disabled(!store.canRemove(widgets[0]))
@@ -108,7 +108,7 @@ struct WidgetEditing: View {
     let store: BarStore
     let widgets: [WidgetConfiguration]
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         if widgets.count == 1 {
             Button("Edit…") { edit(widgets[0]) }
         } else {

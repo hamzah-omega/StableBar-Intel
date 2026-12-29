@@ -13,7 +13,7 @@ struct MenuBarItemsView: View {
     let toggleRow: (NSView) -> Void
     let hoverRow: (Bool, NSView) -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let shown = widget.shownMenuBarItems
         let openAnchor = store.barPresentation.presentations[widget.id]?.popupAnchor
         HStack(spacing: 0) {
@@ -115,7 +115,7 @@ struct MenuBarItemCommands: View {
     let isSymbol: Bool
     let move: (MenuBarItemPlacement, Int?) -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         if case let .shown(position) = source {
             Button("Move Left") { move(.bar, position - 1) }.disabled(position == 0)
             Button("Move Right") { move(.bar, position + 2) }.disabled(position == shownCount - 1)
@@ -141,7 +141,7 @@ private struct MenuBarItemCell<Label: View>: View {
     @State private var anchor = NSView()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let highlighted = openAnchor.map { $0 == ObjectIdentifier(anchor) } ?? hovered
         let button = Button { click(anchor) } label: {
             ZStack {
@@ -169,7 +169,7 @@ private struct MenuBarItemCell<Label: View>: View {
 }
 
 struct MouseDownButtonStyle: PrimitiveButtonStyle {
-    func makeBody(configuration: PrimitiveButtonStyleConfiguration) -> some View { WithPerceptionTracking {
+    func makeBody(configuration: PrimitiveButtonStyleConfiguration) -> some View { Tracked {
         configuration.label.overlay { MouseDownCapture { configuration.trigger() } }
     } }
 }

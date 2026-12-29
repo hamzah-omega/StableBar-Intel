@@ -17,7 +17,7 @@ struct Equalizer: View {
     /// Every bar's height, as a fraction of `height`, when not playing.
     static let settled = 0.22
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Group {
             if reduceMotion || measuring {
                 HStack(alignment: .bottom, spacing: height / 6) {

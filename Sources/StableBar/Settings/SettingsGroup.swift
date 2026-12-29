@@ -15,7 +15,7 @@ struct SettingsGroup<Content: View>: View {
         self.content = content()
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 heading
@@ -53,7 +53,7 @@ struct SettingsGroup<Content: View>: View {
 }
 
 struct GroupRowStyle: LabeledContentStyle {
-    func makeBody(configuration: LabeledContentStyleConfiguration) -> some View { WithPerceptionTracking {
+    func makeBody(configuration: LabeledContentStyleConfiguration) -> some View { Tracked {
         HStack(spacing: 10) {
             configuration.label.frame(maxWidth: .infinity, alignment: .leading)
             configuration.content

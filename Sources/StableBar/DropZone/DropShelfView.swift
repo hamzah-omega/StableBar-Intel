@@ -419,7 +419,7 @@ struct DropShelfView: View {
         shelf.items.count >= 2 || !runner.selectedIDs.isEmpty || runner.batchStatus != nil
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let size = DropShelfPanel.size(itemCount: shelf.items.count,
                                        hasFooter: showsFooter,
                                        hasUndo: shelf.undoState != nil,
@@ -1620,7 +1620,7 @@ struct DropShelfView: View {
 
 /// Subtle checkerboard pattern drawn behind transparent image cutouts.
 private struct TransparencyCheckerboard: View {
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Canvas { context, size in
             let cell: CGFloat = 5
             let cols = Int(ceil(size.width / cell))
@@ -1641,7 +1641,7 @@ private struct ShelfMultiDragPill: View {
     let items: [ShelfItem]
     let onCompleted: ([ShelfItem]) -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         HStack(spacing: 5) {
             Image(systemName: "square.stack.3d.up")
                 .font(.system(size: 11, weight: .semibold))

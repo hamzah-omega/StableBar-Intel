@@ -12,7 +12,7 @@ struct SupportView: View {
     @Environment(\.starRequestSample) private var sample
     @State private var starRequest = StarRequest(defaults: nil)
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(spacing: 0) {
             SettingsPageHeader(CustomizationSection.support.rawValue)
             Divider()

@@ -129,7 +129,7 @@ struct StoreWall<Header: View, Marks: View, Offer: View, Empty: View>: View {
     private static var margin: CGFloat { 20 }
     private static var content: String { "content" }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         GeometryReader { proxy in
             let room = proxy.size.width - NSScroller.room
             let width = min(room - 2 * Self.margin, StoreColumns.maxWidth)
@@ -174,8 +174,8 @@ struct StoreWall<Header: View, Marks: View, Offer: View, Empty: View>: View {
                     .frame(width: room)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .id(Self.content)
-                    .coordinateSpace(.named("wall"))
-                    .onGeometryChange(for: CGRect.self) { $0.bounds(of: .scrollView) ?? .zero } action: { visible in
+                    .coordinateSpace(name: "wall")
+                    .onScrolledBounds { visible in
                         pictures.visible = visible
                         if let page { pictures.offsets[page] = visible.minY }
                     }
@@ -221,7 +221,7 @@ private struct StoreWallItem<Marks: View, Offer: View>: View, Equatable {
             && one.isAway == other.isAway && one.isHighlighted == other.isHighlighted
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let description = describe(entry.item)
         Group {
             switch layout {

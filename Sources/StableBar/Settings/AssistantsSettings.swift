@@ -6,7 +6,7 @@ struct AssistantsSettings: View {
     let editor: ConfigurationEditor
     private let assistants = Assistants.shared
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         SettingsGroup("Assistants", detail: "StableBar uses your own, with their own sign-ins.") {
             ForEach(AgentTool.allCases, id: \.self) { AssistantRow(tool: $0, assistants: assistants) }
         }
@@ -85,7 +85,7 @@ private struct AssistantRow: View {
     let assistants: Assistants
     @State private var error: String?
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         SettingRow(title: tool.name, hint: error ?? hint) {
             switch assistants.statuses[tool] {
             case nil, .found: ProgressView().controlSize(.small)
@@ -122,7 +122,7 @@ struct AssistantFixButton: View {
     let assistants: Assistants
     @Binding var error: String?
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         switch assistants.statuses[tool] {
         case .missing: Button("Install…") { runInTerminal(tool.installCommand) }.help("Opens your terminal with \(tool.maker)’s installer, then its sign-in")
         case .signedOut: Button("Sign in…") { runInTerminal(tool.signInCommand) }.help("Opens your terminal with \(tool.name)’s own sign-in")
@@ -155,7 +155,7 @@ private struct AssistantsCheck: ViewModifier {
     let assistants: Assistants
     @Environment(\.offscreenSnapshot) private var offscreen
 
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         content
             .onAppear(perform: check)
             .onReceive(NotificationCenter.default.publisher(for: loginShellEnvironmentLoaded)) { _ in check() }

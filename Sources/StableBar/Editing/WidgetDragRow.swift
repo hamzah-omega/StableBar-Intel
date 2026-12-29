@@ -19,7 +19,7 @@ struct WidgetDragRow<Content: View>: View {
     var doubleClick: (() -> Void)?
     @ViewBuilder let content: () -> Content
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         // The sidebar determines wrapping and row height. A hosting view's intrinsic width can extend past the scroll bar.
         content().overlay { DragSurface(row: self) }
     } }

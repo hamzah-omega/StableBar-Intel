@@ -19,7 +19,7 @@ struct AgentsSettings: View {
     private static let clearDelays: [Double] = [300, 900, 3600]
     private static let home = FileManager.default.homeDirectoryForCurrentUser
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let fields = StyleFields(store: store, path: "agents",
                                  values: (try? store.effectiveDocument["agents"]?.decoded([String: ConfigurationValue].self)) ?? [:],
                                  set: { editor.change(ConfigurationEdit(action: .agents, properties: $0)) },
@@ -61,14 +61,14 @@ struct AgentsSettings: View {
             clearRow(fields)
         }
         .onAppear(perform: refresh)
-        .sheet(item: $connecting) { installer in
+        .sheet(item: $connecting) { installer in Tracked {
             AgentConnectSheet(installer: installer, current: try? Data(contentsOf: installer.file), path: path(installer)) {
                 connecting = nil
                 change(installer, connecting: true)
             } cancel: {
                 connecting = nil
             }
-        }
+        } }
     } }
 
     private func shortcutRow(_ fields: StyleFields) -> some View {
@@ -186,7 +186,7 @@ private struct AgentConnectSheet: View {
     let connect: () -> Void
     let cancel: () -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let result = (try? installer.adding(to: current)).map { String(decoding: $0, as: UTF8.self) }
         let agent = installer.agent
         VStack(alignment: .leading, spacing: 12) {

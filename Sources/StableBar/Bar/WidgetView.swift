@@ -269,7 +269,7 @@ struct WidgetView: View {
                     animation: store.widgetScripts.scripts[widget.id]?.chrome.animation ?? widget.animation ?? defaultAnimation)
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let script = store.widgetScripts.scripts[widget.id]
         let chrome = script?.chrome
         let tooltip = script?.error ?? widget.tooltip ?? chrome?.tooltip
@@ -649,7 +649,7 @@ struct HoverControls: View {
     var motion = BlockMotion()
     let runAction: (BlockAction, [String: String]) -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Group {
             if let layout = widget.hoverLayout {
                 WidgetBlocks(widget: widget, store: store, style: style, block: layout, inline: false, motion: motion, runAction: runAction)
@@ -681,7 +681,7 @@ struct WidgetBlocks: View {
     @Environment(\.pointedWidget) private var pointedWidget
     @Environment(\.measuringBarWidths) private var measuring
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let script = store.widgetScripts.scripts[widget.id]
         let path = pointedWidget == widget.id && block == nil && !measuring ? BlockPath(root: widget.layout == nil ? .tile : .layout) : nil
         let temporaryFields = store.barPresentation.presentations[widget.id]?.temporaryFields
@@ -799,7 +799,7 @@ private struct WidgetScriptAccessibilityValue: ViewModifier {
     let script: ScriptWidget
     let temporaryText: String?
 
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         let text = temporaryText ?? script.text
         content.accessibilityValue(text.isEmpty ? script.valuePercent : text)
     } }
@@ -811,7 +811,7 @@ private struct ActiveAppAnimation: ViewModifier {
     let app: NSRunningApplication?
 
     @ViewBuilder
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         if enabled {
             content.animation(animation.value, value: app)
         } else {
@@ -841,7 +841,7 @@ private struct AppMenuRow: View {
     let appearance: WidgetAppearance
     let padding: EdgeInsets
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         AppMenuView(appMenu: store.appMenu, items: store.appMenu.items,
                     displayMode: widget.appMenuDisplayMode, appIcon: store.appMenu.menuOwnerIcon,
                     appearance: appearance, padding: padding,
@@ -864,7 +864,7 @@ private struct AppleLogoButton: View {
     @State private var hovered = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button(action: action) {
             Image(systemName: logo).accessibilityLabel(label)
                 .foregroundStyle(hovered ? appearance.hoverForeground : appearance.foreground)

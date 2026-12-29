@@ -28,7 +28,7 @@ struct SoundWidgetView: View {
     /// Whether the slider opens before the icon: on the right of the bar, which grows to the left.
     static func opensBeforeIcon(_ position: WidgetPosition) -> Bool { position == .right }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let volume = store.widgetScripts.scripts[widget.id]?.value("volume")
         let expanded = volume != nil && (barExpansion.map { $0 == .granted } ?? (store.barPresentation.presentations[widget.id]?.expandedDisplays.contains(monitor) == true))
         let appearance = WidgetAppearance(style.inherited, defaults: WidgetStyle())
@@ -76,7 +76,7 @@ struct VolumeSlider: View {
     private static let slider = PopupBlock(content: .slider(title: "Volume", source: "volume", minimum: 0, maximum: 1,
                                                           step: 0.01, endStop: nil, action: .set(.volume)))
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         if let volume = store.widgetScripts.scripts[widget.id]?.value("volume") {
             let shown = level ?? volume
             let appearance = WidgetAppearance(style.inherited, defaults: WidgetStyle())

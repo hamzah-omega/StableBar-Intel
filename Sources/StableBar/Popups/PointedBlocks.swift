@@ -37,7 +37,7 @@ struct ReportsPointedBlock: ViewModifier {
     let path: BlockPath?
 
     @ViewBuilder
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         if let path, let name = path.root == .tile ? "On the bar" : block.partName {
             content.anchorPreference(key: PointedBlocks.self, value: .bounds) { [PointedBlock(path: path, name: name, bounds: $0)] }
         } else {

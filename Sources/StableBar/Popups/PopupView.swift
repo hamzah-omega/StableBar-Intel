@@ -23,7 +23,7 @@ struct PopupView: View {
 
     var presentationStyle: WidgetStyle { style.resolved(for: StyleStates(mode: mode)) }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let script = store.widgetScripts.scripts[widget.id]
         let states = StyleStates(mode: mode)
         let appearance = WidgetAppearance(presentationStyle, defaults: WidgetStyle(spacing: PopupConfiguration.blockSpacing))
@@ -176,7 +176,7 @@ struct OpenedPopup: View {
     let store: BarStore
     @Environment(\.screenKind) private var screenKind
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let look = store.configuration!.look(on: screenKind)
         PopupView(popup: popup, style: popup.baseStyle(widget: widget, defaults: look.popupDefaults.popupStyle(over: look.defaults)),
                   store: store, widget: widget)
@@ -191,7 +191,7 @@ struct PopupBackground: ViewModifier {
     let backgrounds: PopupBackgrounds
     @Environment(\.colorSchemeContrast) private var contrast
 
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         let appearance = WidgetAppearance(style, defaults: WidgetStyle())
         let hidden = backgrounds.hidden
         content
@@ -254,7 +254,7 @@ private struct PinControls: View {
     let togglePin: () -> Void
     let close: () -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         HStack(spacing: 0) {
             if pinned {
                 CornerButton(symbol: "xmark", label: "Close", foreground: foreground, action: close)
@@ -276,7 +276,7 @@ struct CornerButton: View {
     @State private var hovered = false
     @FocusState private var focused: Bool
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button(action: action) {
             Image(systemName: symbol)
                 .replacesSymbol()

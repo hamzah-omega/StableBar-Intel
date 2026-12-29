@@ -126,7 +126,7 @@ struct PackageSourcesView: View {
         let draft: PackageSourceDraft
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(spacing: 0) {
             HStack {
                 Text("Package sources").font(.headline)
@@ -166,7 +166,7 @@ struct PackageSourcesView: View {
         .task(id: library.sources) { savedTokens = await library.savedTokens() }
         .onAppear(perform: openLink)
         .onChanged(of: link) { openLink() }
-        .sheet(item: $form) { form in
+        .sheet(item: $form) { form in Tracked {
             let editing = form.draft.editing
             PackageSourceForm(library: library, draft: form.draft,
                               tokenSaved: editing.map { savedTokens.contains($0.id) } ?? false,
@@ -174,7 +174,7 @@ struct PackageSourcesView: View {
                               definingFile: editing.flatMap(library.definingFile)) {
                 Task { savedTokens = await library.savedTokens() }
             }
-        }
+        } }
     } }
 
     private func openLink() {
@@ -231,18 +231,18 @@ struct PackageSourcesView: View {
     /// The count or the error, then whether a token is saved and which file defines a read-only source.
     private func status(_ source: PackageSource) -> Text? {
         if source.isStore {
-            return library.sourceErrors[source.id].map { Text(sentence($0)).foregroundStyle(.red) }
+            return library.sourceErrors[source.id].map { Text(sentence($0)).foregroundColor(.red) }
         }
         var text = if let error = library.sourceErrors[source.id] {
-            Text(sentence(error)).foregroundStyle(.red)
+            Text(sentence(error)).foregroundColor(.red)
         } else if library.loadedSources.contains(source.id) {
-            Text(counted(packageCount(source), "package")).foregroundStyle(.secondary)
+            Text(counted(packageCount(source), "package")).foregroundColor(.secondary)
         } else {
-            Text("Not loaded yet").foregroundStyle(.secondary)
+            Text("Not loaded yet").foregroundColor(.secondary)
         }
-        if savedTokens.contains(source.id) { text = text + Text(" · token saved").foregroundStyle(.secondary) }
+        if savedTokens.contains(source.id) { text = text + Text(" · token saved").foregroundColor(.secondary) }
         if !library.isEditable(source) {
-            text = text + Text(" · from \(library.definingFile(source) ?? "an include")").foregroundStyle(.secondary)
+            text = text + Text(" · from \(library.definingFile(source) ?? "an include")").foregroundColor(.secondary)
         }
         return text
     }
@@ -264,7 +264,7 @@ private struct PackageSourceForm: View {
     @State private var error: String?
     @Environment(\.dismiss) private var dismiss
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading, spacing: 14) {
             Text(draft.editing.map { "Edit \($0.name)" } ?? "Add a package source").font(.headline)
             Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 12, verticalSpacing: 10) {

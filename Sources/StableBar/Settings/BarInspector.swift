@@ -53,7 +53,7 @@ struct BarInspector: View {
     @State private var dockedAppOptions: String?
     private var store: BarStore { editor.store }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let widget = editor.barItem == .widget ? store.configuration?.onScreen(screen).widgets.first { $0.id == editor.selectedID } : nil
         let group = editor.barItem == .group ? editor.selectedGroup.flatMap { store.configuration?.onScreen(screen).groups[$0] != nil ? $0 : nil } : nil
         let studio = group.map { GroupStudio(editor: editor, group: $0, screen: screen, names: names, provenance: provenance) }
@@ -109,11 +109,11 @@ struct BarInspector: View {
             customClockFormat = false
             clickError = nil
         }
-        .sheet(isPresented: $editingJSON) {
+        .sheet(isPresented: $editingJSON) { Tracked {
             JSONSheet(title: "\(names[editor.selectedID ?? ""] ?? "Widget") as JSON", text: json,
                       apply: { editor.replaceProperties($0); return editor.error }, close: { editingJSON = false })
-        }
-        .sheet(isPresented: $editingWebPage) { webPageSheet }
+        } }
+        .sheet(isPresented: $editingWebPage) { Tracked { webPageSheet } }
         .confirmationDialog("Reset \(resetting.map { names[$0.id] ?? $0.id } ?? "")?",
                             isPresented: Binding(get: { resetting != nil }, set: { if !$0 { resetting = nil } }), presenting: resetting) { widget in
             Button("Reset") { editor.reset(widget) }
@@ -321,11 +321,11 @@ struct BarInspector: View {
         let count = own.everyTheme + own.onTheme
         let theme = editor.selectedTheme.name
         let state = if own.onTheme > 0 {
-            Text("\(Text("Own style on \(theme)").fontWeight(.semibold)) \(Text("· \(count) \(count == 1 ? "change" : "changes")").foregroundStyle(.secondary))")
+            Text("\(Text("Own style on \(theme)").fontWeight(.semibold)) \(Text("· \(count) \(count == 1 ? "change" : "changes")").foregroundColor(.secondary))")
         } else if count > 0 {
-            Text("\(Text("Own style").fontWeight(.semibold)) \(Text("· \(count) \(count == 1 ? "value" : "values")").foregroundStyle(.secondary))")
+            Text("\(Text("Own style").fontWeight(.semibold)) \(Text("· \(count) \(count == 1 ? "value" : "values")").foregroundColor(.secondary))")
         } else {
-            Text("Follows \(theme)").foregroundStyle(.secondary)
+            Text("Follows \(theme)").foregroundColor(.secondary)
         }
         return HStack(spacing: 10) {
             Image(systemName: count > 0 ? "pencil" : "paintbrush").foregroundStyle(count > 0 ? Color.teal : Color.secondary)

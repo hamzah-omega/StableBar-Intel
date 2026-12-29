@@ -28,7 +28,7 @@ struct BarEditView: View {
         _widths = State(initialValue: widths)
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         if let config = store.configuration?.onScreen(ScreenKind(display)) {
             let editing = store.barEditing
             let entries = editing.entries(on: display)
@@ -323,7 +323,7 @@ private struct BarEditClip: ViewModifier {
     private let clear: CGFloat = 28
     private let fade: CGFloat = 72
 
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         let start = side.fadesLeading ? side.visible.lowerBound : side.span.lowerBound - reach
         let width = (side.fadesTrailing ? side.visible.upperBound : side.span.upperBound + reach) - start
         content.mask(alignment: .topLeading) {
@@ -400,7 +400,7 @@ struct BarEditTile: View {
         look = BarEditLook(config)
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Group {
             if measuring {
                 tile

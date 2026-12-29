@@ -117,7 +117,7 @@ private func windows(of pid: pid_t) -> [CGRect] {
 struct AccessibilityGuideView: View {
     let close: () -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Label("Drag StableBar into the list above", systemImage: "arrow.up").font(.headline)

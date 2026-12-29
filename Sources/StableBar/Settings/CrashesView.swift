@@ -9,7 +9,7 @@ struct CrashesView: View {
     @State private var shownID: String?
     @State private var copiedID: String?
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Form {
             Section {
                 if crashes.reports.isEmpty {

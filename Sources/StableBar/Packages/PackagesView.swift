@@ -77,7 +77,7 @@ struct PackagesView: View {
         }
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Group {
             if reviewing != nil {
                 review
@@ -128,7 +128,7 @@ struct PackagesView: View {
         } message: { _ in
             Text("This version adds:\n\(library.updateAdditions.joined(separator: "\n"))")
         }
-        .sheet(isPresented: $showingSources) { PackageSourcesView(library: library, link: $sourceLink) }
+        .sheet(isPresented: $showingSources) { Tracked { PackageSourcesView(library: library, link: $sourceLink) } }
         .onAppear(perform: openPendingSourceLink)
         .onChanged(of: store.pendingLinks.source) { openPendingSourceLink() }
         .onAppear(perform: openPendingPackageLink)
@@ -862,7 +862,7 @@ struct PackagesView: View {
     /// Says at the bottom of the window, and to VoiceOver, what an action did.
     private func report(_ message: String) {
         store.customizationHistory.showNotice(message)
-        AccessibilityNotification.Announcement(message).post()
+        announceToVoiceOver(message)
     }
 
     /// The Store first, then the private sources in their configured order.
@@ -951,7 +951,7 @@ private final class StoreWork {
 struct StatusLabel: View {
     let status: StoreStatus
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Group {
             switch status {
             case .onBar, .inUse: Label(status.text, systemImage: "checkmark").foregroundStyle(SettingsPalette.success)
@@ -987,7 +987,7 @@ private struct StoreGroupChip: View {
     let choose: () -> Void
     @State private var hovering = false
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button(action: choose) {
             VStack(spacing: 4) {
                 Image(systemName: group.symbol).font(.system(size: 15)).frame(height: 18)
@@ -1029,7 +1029,7 @@ struct PackageSettingsFields: View {
     var includesCredentials = true
     let set: (String, ConfigurationValue) -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         ForEach(draft.inspection.manifest.settingNames.filter {
             includesCredentials || draft.inspection.manifest.settings[$0]!.type != "secret"
         }, id: \.self) { name in
@@ -1065,7 +1065,7 @@ struct WidgetPackageSettings: View {
     let onManage: () -> Void
     private var library: PackageLibrary { store.packageLibrary }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading, spacing: 8) {
             if let draft = library.draft, draft.inspection.manifest.id == packageID, library.isActive(draft) {
                 let manifest = draft.inspection.manifest
@@ -1106,7 +1106,7 @@ private struct PackageSettingField: View {
     @Binding var value: ConfigurationValue
     @FocusState private var focused: Bool
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         switch value {
         case let .string(text):
             LabeledContent(title) {

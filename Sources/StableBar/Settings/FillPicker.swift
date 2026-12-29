@@ -35,7 +35,7 @@ struct FillButton: View {
     var arrowEdge: Edge = .leading
     let set: (ConfigurationValue) -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         // A theme color that isn't one color, such as Glass's popup gradient, can't be one side of a light and dark pair.
         let isGradientToken = if case .token = FillChoice(value) { drawn?.isGradient == true } else { false }
         HStack(spacing: 6) {
@@ -56,7 +56,7 @@ struct TokenColorButton: View {
     let reset: (() -> Void)?
     let set: (ConfigurationValue) -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         SettingRow(title: title, property: property, reset: reset) {
             HStack(spacing: 6) { sides }
         }
@@ -74,7 +74,7 @@ struct TokenColorButton: View {
 
 /// Names the light and dark columns of the color rows below it in a group.
 struct LightDarkHeader: View {
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         LabeledContent {
             HStack(spacing: 6) {
                 Label("Light", systemImage: "sun.max").frame(width: FillButton.sideWidth, alignment: .leading)
@@ -104,7 +104,7 @@ private struct SideButton: View {
     @State private var isPresented = false
     @State private var isHovered = false
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let fill = FillChoice(value)
         let label = label(fill)
         Button { isPresented.toggle() } label: {
@@ -125,14 +125,14 @@ private struct SideButton: View {
         .onHover { isHovered = $0 }
         .accessibilityLabel("\(title), \(dark ? "dark" : "light")")
         .accessibilityValue(label)
-        .popover(isPresented: $isPresented, arrowEdge: arrowEdge) {
+        .popover(isPresented: $isPresented, arrowEdge: arrowEdge) { Tracked {
             FillPopover(title: title, value: value, tokens: tokens, allowsGradient: allowsGradient, allowsNone: allowsNone,
                         themeColor: themeColor, dark: dark, set: set)
-        }
+        } }
     } }
 
     private func label(_ fill: FillChoice) -> Text {
-        let detail = { (text: String) in Text(" \(text)").font(.system(size: 10.5)).foregroundStyle(.secondary) }
+        let detail = { (text: String) in Text(" \(text)").font(.system(size: 10.5)).foregroundColor(.secondary) }
         switch fill {
         case .none:
             return Text("None")
@@ -294,7 +294,7 @@ private struct FillPopover: View {
         _written = State(initialValue: fill.configurationValue)
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading, spacing: 9) {
             Text(title).fontWeight(.semibold)
             if themeColor {
@@ -576,7 +576,7 @@ private struct InlineColorPicker: View {
 
     private var hexText: String { String(format: "#%06X", color.rgba >> 8) }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let opaque = Color(hue: color.hue, saturation: color.saturation, brightness: color.brightness)
         VStack(spacing: 9) {
             GeometryReader { proxy in
@@ -673,7 +673,7 @@ private struct TokenChoice: View {
     let action: () -> Void
     @State private var isHovered = false
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button(action: action) {
             HStack(spacing: 7) {
                 FillChip(fill: .token(token.name), tokens: tokens)
@@ -699,7 +699,7 @@ private struct ChipButton<Label: View>: View {
     @ViewBuilder let label: Label
     @State private var isHovered = false
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button(action: action) {
             label
                 .overlay(RoundedRectangle(cornerRadius: cornerRadius + 2).pixelBorder(Color.accentColor, width: 2).padding(-2).opacity(isHovered ? 1 : 0))
@@ -719,7 +719,7 @@ private struct FillChip: View {
     var cornerRadius = 5.0
     @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         ZStack {
             Checkerboard()
             switch fill {
@@ -748,7 +748,7 @@ private struct GradientSwatch: View {
     let tokens: [ThemeTokenColor]
     @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let gradient = Gradient(stops: stops.sorted { $0.location < $1.location }.map {
             Gradient.Stop(color: HexColor($0.color.rgba(dark: colorScheme == .dark, tokens: tokens)).color, location: $0.location)
         })
@@ -765,7 +765,7 @@ private struct GradientSwatch: View {
 }
 
 private struct Checkerboard: View {
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Canvas { context, size in
             context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.white))
             var squares = Path()

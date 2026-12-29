@@ -757,7 +757,7 @@ enum SceneRenderer {
     private struct SetupDesktop: View {
         let backdrop: SetupBackdrop
 
-        var body: some View { WithPerceptionTracking {
+        var body: some View { Tracked {
             if let images = backdrop.images {
                 Image(decorative: images.sharp, scale: 1).resizable()
             }
@@ -772,7 +772,7 @@ enum SceneRenderer {
         let session: SetupSession
         let store: BarStore
 
-        var body: some View { WithPerceptionTracking {
+        var body: some View { Tracked {
             let menuBar = session.menuBarHides ? 0 : setupMenuBarHeight
             let settings = store.configuration?.onScreen(ScreenKind(display)).bar
             ZStack(alignment: .top) {

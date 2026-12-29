@@ -1130,7 +1130,7 @@ struct DropZoneOverlayContent: View {
     private var zone: DropZone { .shared }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         HStack(spacing: DropZoneLayout.gap) {
             ForEach(zone.targets, id: \.id) { target in
                 let slot = DropSlot.target(target.id)
@@ -1197,7 +1197,7 @@ struct DropShelfPillView: View {
     private var shelf: DropShelfStore { .shared }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         if !shelf.isMasked {
             HStack(spacing: 4) {
                 Image(systemName: shelf.items.isEmpty ? "tray" : "tray.full")
@@ -1291,7 +1291,7 @@ struct DropShelfEdgeTabContent: View {
     @State private var hovered = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let active = hovered || state.targeted
         let underNotch = state.style == .underNotch
         Button {

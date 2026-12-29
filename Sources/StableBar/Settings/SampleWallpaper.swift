@@ -10,7 +10,7 @@ struct SampleWallpaper: View {
     @Environment(\.sceneWallpaper) private var sceneWallpaper
     @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let dark = colorScheme == .dark
         Group {
             if let image = offscreen ? sceneWallpaper ?? OffscreenSnapshot.wallpaper : DesktopWallpaper.shared.image {

@@ -401,7 +401,7 @@ final class BarShare {
         let desktop = BarView(store: store, display: display, preview: true)
             .padding(bottom ? .bottom : .top, edge)
             .frame(width: filled.width, height: filled.height)
-            .coordinateSpace(.named(GlassBackdrop.space))
+            .coordinateSpace(name: GlassBackdrop.space)
             .overlay(alignment: .top) {
                 if let notch = display.notch {
                     UnevenRoundedRectangle(bottomLeadingRadius: 11, bottomTrailingRadius: 11)
@@ -499,7 +499,7 @@ struct BarShareBadge: View {
     nonisolated static let padding: CGFloat = 12
     private static let wordmark = Font(shantellSans("shantell-sans-display", size: 22))
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         HStack(spacing: 10) {
             Image(nsImage: StableBarIcon.image).resizable().frame(width: 44, height: 44)
             VStack(alignment: .leading, spacing: 1) {
@@ -539,7 +539,7 @@ struct BarShareView: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var anchor = NSView()
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(spacing: 12) {
             HStack(alignment: .top) {
                 screenMenu
@@ -900,7 +900,7 @@ struct BarShareView: View {
 
 /// A card above Share My Bar's toolbar.
 private struct ShareCard: ViewModifier {
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         content
             .padding(14)
             .frame(width: 360, alignment: .leading)
@@ -918,7 +918,7 @@ struct BarShareDock: View {
     var close: () -> Void = {}
     @State private var dropped = false
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         HStack(spacing: 14) {
             if let image = share.image, let drawn = share.drawn {
                 let fit = BarShareView.fit(drawn.size, in: CGSize(width: 134, height: 48))
@@ -971,7 +971,7 @@ private struct NetworkButton: View {
     let network: BarShareNetwork
     let action: () -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button(action: action) {
             if let logo = network.logo {
                 Image(nsImage: logo).renderingMode(.template).resizable().frame(width: 16, height: 16).frame(width: 40)
@@ -1055,7 +1055,7 @@ private struct SharedRow: View {
     var detail: String?
     var dimmed = false
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         HStack(spacing: 10) {
             Image(systemName: symbol)
                 .font(.system(size: 12))

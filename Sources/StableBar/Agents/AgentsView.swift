@@ -18,7 +18,7 @@ struct AgentsPillView: View {
     private var agents: AgentSessions { sample ?? .shared }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let sessions = agents.listed
         let counted = sessions.count > 2
         HStack(spacing: 9) {
@@ -87,7 +87,7 @@ struct AgentStatusMark: View {
     let foreground: Color
     let colors: AgentStatusColors
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Group {
             switch status {
             case .ready:
@@ -118,7 +118,7 @@ struct PulseDot: View {
     @Environment(\.measuringBarWidths) private var measuring
     @Environment(\.offscreenSnapshot) private var offscreen
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         if reduceMotion || measuring || offscreen {
             Circle().fill(color).frame(width: size, height: size)
         } else {
@@ -134,7 +134,7 @@ private struct PulseLayer: NSViewRepresentable {
     func makeNSView(context: Context) -> PulseLayerView { PulseLayerView() }
 
     func updateNSView(_ view: PulseLayerView, context: Context) {
-        view.update(color: color.resolve(in: context.environment).cgColor, period: period)
+        view.update(color: color.resolved(in: context.environment).cgColor, period: period)
     }
 }
 
@@ -199,7 +199,7 @@ struct AgentWorkspaceMarker: View {
     let size: Double
     let colors: AgentStatusColors
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         switch AgentSessions.shared.status(inWindows: windows) {
         case .waiting: PulseDot(color: colors.waiting, period: 0.9, size: size)
         case .working: Circle().fill(.foreground.opacity(0.55)).frame(width: size, height: size)
@@ -222,7 +222,7 @@ struct AgentSessionsDetails: View {
     private var agents: AgentSessions { sample ?? .shared }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let approvals = agents.sessions.flatMap { session in session.machine.approvals.map { (session: session, approval: $0) } }
             .sorted { $0.approval.asked < $1.approval.asked }
         VStack(alignment: .leading, spacing: 10) {
@@ -278,7 +278,7 @@ private struct AgentSessionRow: View {
     @State private var hovered = false
     @Environment(\.fixedDate) private var fixedDate
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading, spacing: 0) {
             row
             if !session.subthreads.isEmpty {
@@ -420,7 +420,7 @@ private struct AgentSubthreadList: View {
     let colors: AgentStatusColors
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let expanded = AgentSessions.shared.expanded.contains(session.id)
         let working = session.subthreads.filter { $0.status == .working }.count
         let count = session.subthreads.count
@@ -485,7 +485,7 @@ private struct AgentApprovalCard: View {
     /// The most lines of a command or a change the card shows.
     private static let lineLimit = 12
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let radius = max(appearance.cornerRadius - 2, 6)
         let cardShape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         VStack(alignment: .leading, spacing: 0) {
@@ -649,7 +649,7 @@ private struct AgentSecondaryButton: View {
     let appearance: WidgetAppearance
     let action: () -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let shape = RoundedRectangle(cornerRadius: min(appearance.cornerRadius, 6), style: .continuous)
         Button(action: action) {
             Text(title).font(.system(size: 12, weight: .medium))
@@ -666,7 +666,7 @@ private struct AgentSecondaryButton: View {
 private struct AgentTerminalButton: View {
     let action: () -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button(action: action) {
             HStack(spacing: 3) {
                 Text("Terminal")
@@ -705,7 +705,7 @@ private struct AgentQuestionsForm: View {
         _stepper = State(initialValue: AgentQuestionStepper(questions: questions))
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let radius = min(max(appearance.cornerRadius - 2, 4), 7)
         VStack(alignment: .leading, spacing: 10) {
             if stepper.isMultiStep { stepBar }

@@ -81,7 +81,7 @@ struct DiagnosticsSidebarRows: View {
 
     private var store: BarStore { editor.store }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let widgets = store.configuration?.widgets ?? []
         let names = WidgetDisplayName.names(for: widgets, packageNames: store.widgetPackageNames, providers: store.configuration?.providers ?? [:])
         let crashes = store.crashReports
@@ -150,7 +150,7 @@ struct DiagnosticsView: View {
         WidgetDisplayName.names(for: widgets, packageNames: store.widgetPackageNames, providers: store.configuration?.providers ?? [:])
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(spacing: 0) {
             if let error = error ?? store.configurationError {
                 Label(error, systemImage: "exclamationmark.triangle.fill")

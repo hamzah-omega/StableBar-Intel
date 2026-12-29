@@ -8,7 +8,7 @@ struct LaterSettings: View {
     @State private var clearing = false
     private var store: BarStore { editor.store }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let configuration = store.configuration!.later, history = Later.shared.history
         let fields = StyleFields(store: store, path: "later",
                                  values: (try? store.effectiveDocument["later"]?.decoded([String: ConfigurationValue].self)) ?? [:],

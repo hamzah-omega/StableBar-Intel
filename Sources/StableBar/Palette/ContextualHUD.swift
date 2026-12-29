@@ -359,7 +359,7 @@ struct ContextualHUDStripView: View {
     private var hud: ContextualHUD { .shared }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         if let strip = hud.strip {
             let shown = strip.items.filter(hud.shows)
             HStack(spacing: max(appearance.spacing, 3)) {
@@ -402,7 +402,7 @@ private struct ContextualHUDButton: View {
     @State private var pulsing = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let look = hud.look(of: item)
         let isPrivacy = item == .builtIn(.privacy)
         let isOnAir = item == .builtIn(.onAir)
@@ -495,7 +495,7 @@ struct MicrophoneLevelMeter: View {
     let color: Color
     let reduceMotion: Bool
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         HStack(alignment: .center, spacing: 1.5) {
             ForEach(0..<5, id: \.self) { bar in
                 let lit = !muted && bar < Self.lit(level)

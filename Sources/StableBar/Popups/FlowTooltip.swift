@@ -384,7 +384,7 @@ private struct FlowShape: Shape {
     func path(in rect: CGRect) -> Path {
         let band = CGRect(x: -past.leading, y: -past.top, width: rect.width + past.leading + past.trailing, height: strip + past.top)
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous).path(in: band)
-            .union(UnevenRoundedRectangle(bottomLeadingRadius: radius, bottomTrailingRadius: radius, style: .continuous).path(in: body))
+            .joined(with: UnevenRoundedRectangle(bottomLeadingRadius: radius, bottomTrailingRadius: radius, style: .continuous).path(in: body))
         // About the size of the curves the glass draws.
         let flare: CGFloat = 12
         let fall = min(flare, (body.maxY - strip) * 0.45)
@@ -403,7 +403,7 @@ private struct FlowShape: Shape {
                         control2: CGPoint(x: body.maxX, y: strip + fall - fall * k))
         curves.addLine(to: CGPoint(x: body.maxX, y: strip))
         curves.closeSubpath()
-        return shape.union(curves)
+        return shape.joined(with: curves)
     }
 }
 
@@ -432,7 +432,7 @@ private struct FlowWindowView: View {
     let recolor: (ColorScheme?) -> Void
     @Environment(\.colorScheme) private var system
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         if editing.setupCoversDisplay != display {
             let menuBar = MenuBarAppearance.shared.schemes[display]
             surface.environment(\.colorScheme, settings.colorScheme(menuBar: menuBar, system: system))
@@ -459,7 +459,7 @@ struct FlowSurface: View {
     @Environment(\.accessibilityReduceTransparency) private var solid
     @Environment(\.colorScheme) private var scheme
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         // The glass lights its rim all around, so where the strip reaches the screen's edge it runs on past it out of sight.
         let past = EdgeInsets(top: room.top == 0 ? Self.margin : 0, leading: room.leading == 0 ? Self.margin : 0, bottom: 0,
                               trailing: room.trailing == 0 ? Self.margin : 0)

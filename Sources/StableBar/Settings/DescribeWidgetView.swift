@@ -28,7 +28,7 @@ struct DescribeWidgetView: View {
         }
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(spacing: 0) {
             if let shownVersions { DescribedWidgetPage(editor: editor, versions: shownVersions) } else { list }
         }
@@ -169,7 +169,7 @@ private struct DescribedWidgetRow: View {
 
     private var library: PackageLibrary { editor.store.packageLibrary }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let active = versions.first { library.isActive($0.manifest) }?.manifest
         // One that was on the bar comes back as it was there.
         let kept = versions.first { version in library.selections.contains { $0.id == version.manifest.id && $0.version == version.manifest.version } }
@@ -232,7 +232,7 @@ struct DescribedWidgetStatus: View {
     let isOnBar: Bool
     let error: String?
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         if isOnBar, let error {
             Text("Stopped").font(.system(size: 11.5)).foregroundStyle(SettingsPalette.warning).help(error)
         } else if isOnBar {
@@ -252,7 +252,7 @@ private struct DescribedWidgetTile: View {
     @State private var size = CGSize(width: 1, height: 1)
     @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let library = editor.store.packageLibrary
         ZStack {
             if let data = library.previews[manifest.versionKey], let look = editor.store.configuration {

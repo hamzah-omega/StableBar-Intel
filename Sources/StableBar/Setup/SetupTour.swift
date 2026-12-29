@@ -167,7 +167,7 @@ struct SetupTourView: View {
         return scheme == .dark ? .dark : .light
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         GeometryReader { proxy in
             let size = proxy.size
             let bar = barFrame(in: size)
@@ -949,7 +949,7 @@ struct SetupTourView: View {
         }
         .buttonStyle(.plain)
         .linkPointer()
-        .popover(isPresented: $showsSuggestions, arrowEdge: .bottom) { suggestionList }
+        .popover(isPresented: $showsSuggestions, arrowEdge: .bottom) { Tracked { suggestionList } }
     }
 
     private var suggestionList: some View {
@@ -1235,7 +1235,7 @@ private struct SetupThemeSample: View, Equatable {
             && lhs.wallpaper === rhs.wallpaper && lhs.size == rhs.size && lhs.width == rhs.width
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         ZStack(alignment: .topTrailing) {
             if let wallpaper {
                 Image(decorative: wallpaper, scale: 1).resizable().frame(width: size.width, height: size.height)
@@ -1293,7 +1293,7 @@ struct SetupTile<Label: View>: View {
 
     private var motion: SetupMotion { SetupMotion(reduceMotion: reduceMotion) }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let glass = GlassPalette(colorScheme)
         return Button {
             clearingFocus = true

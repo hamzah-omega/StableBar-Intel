@@ -6,7 +6,7 @@ struct ContextualHUDSettings: View {
     let editor: ConfigurationEditor
     private var store: BarStore { editor.store }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let hud = StyleFields(store: store, path: "contextualHUD",
                               values: (try? store.effectiveDocument["contextualHUD"]?.decoded([String: ConfigurationValue].self)) ?? [:],
                               set: { editor.change(ConfigurationEdit(action: .contextualHUD, properties: $0)) },

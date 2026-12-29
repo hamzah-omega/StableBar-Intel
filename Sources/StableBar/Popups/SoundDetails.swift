@@ -20,7 +20,7 @@ struct SoundDetails: View {
     @State private var showsInputs = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading, spacing: 10) {
             device(input: false, fields: fields, volume: context.values["volume"], devices: context.lists["devices"] ?? [],
                    showsDevices: $showsOutputs)
@@ -399,7 +399,7 @@ struct RoundButton: View {
     let appearance: WidgetAppearance
     let action: () -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button(action: action) { RoundFace(symbol: symbol, active: active, size: size, iconRotation: iconRotation, appearance: appearance) }
             .buttonStyle(PressButtonStyle(depth: 0.08)).help(label).accessibilityLabel(label)
             .modifier(FocusRing(cornerRadius: min(appearance.cornerRadius, 14)))
@@ -416,7 +416,7 @@ struct ReplayButton: View {
     let action: () -> Void
     @State private var hovered = false
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let shape = RoundedRectangle(cornerRadius: min(appearance.cornerRadius, 12), style: .continuous)
         Button(action: action) {
             HStack(spacing: 4) {
@@ -462,7 +462,7 @@ struct RoundFace: View {
         _turn = State(initialValue: Spring(iconRotation, role: .press, epsilon: 0.1))
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let shape = RoundedRectangle(cornerRadius: min(appearance.cornerRadius, size / 2))
         // The accent grows from the middle on a spring; reduced, it only fades.
         let filled = fill.value, reduced = SpringClock.shared.feel.reduced
@@ -519,7 +519,7 @@ private struct NowPlayingArtwork: View {
         _scale = State(initialValue: Spring(playing ? 1 : 0, role: .morph, epsilon: 0.002))
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let travel = SpringClock.shared.feel.travel
         let factor = 1 - 0.1 * (1 - scale.value) * travel
         Group {
@@ -584,7 +584,7 @@ private struct PlayPauseMediaButton: View {
 
     private var shown: Bool { optimistic ?? playing }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let label = shown ? "Pause" : "Play"
         let value = SpringClock.shared.feel.reduced ? (shown ? 1.0 : 0.0) : morph.value
         Button {
@@ -650,7 +650,7 @@ private struct MediaButton: View {
     @State private var nudge = Spring(0, role: .press, epsilon: 0.02)
     @Environment(\.isEnabled) private var isEnabled
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button {
             if nudgeDirection != 0, !SpringClock.shared.feel.reduced { nudge.kick(nudgeDirection * 90) }
             Task { try? await NowPlaying.send(command) }
@@ -674,7 +674,7 @@ struct SoundLink: View {
     let action: () -> Void
     @State private var hovered = false
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button(action: action) {
             Text(title).font(.system(size: 12, weight: .medium)).foregroundStyle(appearance.accent).underline(hovered)
                 .padding(.vertical, 2).padding(.horizontal, 4).contentShape(Rectangle())
@@ -696,7 +696,7 @@ struct SoundDeviceRow: View {
     let appearance: WidgetAppearance
     let select: () -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button {
             if !selected { Haptic.pop() }
             select()

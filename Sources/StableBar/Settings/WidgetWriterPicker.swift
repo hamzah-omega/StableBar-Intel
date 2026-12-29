@@ -6,7 +6,7 @@ struct WidgetWriterButton: View {
     let choice: WidgetWriterChoice
     @State private var isOpen = false
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button { isOpen = true } label: {
             HStack(spacing: 6) {
                 if let problem = choice.writer.problem(choice.status(of: choice.writer)) {
@@ -41,7 +41,7 @@ struct WidgetWriterPanel: View {
     @State private var hovered: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading, spacing: 12) {
             SettingsSegments(selection: Binding(get: { shown }, set: { show($0) }), options: WidgetWriter.allCases.map { ($0, $0.shortName) },
                              symbols: Dictionary(uniqueKeysWithValues: WidgetWriter.allCases.filter { $0.problem(choice.status(of: $0)) != nil }
@@ -138,7 +138,7 @@ private struct WidgetWriterProblem: View {
     let text: String
     @State private var error: String?
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(spacing: 8) {
             Text(text).lineLimit(8).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
             AssistantFixButton(tool: tool, assistants: assistants, error: $error)

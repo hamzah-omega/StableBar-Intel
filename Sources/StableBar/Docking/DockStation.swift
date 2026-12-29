@@ -105,7 +105,7 @@ final class DockStation {
         panel.allowedContentTypes = [.application]
         panel.directoryURL = URL(filePath: "/Applications")
         panel.prompt = "Dock"
-        NSApp.activate()
+        NSApp.activate(ignoringOtherApps: true)
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             try dock(Bundle(url: url)?.bundleIdentifier ?? url.path, into: station)

@@ -18,7 +18,7 @@ struct JSONSheet: View {
         _text = State(initialValue: text)
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading, spacing: 12) {
             Text(title).font(.headline)
             JSONEditor(text: $text, controller: controller)

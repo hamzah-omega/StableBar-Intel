@@ -27,7 +27,7 @@ struct FeedbackView: View {
 
     private var store: BarStore { editor.store }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let answers = HelpQuestion.answering(editor.feedback.titleWords)
         let formURL = editor.feedback.issueURL()
         Form {

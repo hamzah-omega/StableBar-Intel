@@ -7,7 +7,7 @@ struct InputSourceIcon: View {
     let path: String
     let size: Double
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         if let icon = InputSourceImages.icon(at: path) {
             Image(nsImage: icon.image)
                 .renderingMode(icon.isMask ? .template : .original)

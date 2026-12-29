@@ -12,7 +12,7 @@ struct FloatingNotesView: View {
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.undoManager) private var undoManager
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let look = palette.look
         let machine = notes.machine
         let shape = RoundedRectangle(cornerRadius: look.cornerRadius, style: .continuous)

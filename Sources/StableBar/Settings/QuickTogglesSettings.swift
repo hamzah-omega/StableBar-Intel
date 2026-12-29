@@ -10,7 +10,7 @@ struct QuickTogglesSettings: View {
     /// The row a tile is dragged over.
     @State private var target: QuickTile?
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading, spacing: 6) {
             heading("Shown", hint: "In the panel’s order. Drag a tile to move it within its card.")
             ForEach(cards, id: \.self) { card in

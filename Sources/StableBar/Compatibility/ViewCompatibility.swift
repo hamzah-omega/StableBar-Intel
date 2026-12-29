@@ -2,6 +2,11 @@ import SwiftUI
 
 // What the views use of macOS 14's SwiftUI, on macOS 13. Where the newer call only adds polish, older systems go without.
 
+enum Fallbacks {
+    /// Runs what macOS 13 gets on a newer system too, to test it there.
+    static let forced = ProcessInfo.processInfo.environment["STABLEBAR_FORCE_PERCEPTION"] == "1"
+}
+
 extension View {
     /// `onChange(of:initial:_:)` of macOS 14.
     func onChanged<Value: Equatable>(of value: Value, initial: Bool = false, _ action: @escaping (Value, Value) -> Void) -> some View {
@@ -14,27 +19,27 @@ extension View {
 
     /// Fades between symbols where they can't morph.
     @ViewBuilder func replacesSymbol() -> some View {
-        if #available(macOS 14, *) { contentTransition(.symbolEffect(.replace)) } else { contentTransition(.opacity) }
+        if #available(macOS 14, *), !Fallbacks.forced { contentTransition(.symbolEffect(.replace)) } else { contentTransition(.opacity) }
     }
 
     @ViewBuilder func pulsesSymbol(_ active: Bool) -> some View {
-        if #available(macOS 14, *) { symbolEffect(.pulse, isActive: active) } else { self }
+        if #available(macOS 14, *), !Fallbacks.forced { symbolEffect(.pulse, isActive: active) } else { self }
     }
 
     @ViewBuilder func bouncesSymbol(_ value: some Equatable) -> some View {
-        if #available(macOS 14, *) { symbolEffect(.bounce, value: value) } else { self }
+        if #available(macOS 14, *), !Fallbacks.forced { symbolEffect(.bounce, value: value) } else { self }
     }
 
     @ViewBuilder func hidesFocusEffect(_ hides: Bool = true) -> some View {
-        if #available(macOS 14, *) { focusEffectDisabled(hides) } else { self }
+        if #available(macOS 14, *), !Fallbacks.forced { focusEffectDisabled(hides) } else { self }
     }
 
     @ViewBuilder func bouncesWhenScrollable() -> some View {
-        if #available(macOS 13.3, *) { scrollBounceBehavior(.basedOnSize) } else { self }
+        if #available(macOS 13.3, *), !Fallbacks.forced { scrollBounceBehavior(.basedOnSize) } else { self }
     }
 
     @ViewBuilder func focusableControl(_ use: FocusUse) -> some View {
-        if #available(macOS 14, *) {
+        if #available(macOS 14, *), !Fallbacks.forced {
             switch use {
             case .activate: focusable(interactions: .activate)
             case .edit: focusable(interactions: .edit)
@@ -45,12 +50,25 @@ extension View {
     }
 
     @ViewBuilder func keepsScrollTargets() -> some View {
-        if #available(macOS 14, *) { scrollTargetLayout() } else { self }
+        if #available(macOS 14, *), !Fallbacks.forced { scrollTargetLayout() } else { self }
     }
 
     /// Keeps where a scroll view is scrolled to in `position`. macOS 13 starts at the top each time.
     @ViewBuilder func keepsScrollPosition(_ position: Binding<String?>) -> some View {
-        if #available(macOS 14, *) { scrollPosition(id: position, anchor: .top) } else { self }
+        if #available(macOS 14, *), !Fallbacks.forced { scrollPosition(id: position, anchor: .top) } else { self }
+    }
+
+    @ViewBuilder func groupsGeometry() -> some View {
+        if #available(macOS 14, *), !Fallbacks.forced { geometryGroup() } else { self }
+    }
+
+    /// Calls `action` with the part of this view its scroll view shows, as it scrolls or resizes.
+    @ViewBuilder func onScrolledBounds(_ action: @escaping @MainActor (CGRect) -> Void) -> some View {
+        if #available(macOS 14, *), !Fallbacks.forced {
+            onGeometryChange(for: CGRect.self) { $0.bounds(of: .scrollView) ?? .zero } action: { action($0) }
+        } else {
+            background(ScrolledBounds(action: action))
+        }
     }
 
     /// Draws this through `effect`, which gets its frame in `space` without the effect.
@@ -121,7 +139,7 @@ struct ContentUnavailableView: View {
 
 /// `withAnimation` with a completion. macOS 13 can't tell when an animation ends, so it completes after `settles` seconds.
 @MainActor func withAnimation(_ animation: Animation?, settles: Double, _ body: () -> Void, completion: @escaping @MainActor () -> Void) {
-    if #available(macOS 14, *) {
+    if #available(macOS 14, *), !Fallbacks.forced {
         SwiftUI.withAnimation(animation ?? .linear(duration: 0), completionCriteria: .logicallyComplete, body) {
             MainActor.assumeIsolated { completion() }
         }
@@ -131,5 +149,57 @@ struct ContentUnavailableView: View {
             if animation != nil { try? await Task.sleep(for: .seconds(settles)) }
             completion()
         }
+    }
+}
+
+extension AccessibilityTraits {
+    static var toggle: AccessibilityTraits {
+        if #available(macOS 14, *) { .isToggle } else { .isButton }
+    }
+}
+
+@MainActor func announceToVoiceOver(_ message: String) {
+    NSAccessibility.post(element: NSApp.keyWindow ?? NSApp as Any, notification: .announcementRequested,
+                         userInfo: [.announcement: message, .priority: NSAccessibilityPriorityLevel.high.rawValue])
+}
+
+private struct ScrolledBounds: NSViewRepresentable {
+    let action: @MainActor (CGRect) -> Void
+
+    func makeNSView(context: Context) -> ScrolledBoundsView { ScrolledBoundsView() }
+
+    func updateNSView(_ view: ScrolledBoundsView, context: Context) { view.action = action }
+}
+
+private final class ScrolledBoundsView: NSView {
+    var action: (@MainActor (CGRect) -> Void)?
+    private var last: CGRect?
+
+    override var isFlipped: Bool { true }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        NotificationCenter.default.removeObserver(self)
+        guard window != nil, let clip = enclosingScrollView?.contentView else { return }
+        clip.postsBoundsChangedNotifications = true
+        clip.postsFrameChangedNotifications = true
+        for name in [NSView.boundsDidChangeNotification, NSView.frameDidChangeNotification] {
+            NotificationCenter.default.addObserver(self, selector: #selector(report), name: name, object: clip)
+        }
+        report()
+    }
+
+    override func setFrameSize(_ size: NSSize) {
+        super.setFrameSize(size)
+        report()
+    }
+
+    @objc private func report() {
+        guard let clip = enclosingScrollView?.contentView else { return }
+        let bounds = convert(clip.bounds, from: clip)
+        guard bounds != last else { return }
+        last = bounds
+        // Laying out may be what moved it, when views can't change.
+        DispatchQueue.main.async { [weak self] in self?.action?(bounds) }
     }
 }

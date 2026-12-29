@@ -72,7 +72,7 @@ struct GroupOriginDot: View {
     let origin: GroupOrigin
     var size: CGFloat = 7
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Group {
             if origin.dashed {
                 Circle().pixelBorder(origin.tint, style: StrokeStyle(lineWidth: 1.5, dash: [1.5, 1.2]))
@@ -93,7 +93,7 @@ struct MiniPillSwatch: View {
     var height: CGFloat = 13
     @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let radius = min(CGFloat(style.cornerRadius ?? 0) * height / 26, height / 2)
         let shape = RoundedRectangle(cornerRadius: radius)
         let visible = style.background?.isVisible(in: colorScheme) ?? false

@@ -369,10 +369,10 @@ final class WorkspacePreview {
             let fill = max(tile.width / shown.frame.width, tile.height / shown.frame.height)
             let size = CGSize(width: (shown.frame.width * fill).rounded(), height: (shown.frame.height * fill).rounded())
             let configuration = SCStreamConfiguration()
-            configuration.width = Int(size.width * CGFloat(filter.pointPixelScale))
-            configuration.height = Int(size.height * CGFloat(filter.pointPixelScale))
+            configuration.width = Int(size.width * filter.scale)
+            configuration.height = Int(size.height * filter.scale)
             configuration.showsCursor = false
-            guard let image = try? await SCScreenshotManager.captureImage(contentFilter: filter, configuration: configuration),
+            guard let image = await captureImage(of: shown, filter: filter, configuration: configuration),
                   !Task.isCancelled else { continue }
             withAnimation(animation) {
                 sizes[window.id] = shown.frame.size

@@ -37,7 +37,7 @@ struct GroupsLookSection: View {
 
     var paths: [String] { [style.path] }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         LookSection(title: title, editor: editor, paths: paths) { rows }
     } }
 
@@ -96,7 +96,7 @@ private struct LookSection<Content: View>: View {
     let paths: [String]
     @ViewBuilder let content: Content
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let changes = editor.lookChanges(under: paths)
         SettingsGroup(title, detail: changeCount(changes.count), reset: editor.reset(changes, everyBar: false)) {
             content

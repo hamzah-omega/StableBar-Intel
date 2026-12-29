@@ -42,7 +42,7 @@ private struct GlassSurface<Shape: InsettableShape>: ViewModifier {
     let shape: Shape
     @Environment(\.colorScheme) private var colorScheme
 
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         let palette = GlassPalette(colorScheme)
         return content
             .background(palette.fill(0.15), in: shape)
@@ -63,7 +63,7 @@ struct GlassButtonStyle: ButtonStyle {
 
     private var palette: GlassPalette { GlassPalette(colorScheme) }
 
-    func makeBody(configuration: ButtonStyleConfiguration) -> some View { WithPerceptionTracking {
+    func makeBody(configuration: ButtonStyleConfiguration) -> some View { Tracked {
         let (font, padding, height): (Double, Double, Double) = switch size {
         case .compact: (11.5, 10, 26)
         case .regular: (12, 12, 36)
@@ -91,7 +91,7 @@ struct GlassCloseButton: View {
     let title: String
     let action: () -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button(action: action) {
             Image(systemName: "xmark")
                 .font(.system(size: 11, weight: .bold))
@@ -111,7 +111,7 @@ struct GlassCloseButton: View {
 struct GlassPill<Title: View>: View {
     @ViewBuilder let title: Title
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         HStack(spacing: 6) {
             title
             Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).opacity(0.8)

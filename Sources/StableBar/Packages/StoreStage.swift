@@ -37,7 +37,7 @@ struct StoreStage: View {
         _stateIndex = State(initialValue: state)
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let scheme = chosenScheme ?? colorScheme
         let samples = samples
         // The controls sit at the edge the bar isn't on.
@@ -233,7 +233,7 @@ struct ThemeScene: View {
     let theme: ThemePreview
     let scheme: ColorScheme
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let look = theme.configuration(for: scheme == .dark ? .dark : .light)
         let system = ThemeSampleBar.sampleWidgets.first { $0.id == "system" }!
         let store = StoreStage.store(showing: ThemeSampleBar.sampleWidgets, outputs: ["system": providerSample(type: "system")!,
@@ -256,7 +256,7 @@ private struct PopupScene: View {
     /// The room beyond the popup, where the stage's controls sit.
     private static let controls: CGFloat = 48
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let configuration = store.configuration!
         let geometry = configuration.barGeometry(for: StoreStage.display)
         let distance = geometry.drawingBottom + popup.gap(below: configuration.bar)
@@ -301,7 +301,7 @@ private struct CloseUpScene: View {
     let widget: String
     @State private var frame = CGRect.zero
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let configuration = store.configuration!
         let geometry = configuration.barGeometry(for: StoreStage.display)
         let radius = configuration.bar.style.resolved(for: StyleStates()).cornerRadius ?? 0
@@ -340,7 +340,7 @@ private struct CloseUpScene: View {
 struct StageBackdrop: View {
     @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         SampleWallpaper().overlay(Color.black.opacity(colorScheme == .dark ? 0.3 : 0.1))
     } }
 }
@@ -350,7 +350,7 @@ struct StageCaption: View {
     let text: String
     var isWorking = false
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         HStack(spacing: 6) {
             if isWorking { ProgressView().controlSize(.mini) }
             Text(text)
@@ -372,7 +372,7 @@ struct StagePicker: View {
     @Binding var selection: Int
     @Namespace private var lit
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         HStack(spacing: 0) {
             ForEach(titles.indices, id: \.self) { index in
                 Button { selection = index } label: {

@@ -13,7 +13,7 @@ import Testing
 private struct StepColor: View {
     let steps: Steps
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         steps.step < 3 ? Color(red: 1, green: 0, blue: 0) : Color(red: 0, green: 0, blue: 1)
     } }
 }

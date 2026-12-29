@@ -12,7 +12,7 @@ struct LinkedBarCard: View {
     private var trying: Bool { candidate.state == .trying }
     private var chosen: Bool { candidate.appliesLook || candidate.replacesWidgets }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 Image(systemName: "menubar.rectangle")
@@ -208,7 +208,7 @@ struct BarLinkReview: View {
         _library = State(initialValue: PackageLibrary(store: store, reviewing: true))
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let trial = if case .tryOnBar? = candidate.pending { true } else { false }
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 4) {

@@ -119,14 +119,14 @@ final class MenuBarItemMirror {
     /// The items cut out of one capture of `window`, or nil when it can't be captured, as after MenuBarAgent restarts.
     private func capture(_ frames: [String: CGRect], in window: SCWindow) async -> [String: MenuBarItemImage]? {
         let filter = SCContentFilter(desktopIndependentWindow: window)
-        let scale = CGFloat(filter.pointPixelScale)
+        let scale = filter.scale
         let configuration = SCStreamConfiguration()
         configuration.width = Int(window.frame.width * scale)
         configuration.height = Int(window.frame.height * scale)
         configuration.showsCursor = false
         configuration.backgroundColor = .clear
         let windowOrigin = window.frame.origin
-        guard let image = try? await SCScreenshotManager.captureImage(contentFilter: filter, configuration: configuration) else { return nil }
+        guard let image = await captureImage(of: window, filter: filter, configuration: configuration) else { return nil }
         guard let processed = try? await BlockingWork.run({
             frames.compactMapValues { frame -> ProcessedMenuBarItemImage? in
                 let rect = frame.offsetBy(dx: -windowOrigin.x, dy: -windowOrigin.y)

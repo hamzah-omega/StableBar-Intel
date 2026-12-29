@@ -52,7 +52,7 @@ struct WorkspaceMagnification: ViewModifier {
     @State private var frame = CGRect.zero
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    @ViewBuilder func body(content: Content) -> some View { WithPerceptionTracking {
+    @ViewBuilder func body(content: Content) -> some View { Tracked {
         let stretched = Stretched(part: part, frame: frame, pointer: magnifier.pointer, maximum: maximum,
                                   amount: magnifier.isActive ? 1 : 0)
         let animation: Animation? = reduceMotion ? nil : .smooth(duration: 0.25)
@@ -81,7 +81,7 @@ private struct Stretched: ViewModifier, Animatable {
         set { amount = newValue }
     }
 
-    @ViewBuilder func body(content: Content) -> some View { WithPerceptionTracking {
+    @ViewBuilder func body(content: Content) -> some View { Tracked {
         let stretch = WorkspaceStretch(pointer: pointer, maximum: maximum, amount: amount)
         switch part {
         case .icon:
@@ -111,7 +111,7 @@ struct AppNameTooltip: ViewModifier {
     @State private var anchor = NSView()
     @State private var frame = CGRect.zero
 
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         let over = magnifier.isActive && abs(magnifier.pointer - frame.midX) <= (frame.width + spacing) / 2
         content
             .background(MenuAnchor(view: anchor))

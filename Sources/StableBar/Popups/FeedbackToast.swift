@@ -192,7 +192,7 @@ private struct FeedbackToastView: View {
     let toast: FeedbackToast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         if let message = toast.current {
             HStack(spacing: 8) {
                 Image(systemName: message.symbol)

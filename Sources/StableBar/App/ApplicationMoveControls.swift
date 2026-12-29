@@ -112,7 +112,7 @@ struct ApplicationMoveControls: View {
     let controller: ApplicationMoveController
     let resume: () -> ApplicationMoveResume?
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .trailing, spacing: 8) {
             if let confirmation = controller.confirmation {
                 Text(confirmation).fixedSize(horizontal: false, vertical: true)

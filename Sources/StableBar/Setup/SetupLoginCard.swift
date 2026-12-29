@@ -33,7 +33,7 @@ struct SetupLoginCard: View {
     private var glass: GlassPalette { GlassPalette(colorScheme) }
     private var overFolder: Bool { dragging && hypot(drag.width - Self.reach, drag.height) < Self.icon * 0.75 }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Group {
             if session.system.isInApplications() { toggle } else { install }
         }
@@ -121,10 +121,9 @@ struct SetupLoginCard: View {
         Image(nsImage: StableBarIcon.image)
             .resizable()
             .frame(width: Self.icon, height: Self.icon)
-            .animation(reduceMotion ? nil : .spring(duration: 0.3, bounce: 0.35)) {
-                $0.scaleEffect(dropped && !reduceMotion ? 0.2 : overFolder ? 0.84 : dragging ? 1.12 : 1)
-                    .shadow(color: .black.opacity(dragging ? 0.5 : 0.25), radius: dragging ? 14 : 4, y: dragging ? 10 : 2)
-            }
+            .scaleEffect(dropped && !reduceMotion ? 0.2 : overFolder ? 0.84 : dragging ? 1.12 : 1)
+            .shadow(color: .black.opacity(dragging ? 0.5 : 0.25), radius: dragging ? 14 : 4, y: dragging ? 10 : 2)
+            .animation(reduceMotion ? nil : .spring(duration: 0.3, bounce: 0.35), value: [dropped, overFolder, dragging])
             .offset(dropped && !reduceMotion ? CGSize(width: Self.reach, height: 0) : drag)
             .opacity(dropped ? 0 : 1)
             .linkPointer()
@@ -165,10 +164,7 @@ struct SetupLoginCard: View {
                 // The glint runs on its own forever, so a drawing that waits for the card to hold still leaves it out.
                 if !reduceMotion && !offscreen && !dragging && !dropped {
                     Capsule().fill(Self.glow).frame(width: 36).blur(radius: 5)
-                        .keyframeAnimator(initialValue: -run) { $0.offset(x: $1) } keyframes: { _ in
-                            CubicKeyframe(run, duration: 1.4)
-                            LinearKeyframe(run, duration: 1.2)
-                        }
+                        .modifier(SetupGlint(run: run))
                         .mask(dots)
                 }
             }
@@ -183,15 +179,10 @@ struct SetupLoginCard: View {
             .background {
                 Circle().fill(Self.glow.opacity(overFolder ? 0.45 : 0)).blur(radius: 16).scaleEffect(1.3)
             }
-            .animation(reduceMotion ? nil : .spring(duration: 0.3, bounce: 0.4)) {
-                $0.scaleEffect(overFolder ? 1.16 : 1)
-                    .shadow(color: Self.glow.opacity(overFolder ? 0.7 : 0), radius: 12)
-            }
-            .keyframeAnimator(initialValue: 1.0, trigger: landings) { $0.scaleEffect($1) } keyframes: { _ in
-                SpringKeyframe(1.2, duration: 0.14)
-                SpringKeyframe(0.94, duration: 0.16)
-                SpringKeyframe(1, duration: 0.3)
-            }
+            .scaleEffect(overFolder ? 1.16 : 1)
+            .shadow(color: Self.glow.opacity(overFolder ? 0.7 : 0), radius: 12)
+            .animation(reduceMotion ? nil : .spring(duration: 0.3, bounce: 0.4), value: overFolder)
+            .modifier(SetupLanding(landings: landings))
             .linkPointer()
             .onTapGesture(perform: drop)
     }
@@ -215,6 +206,35 @@ struct SetupLoginCard: View {
             try? await Task.sleep(until: landing)
             drag = .zero
             withAnimation(reduceMotion ? .easeOut(duration: 0.25) : .spring(duration: 0.5, bounce: 0.3)) { dropped = false }
+        }
+    }
+}
+
+/// Runs across the dots again and again, with a pause between runs.
+private struct SetupGlint: ViewModifier {
+    let run: Double
+    @State private var ran = false
+
+    func body(content: Content) -> some View {
+        content
+            .offset(x: ran ? run : -run)
+            .animation(.easeInOut(duration: 1.4).delay(1.2).repeatForever(autoreverses: false), value: ran)
+            .onAppear { ran = true }
+    }
+}
+
+/// Bounces the folder each time the app lands in it.
+private struct SetupLanding: ViewModifier {
+    let landings: Int
+    @State private var scale = 1.0
+
+    func body(content: Content) -> some View {
+        content.scaleEffect(scale).onChanged(of: landings) {
+            withAnimation(.easeOut(duration: 0.14), settles: 0.14) { scale = 1.2 } completion: {
+                withAnimation(.easeInOut(duration: 0.16), settles: 0.16) { scale = 0.94 } completion: {
+                    withAnimation(.spring(duration: 0.3)) { scale = 1 }
+                }
+            }
         }
     }
 }

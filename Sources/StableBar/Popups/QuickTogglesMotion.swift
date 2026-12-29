@@ -230,7 +230,7 @@ struct ExpandingDetails<Content: View>: View {
         return CGRect(x: slotFrame.minX, y: slotFrame.minY, width: slotFrame.width, height: naturalHeight)
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let resize = springResize
         Group {
             if growth.mounted { card }
@@ -354,7 +354,7 @@ struct CollapsibleDetails<Content: View>: View {
     var topGap: Double = 0
     @ViewBuilder let content: () -> Content
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         ExpandingDetails(open: open, radius: radius, topGap: topGap, content: content)
     } }
 }
@@ -366,7 +366,7 @@ private struct TileTiltEffect: ViewModifier {
     @State private var y = Spring(0, role: .press, epsilon: 0.01)
     @GestureState private var pressed = false
 
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         content
             .rotation3DEffect(.degrees(x.value), axis: (1, 0, 0), perspective: 0.5)
             .rotation3DEffect(.degrees(y.value), axis: (0, 1, 0), perspective: 0.5)

@@ -28,7 +28,7 @@ struct EssentialsDetails: View {
     let context: BlockContext
     let appearance: WidgetAppearance
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading, spacing: 16) {
             switch kind {
             case .clock:
@@ -324,7 +324,7 @@ private struct EssentialsMeter: View {
     var height: CGFloat = 5
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         GeometryReader { proxy in
             Capsule().fill(appearance.foreground.opacity(0.1))
                 .overlay(alignment: .leading) { Capsule().fill(color).frame(width: proxy.size.width * min(1, max(0, value))) }
@@ -354,7 +354,7 @@ struct DiskVolumeRow: View {
     private var path: String { row["path"] ?? "" }
     private var driveVolumes: String { row["driveVolumes"] ?? "" }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 Image(systemName: row["symbol"] ?? "externaldrive").frame(width: 18)

@@ -127,7 +127,7 @@ struct MarkdownBlocks: View {
     /// How many blockquotes this text sits in.
     var quoteDepth = 0
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(Array(MarkdownBlock.blocks(markdown, quoteDepth: quoteDepth).enumerated()), id: \.offset) { _, block in
                 switch block {

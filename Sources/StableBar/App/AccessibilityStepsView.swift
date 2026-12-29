@@ -20,7 +20,7 @@ struct AccessibilityStepsView: View {
             .reduce(.zero) { CGSize(width: max($0.width, $1.width), height: max($0.height, $1.height)) }
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         card.padding(Self.shadowMargin)
             .frame(maxHeight: .infinity, alignment: .top)
             .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: mode)

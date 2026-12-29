@@ -30,7 +30,7 @@ struct ICloudSyncSettings: View {
             + "the same bar."
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         SettingRow(title: "Sync with iCloud", hint: hint) {
             if working { ProgressView().controlSize(.small) }
             Toggle("Sync with iCloud", isOn: Binding(get: { state == .on }, set: { on in

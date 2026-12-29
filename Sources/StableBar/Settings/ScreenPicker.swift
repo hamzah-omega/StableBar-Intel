@@ -40,7 +40,7 @@ struct ScreenBand: View {
     let screen: ScreenKind
     private var store: BarStore { editor.store }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let title = Group {
             if kinds.count > 1 {
                 HStack(alignment: .bottom, spacing: 6) {
@@ -137,7 +137,7 @@ struct ScreensSettings<Preview: View>: View {
 
     private var configuration: ConfigurationStore { editor.store.configurationStore }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let displays = NSScreen.screens.map(BarDisplay.init)
         let connected = ScreenSetup(displays)
         let setups = configuration.screenSetupsToEdit(connected: displays)
@@ -243,7 +243,7 @@ private struct ScreenThumbnail: View {
     let select: () -> Void
     @State private var hovering = false
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let size = switch kind {
         case .laptop: CGSize(width: 82, height: 52)
         case .monitor: CGSize(width: 96, height: 54)

@@ -11,7 +11,7 @@ struct CommandLineToolSettings: View {
 
     private var isInApplications: Bool { applicationMove?.isInApplications ?? appIsInApplications() }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         SettingRow(title: "\(CommandLineTool.name) command", hint: hint) {
             switch status {
             case .installed: indicator("Installed", SettingsPalette.success)

@@ -306,7 +306,7 @@ struct WorkspaceWindowDrop: ViewModifier {
     let enabled: Bool
 
     @ViewBuilder
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         if enabled && store.source.supportsWindowMoves {
             WorkspaceWindowDropTarget(store: store, workspace: workspace, iconSize: iconSize) { content }
         } else {

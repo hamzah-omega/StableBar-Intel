@@ -14,7 +14,7 @@ struct BuiltInLabel: View {
     var samples: [Double]?
     let appearance: WidgetAppearance
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         switch content {
         case .activeApp:
             HStack(spacing: appearance.spacing) {

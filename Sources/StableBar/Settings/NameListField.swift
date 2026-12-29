@@ -10,7 +10,7 @@ struct NameListField: View {
     @State private var text = ""
     @FocusState private var focused: Bool
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         TextField(title, text: $text, prompt: Text(prompt))
             .labelsHidden()
             .frame(width: 220)

@@ -52,12 +52,12 @@ struct LaterField: NSViewRepresentable {
 
     private func update(_ view: LaterFieldTextView, context: Context) {
         let text = draft?.text ?? ""
-        let font = NSFont.systemFont(ofSize: fontSize), color = NSColor(cgColor: foreground.resolve(in: context.environment).cgColor)!
+        let font = NSFont.systemFont(ofSize: fontSize), color = NSColor(cgColor: foreground.resolved(in: context.environment).cgColor)!
         view.field = self
         // Setting either again would take the underline off what an input method is composing.
         if view.font != font { view.font = font }
         if view.textColor != color { view.textColor = color }
-        view.insertionPointColor = NSColor(cgColor: accent.resolve(in: context.environment).cgColor)!
+        view.insertionPointColor = NSColor(cgColor: accent.resolved(in: context.environment).cgColor)!
         // Replacing the text while an input method composes in it would end the composition.
         if view.string != text, !view.hasMarkedText() {
             view.string = text
@@ -121,7 +121,7 @@ struct LaterFieldPicture: View {
     let foreground: Color
     let accent: Color
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let isEmpty = draft?.text.isEmpty != false
         Text(isEmpty ? AttributedString(placeholder) : text(draft!))
             .font(.system(size: fontSize))

@@ -222,7 +222,7 @@ final class FilledSliderModel {
 struct FilledSliderStretch: ViewModifier {
     let model: FilledSliderModel?
 
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         let stretch = model?.stretch ?? 0
         let press = model?.press.value ?? 0
         let travel = model?.travel ?? 0
@@ -241,7 +241,7 @@ struct FilledSliderStretch: ViewModifier {
 struct FilledSliderBox: ViewModifier {
     @State private var model = FilledSliderModel()
 
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         content.environment(model).modifier(FilledSliderStretch(model: model))
     } }
 }
@@ -291,7 +291,7 @@ struct FilledSlider: View {
         FilledSliderTrack(width: 0, height: 0, minimum: minimum, maximum: maximum, step: step, endStop: endStop != nil)
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let radius = min(appearance.cornerRadius, height / 2)
         GeometryReader { geometry in
             let track = FilledSliderTrack(width: geometry.size.width, height: height, minimum: minimum, maximum: maximum,

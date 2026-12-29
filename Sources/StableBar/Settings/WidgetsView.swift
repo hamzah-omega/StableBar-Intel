@@ -73,7 +73,7 @@ struct WidgetsView: View {
     private var showsXRay: Bool { editor.xray || (editor.showsValueSources && optionHeld) }
     private var springy: Animation { reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.3, dampingFraction: 0.78) }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let names = WidgetDisplayName.names(for: widgets, packageNames: store.widgetPackageNames, providers: store.configuration?.providers ?? [:])
         let provenance = provenanceCache.provenance(of: store)
         let displays = NSScreen.screens.map(BarDisplay.init)
@@ -252,7 +252,7 @@ struct WidgetsView: View {
                                 .foregroundStyle(.secondary)
                                 .help("Add a widget to \(position.title)")
                                 .accessibilityLabel("Add a widget to \(position.title)")
-                                .popover(isPresented: addPopover(shown: addingAt == position), arrowEdge: .trailing) { addPopoverContent }
+                                .popover(isPresented: addPopover(shown: addingAt == position), arrowEdge: .trailing) { Tracked { addPopoverContent } }
                             }
                             ForEach(BarUnit.make(widgets: section, groups: groups)) { unit in
                                 if let group = unit.widgets[0].group {
@@ -338,7 +338,7 @@ struct WidgetsView: View {
         HStack(spacing: 6) {
             Button { openAdd() } label: { Label("Add widget", systemImage: "plus") }
                 .fixedSize()
-                .popover(isPresented: addPopover(shown: addingAt == nil), arrowEdge: .top) { addPopoverContent }
+                .popover(isPresented: addPopover(shown: addingAt == nil), arrowEdge: .top) { Tracked { addPopoverContent } }
             let candidates = groupCandidates
             Group {
                 if selection.count >= 2 {
@@ -755,7 +755,7 @@ private struct GroupCardHeader: View {
     let selected: Bool
     let targeted: Bool
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         HStack(spacing: 7) {
             Text(title).font(.system(size: 13, weight: .semibold))
             if let collapsedCount {
@@ -810,7 +810,7 @@ struct OptionKeyWatch: ViewModifier {
     @Binding var held: Bool
     @State private var monitor: Any?
 
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         if #available(macOS 15, *) {
             content.onModifierKeysChanged(mask: .option) { _, keys in held = keys.contains(.option) }
         } else {
@@ -836,7 +836,7 @@ struct ListTitle: View {
 
     init(_ title: String) { self.title = title }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Text(title)
             .font(.system(size: 11, weight: .semibold))
             .foregroundStyle(.tertiary)
@@ -856,7 +856,7 @@ struct ListRow<Content: View>: View {
     @ViewBuilder let content: (Bool) -> Content
     @State private var hovering = false
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         HStack(spacing: 0) {
             content(hovering)
             if let eye {
@@ -907,7 +907,7 @@ struct WidgetRowLabel: View {
     var lineLimit = 1
     var compact = false
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let iconSize: CGFloat = compact ? 22 : 24
         HStack(spacing: 8) {
             Image(systemName: "line.3.horizontal")

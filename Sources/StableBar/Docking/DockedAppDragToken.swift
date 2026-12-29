@@ -79,7 +79,7 @@ private struct DockedAppDragTokenView: View {
     let model: DockedAppDragToken.Model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let torn = model.torn
         let puffing = model.puffing
         let opacity = puffing ? 0 : torn ? 1 : model.shown ? 0.22 + 0.38 * model.pull : 0
@@ -118,7 +118,7 @@ private struct DockedAppDragTokenView: View {
 private struct DockedAppPuff: View {
     @State private var spread = false
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         ZStack {
             ForEach(0..<9, id: \.self) { index in
                 let angle = Double(index) / 9 * 2 * .pi + 0.3

@@ -16,7 +16,7 @@ struct ThemeEditsLine: View {
     private var edits: ThemeEdits { gallery.edits }
     private var name: String { theme.manifest.name }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let listed = showsEdits && !(edits.changes.isEmpty && edits.everyTheme.isEmpty)
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
@@ -85,7 +85,7 @@ struct ThemeEditsLine: View {
                 .settingsCard()
             }
         }
-        .sheet(isPresented: $reverting) {
+        .sheet(isPresented: $reverting) { Tracked {
             RevertThemeSheet(edits: edits, theme: name) {
                 reverting = false
                 naming = SaveAsTheme(theme: theme, selecting: false)
@@ -93,10 +93,10 @@ struct ThemeEditsLine: View {
                 reverting = false
                 if let edit = edits.revertEdit { editor.change(edit, everyBar: editor.themeChangesEveryBar) }
             }
-        }
-        .sheet(item: $naming) { saving in
+        } }
+        .sheet(item: $naming) { saving in Tracked {
             SaveAsThemeSheet(gallery: gallery, saving: saving, everyBar: editor.themeChangesEveryBar) { naming = nil }
-        }
+        } }
     } }
 
     private func count(_ number: Int, of noun: String = "change") -> String {
@@ -112,7 +112,7 @@ private struct ThemeEditList<Actions: View>: View {
     let revert: (ThemeEdit) -> Void
     @ViewBuilder let actions: (ThemeEdit) -> Actions
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let sections = changes.reduce(into: [String]()) { if !$0.contains($1.section) { $0.append($1.section) } }
         let tokens = store.themeTokenColors
         Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 0) {
@@ -177,7 +177,7 @@ struct ThemeEditValue: View {
     let value: ConfigurationValue
     let tokens: [ThemeTokenColor]
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         HStack(spacing: 5) {
             if let sides = colorSides(value) {
                 if case let .string(text) = value, text.hasPrefix("@token.") {
@@ -235,7 +235,7 @@ private struct RevertThemeSheet: View {
     let revert: () -> Void
     @Environment(\.dismiss) private var dismiss
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let sections = edits.changes.reduce(into: [String]()) { if !$0.contains($1.section) { $0.append($1.section) } }
         VStack(alignment: .leading, spacing: 12) {
             Text("Revert \(theme)?").font(.headline)
@@ -284,7 +284,7 @@ private struct SaveAsThemeSheet: View {
     let close: () -> Void
     @State private var name = ""
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading, spacing: 16) {
             Text("Save as Theme").font(.headline)
             TextField("Name", text: $name).frame(width: 360)

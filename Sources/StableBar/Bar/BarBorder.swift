@@ -13,7 +13,7 @@ struct BarSurface: ViewModifier {
     @Environment(\.offscreenSnapshot) private var offscreen
     @Environment(\.barPreview) private var preview
 
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         let style = store.barPresentation.barStyle(on: kind)
         // An image has no Liquid Glass, so there the theme's gradient stands in for the sheet.
         let sheet = settings.flows && !offscreen
@@ -63,7 +63,7 @@ struct GlassBackground<S: Shape>: ViewModifier {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.glassBackdrop) private var backdrop
 
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         let painted = glass.painted(fill, on: surface, reduceTransparency: reduceTransparency)
         if #available(macOS 26, *), glass.enabled, glass[keyPath: surface], !reduceTransparency {
             // Keep one view structure while the color comes and goes (hover, open, data states): switching
@@ -194,7 +194,7 @@ extension WidgetAppearance {
 struct BarBorder: View {
     let style: WidgetStyle
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Group {
             if style.borderEdges == .all {
                 RoundedRectangle(cornerRadius: max(0, style.cornerRadius ?? 0))

@@ -94,7 +94,7 @@ struct WidgetAddPopoverView: View {
     @FocusState private var searchFocused: Bool
     @State private var addedID: String?
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading, spacing: 10) {
             if showsTitle { Text(title).font(.system(size: 10, weight: .bold)).foregroundStyle(.secondary) }
             if let review = model.setup.review {

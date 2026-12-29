@@ -15,7 +15,7 @@ struct FollowsBackground: ViewModifier {
     @Environment(\.backdrop) private var backdrop
     @Environment(\.colorScheme) private var colorScheme
 
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         let color = backdrop.map { backdrop in
             fill.map { blend(colorScheme == .dark ? $0.firstColor.dark : $0.firstColor.light, over: backdrop) } ?? backdrop
         }

@@ -232,7 +232,7 @@ private struct WorkspaceDragLiftView: View {
     /// This panel's frame in AppKit screen coordinates.
     let screen: CGRect
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         ZStack(alignment: .topLeading) {
             if let image = model.image {
                 let center = CGPoint(x: model.center.x - screen.minX, y: screen.maxY - model.center.y)
@@ -267,7 +267,7 @@ private struct WorkspaceDragImage: View, Animatable {
         set { (size.animatableData, iconSize.animatableData, minimized) = (newValue.first.first, newValue.first.second, newValue.second) }
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let fit = min(iconSize.width / size.width, iconSize.height / size.height)
         let shrink = fades ? 1 : 1 + (fit - 1) * minimized
         let last = min(max((minimized - 0.6) / 0.35, 0), 1)

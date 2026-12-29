@@ -9,7 +9,7 @@ struct AppMenuList: View {
     @State private var keyWidth: CGFloat = 0
     @State private var flagsMonitors: [Any] = []
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let rows = menu.rows
         let checks = rows.contains(where: \.isChecked)
         let iconColumns = iconColumns(rows)
@@ -105,7 +105,7 @@ private struct AppMenuRow: View {
     @FocusState private var focused: Bool
     @State private var anchor = NSView()
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Group {
             // Tab skips a disabled entry. `focusable(true)` would give an enabled one a second stop.
             if entry.isEnabled { button } else { button.focusable(false) }
@@ -159,7 +159,7 @@ private struct MenuShortcutLabel: View {
     let shortcut: MenuShortcut
     let keyWidth: CGFloat
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         HStack(spacing: 0) {
             if shortcut.function { Image(systemName: "globe").imageScale(.small) }
             Text(shortcut.modifiers)

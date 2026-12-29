@@ -109,7 +109,7 @@ struct TransitioningContent<Value: Hashable>: ViewModifier {
     var numeric = true
 
     @ViewBuilder
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         switch transition {
         case .none:
             content
@@ -135,7 +135,7 @@ struct ResolvedBlockMotion<Content: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.measuringBarWidths) private var measuring
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         content(motion.transition(for: block, still: reduceMotion || measuring), motion.animation(for: block))
     } }
 }
@@ -191,7 +191,7 @@ struct PopupBlockView: View {
     }
 
     @ViewBuilder
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         if block.isHidden(fields: fields, values: context.values) {
             EmptyView()
         } else {
@@ -629,7 +629,7 @@ private struct FitWidth: Layout {
 private struct FollowsGrowth: ViewModifier {
     var entries = 0
 
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         if #available(macOS 15, *) { content.modifier(StaysAtEnd(entries: entries)) } else { content }
     } }
 }
@@ -642,7 +642,7 @@ private struct StaysAtEnd: ViewModifier {
     /// back to it or a new entry arrives.
     @State private var following = true
 
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         content
             // A popup can animate its data changes; growth that animates leaves the scroll short of the end it chases.
             .transaction { $0.animation = nil }
@@ -686,7 +686,7 @@ struct Shimmer: ViewModifier {
     @Environment(\.fixedDate) private var fixedDate
     @Environment(\.offscreenSnapshot) private var offscreen
 
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         if active && !reduceMotion && !measuring {
             content.overlay {
                 if fixedDate != nil || offscreen {
@@ -798,7 +798,7 @@ private struct OptionalBlockButton: ViewModifier {
     let cornerRadius: Double
 
     @ViewBuilder
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         if let action {
             Button(action: action) { content }
                 .buttonStyle(PressButtonStyle(depth: 0.02))
@@ -813,7 +813,7 @@ private struct OptionalLineHeight: ViewModifier {
     let active: Bool
 
     @ViewBuilder
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         if active {
             ZStack {
                 Text(" ").hidden()
@@ -832,7 +832,7 @@ private struct OptionalBoxFrame: ViewModifier {
     let alignment: Alignment
 
     @ViewBuilder
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         if fitsWidth {
             FitWidth(maximum: maxWidth) { content }
                 .contentShape(Rectangle())
@@ -848,7 +848,7 @@ private struct OptionalFilledSliderBox: ViewModifier {
     let active: Bool
 
     @ViewBuilder
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         if active {
             content.modifier(FilledSliderBox())
         } else {
@@ -896,7 +896,7 @@ private struct LiveFieldBlock: View {
         }
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let resolved = value
         ResolvedBlockMotion(motion: motion, block: block) { transition, animation in
             if block.scrollSpeed == nil, block.maxHeight == nil, !block.wraps, !block.markdown, !block.shimmer,
@@ -955,7 +955,7 @@ private struct LiveSymbolBlock: View {
         return value ?? name
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let resolved = symbol
         ZStack {
             if let widest = block.widestSymbol { Image(systemName: widest).font(.system(size: iconSize)).hidden() }
@@ -979,7 +979,7 @@ private struct OptionalBlockHover: ViewModifier {
     let onHover: (Bool) -> Void
 
     @ViewBuilder
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         if enabled {
             content.onHover(perform: onHover)
         } else {
@@ -997,7 +997,7 @@ private struct OptionalBlockAnimation: ViewModifier {
     let hovered: Bool
 
     @ViewBuilder
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         if enabled {
             content
                 .animation(animation?.value, value: box)
@@ -1018,7 +1018,7 @@ private struct LiveSparkline: View {
     let height: Double
     @Environment(\.measuringBarWidths) private var measuring
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let samples: [Double] = if measuring {
             []
         } else if let script {
@@ -1047,7 +1047,7 @@ private struct LiveProgressSegments: View {
     let height: Double
     @Environment(\.measuringBarWidths) private var measuring
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let value: Double = if measuring {
             0
         } else if let script {
@@ -1074,7 +1074,7 @@ private struct LiveProgressRule: View {
     let height: Double
     @Environment(\.measuringBarWidths) private var measuring
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let value: Double = if measuring {
             0
         } else if let script {
@@ -1107,7 +1107,7 @@ private struct LiveProgressRing: View {
     let gap: Double
     @Environment(\.measuringBarWidths) private var measuring
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let value: Double = if measuring {
             0
         } else if let script {

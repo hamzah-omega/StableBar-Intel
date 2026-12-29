@@ -8,7 +8,7 @@ struct WidgetScreensMenu: View {
     let screen: ScreenKind
     let set: ([String: ConfigurationValue]) -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let displays = NSScreen.screens.map(BarDisplay.init)
         let shown = ScreenKind.allCases.filter { widget.enabled && $0.shows(widget.display, among: displays, activeID: store.appWatcher.activeDisplayID) }
         let choice = widget.enabled ? WidgetScreenChoice(widget.display) : nil

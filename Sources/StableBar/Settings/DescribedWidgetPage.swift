@@ -57,7 +57,7 @@ struct DescribedWidgetPage: View {
         holdsOption && !asksForChange && active?.manifest.version != shown?.manifest.version ? active : nil
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let motion: Animation = reduceMotion ? .easeOut(duration: 0.15) : .snappy(duration: 0.25)
         VStack(spacing: 0) {
             SettingsPageHeader(shown?.manifest.name ?? described.building.name ?? "New widget",
@@ -596,7 +596,7 @@ private struct DescribedWidgetVersionRow: View {
 
     private var request: DescribedWidgetRequest { version.request }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Button(action: show) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {

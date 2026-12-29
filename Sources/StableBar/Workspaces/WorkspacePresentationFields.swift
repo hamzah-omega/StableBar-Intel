@@ -11,7 +11,7 @@ struct WorkspacePresentationFields: View {
     let set: ([String: ConfigurationValue]) -> Void
     let unset: ([String: ConfigurationValue]) -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let root = StyleFields(store: store, path: path, defaultsPath: defaultsPath, widgetID: widgetID,
                                values: values, set: set, unset: unset)
         let indicator = fields("indicatorStyle")

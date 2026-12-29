@@ -16,7 +16,7 @@ struct SourcePermissionList: View {
     @State private var error: String?
     @Environment(\.macOSVersion) private var macOSVersion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         ForEach(permissions, id: \.self) { permission in
             HStack(alignment: .firstTextBaseline, spacing: 7) {
                 VStack(alignment: .leading, spacing: 2) {

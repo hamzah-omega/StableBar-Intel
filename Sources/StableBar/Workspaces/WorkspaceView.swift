@@ -28,7 +28,7 @@ struct WorkspaceView: View {
     /// in its group slide aside as the cells come and go, not only the cells.
     @State private var showsDropTargets = false
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let workspaces = workspaceStore.workspaces(on: monitor,
             showEmpty: configuration?.showEmpty == true || showsDropTargets,
             hideApps: (configuration?.hideApps ?? []) + DockedApps.shared.bundleIDs, hideWorkspaces: configuration?.hideWorkspaces ?? [],
@@ -336,7 +336,7 @@ private struct FocusedWindowHighlight: View {
     let magnifying: Bool
     let cornerRadius: Double
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let shape = RoundedRectangle(cornerRadius: cornerRadius)
         let horizontal = style.paddingHorizontal ?? 3
         shape.fill(style.background?.shapeStyle ?? AnyShapeStyle(color.opacity(0.22)))
@@ -365,7 +365,7 @@ private struct OptionalContinuousHover: ViewModifier {
     let action: (HoverPhase) -> Void
 
     @ViewBuilder
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         Group {
             if enabled {
                 content.onContinuousHover(coordinateSpace: .global, perform: action)
@@ -389,7 +389,7 @@ private struct WorkspacePreviewHover: ViewModifier {
     @State private var inside = false
 
     @ViewBuilder
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         if enabled {
             content
                 .background(MenuAnchor(view: anchor))
@@ -422,7 +422,7 @@ private struct WorkspacePreviewFollow: ViewModifier {
     let workspaces: [Workspace]
 
     @ViewBuilder
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         if enabled {
             content
                 .onChanged(of: workspaces, initial: true) { _, workspaces in previews.update(workspaces) }
@@ -446,7 +446,7 @@ private struct LiveWorkspaceBadgeOverlay: View {
     let bundleID: String
     let iconHeight: CGFloat
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         if let label = badges.label(for: bundleID) {
             DockBadge(style: style, label: label, iconHeight: iconHeight)
         }
@@ -459,7 +459,7 @@ private struct LiveWorkspaceBadgeAccessibility: ViewModifier {
     let enabled: Bool
     let bundleID: String
 
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         let value = enabled ? (badges.label(for: bundleID).map { "Badge \($0)" } ?? "") : ""
         content.accessibilityValue(value)
     } }

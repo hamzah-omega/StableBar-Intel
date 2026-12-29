@@ -10,7 +10,7 @@ enum HelpSelection: Hashable {
 struct HelpView: View {
     @Perception.Bindable var editor: ConfigurationEditor
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(spacing: 0) {
             SettingsPageHeader(CustomizationSection.help.rawValue)
             Divider()
@@ -68,7 +68,7 @@ private struct QuestionsView: View {
     @Perception.Bindable var editor: ConfigurationEditor
     @State private var search = ""
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let shown = HelpQuestion.all.filter { $0.matches(search) }
         ScrollViewReader { proxy in
             Form {
@@ -110,7 +110,7 @@ private struct QuestionsView: View {
 private struct HelpAnswer: View {
     let markdown: String
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(Array(markdown.components(separatedBy: "\n\n").enumerated()), id: \.offset) { _, block in
                 if block.hasPrefix("```") {

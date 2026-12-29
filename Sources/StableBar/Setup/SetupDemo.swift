@@ -55,7 +55,7 @@ struct SetupDemo: View {
         time < SetupDemoTimeline.closing ? SetupDemoTimeline.clicks.lastIndex { time >= $0 + 0.05 } : nil
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let swapped = time >= SetupDemoTimeline.swap
         let order: [Part?] = [.workspaces, .app, nil, swapped ? .battery : .cpu, swapped ? .cpu : .battery, .clock]
         ZStack {
@@ -89,7 +89,7 @@ struct SetupDemo: View {
             }
             .frame(width: size.width, height: size.height + Self.below, alignment: .topLeading)
         }
-        .coordinateSpace(.named("demo"))
+        .coordinateSpace(name: "demo")
     } }
 
     /// A fine grid around the bar, lined up with its edges and fading toward its own.
@@ -154,7 +154,7 @@ struct SetupDemo: View {
             var label = context
             label.opacity = Self.easeOut.value(at: progress(time, 1.17, 0.45))
             label.draw(Text("\(Int(size.width)) × \(Int(size.height)) pt").font(.system(size: 11, design: .monospaced))
-                .foregroundStyle(glass.blueprint), at: CGPoint(x: bar.midX, y: y))
+                .foregroundColor(glass.blueprint), at: CGPoint(x: bar.midX, y: y))
 
             for (index, entry) in Self.parts.enumerated() {
                 guard let frame = frames[entry.part]?.offsetBy(dx: bar.minX, dy: bar.minY) else { continue }
@@ -172,7 +172,7 @@ struct SetupDemo: View {
                 tick.move(to: CGPoint(x: frame.midX, y: bar.maxY + 4))
                 tick.addLine(to: CGPoint(x: frame.midX, y: bar.maxY + depth))
                 callout.stroke(tick, with: .color(glass.blueprint.opacity(0.6)), style: thin)
-                callout.draw(Text(entry.label).font(.system(size: 10, design: .monospaced)).foregroundStyle(glass.blueprint),
+                callout.draw(Text(entry.label).font(.system(size: 10, design: .monospaced)).foregroundColor(glass.blueprint),
                              at: CGPoint(x: frame.midX, y: bar.maxY + depth + 3), anchor: .top)
             }
         }
@@ -473,7 +473,7 @@ private struct Unfolding: ViewModifier, Animatable {
         set { shown = newValue }
     }
 
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         content.mask { Rectangle().scaleEffect(x: 1, y: shown, anchor: UnitPoint(x: 0.5, y: edge.y)) }
     } }
 }

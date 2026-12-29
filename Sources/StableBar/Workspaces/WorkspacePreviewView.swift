@@ -74,7 +74,7 @@ struct WorkspacePreviewStage: View {
     let motion: WorkspacePreviewMotion
     let owner: WorkspacePreviews
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let upward = look.position == .bottom
         WorkspacePreviewPlacement(anchor: preview.anchor, upward: upward, gap: gap, flows: backgrounds.hidden) {
             // The card stops short of the window's far edge by its shadow.
@@ -127,7 +127,7 @@ struct WorkspacePreviewCard: View {
     @State private var appIcons = WorkspaceAppIcons()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let appearance = WidgetAppearance(style, defaults: WidgetStyle())
         // The padding scrolls with the tiles, so the scroll view clips at the card's edge rather than a hovered tile's rise.
         ScrollView {
@@ -140,7 +140,7 @@ struct WorkspacePreviewCard: View {
                 }
                 .layoutValue(key: PreviewedWorkspace.self, value: preview.workspace.name)
                 .id(preview.workspace.name)
-                .transition(WorkspacePreviewSwitch(preview: preview, slide: slide))
+                .transition(.workspaceSwitch(preview, slide: slide))
             }
             .padding(appearance.paddingHorizontal)
         }
@@ -182,33 +182,32 @@ private struct WorkspacePreviewSwitchLayout: Layout {
 
 /// How one workspace's tiles give way to the next as the preview moves, in step with the spring that moves the card: the
 /// leaving tiles fade out early and the arriving ones late, each sliding the way the pointer went.
-private struct WorkspacePreviewSwitch: Transition {
+private struct WorkspacePreviewSwitch: ViewModifier, Animatable {
     let preview: WorkspacePreview
     let slide: CGFloat
-
-    func body(content: Content, phase: TransitionPhase) -> some View {
-        // Read as the switch starts, so tiles that arrived from one side leave toward the other.
-        let offset = switch phase {
-        case .willAppear: preview.direction * slide
-        case .identity: 0.0
-        case .didDisappear: -preview.direction * slide
-        }
-        content.modifier(WorkspacePreviewSwitchStep(shown: phase.isIdentity ? 1 : 0, offset: offset))
-    }
-}
-
-private struct WorkspacePreviewSwitchStep: ViewModifier, Animatable {
     var shown: Double
-    var offset: CGFloat
+    /// 1 where tiles arrive from, 0 in place and -1 where they leave to, the way the pointer went.
+    var side: CGFloat
 
     nonisolated var animatableData: AnimatablePair<Double, CGFloat> {
-        get { AnimatablePair(shown, offset) }
-        set { (shown, offset) = (newValue.first, newValue.second) }
+        get { AnimatablePair(shown, side) }
+        set { (shown, side) = (newValue.first, newValue.second) }
     }
 
-    func body(content: Content) -> some View { WithPerceptionTracking {
-        content.opacity(shown * shown * shown).offset(x: offset)
+    func body(content: Content) -> some View { Tracked {
+        // The direction is read as it draws, so tiles that arrived from one side leave toward the other.
+        content.opacity(shown * shown * shown).offset(x: side * preview.direction * slide)
     } }
+}
+
+private extension AnyTransition {
+    @MainActor static func workspaceSwitch(_ preview: WorkspacePreview, slide: CGFloat) -> AnyTransition {
+        func step(_ shown: Double, _ side: CGFloat) -> WorkspacePreviewSwitch {
+            WorkspacePreviewSwitch(preview: preview, slide: slide, shown: shown, side: side)
+        }
+        return .asymmetric(insertion: .modifier(active: step(0, 1), identity: step(1, 0)),
+                           removal: .modifier(active: step(0, -1), identity: step(1, 0)))
+    }
 }
 
 /// Places tiles in the rows `WorkspacePreviewLayout.rows` gives, each row centered.
@@ -256,7 +255,7 @@ private struct WorkspacePreviewTile: View {
     @Environment(\.displayScale) private var displayScale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let hovered = preview.hovered == window.id
         let width = WorkspacePreviewLayout.width(of: preview.sizes[window.id])
         let shape = RoundedRectangle(cornerRadius: 6)

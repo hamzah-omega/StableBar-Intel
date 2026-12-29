@@ -12,7 +12,7 @@ struct MenuBarItemsSettings: View {
     @State private var target: String?
     @Environment(\.macOSVersion) private var macOSVersion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let items = store.appMenu.menuBarItems
         let bar = cells(shown, items: items, source: MenuBarItemSource.shown)
         let row = items.filter { item in !(shown + hidden).references.contains { $0.matches(item) } }

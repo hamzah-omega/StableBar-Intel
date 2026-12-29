@@ -10,7 +10,7 @@ struct FocusRing<Ring: View>: ViewModifier {
         self.ring = ring()
     }
 
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         content
             .focused($focused)
             .overlay { if focused { ring } }
@@ -30,7 +30,7 @@ struct FocusRingShape<S: InsettableShape>: View {
     let shape: S
     var outset = 4.0
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         shape.pixelBorder(.tint, width: 2).padding(-outset)
     } }
 }

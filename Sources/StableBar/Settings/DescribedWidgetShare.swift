@@ -12,11 +12,11 @@ struct DescribedWidgetShareButton: View {
     let version: DescribedWidgets.Version
     @State private var isOpen = false
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Button { isOpen = true } label: { Image(systemName: "square.and.arrow.up") }
             .help("Share…")
             .accessibilityLabel("Share…")
-            .popover(isPresented: $isOpen, arrowEdge: .bottom) { DescribedWidgetShare(version: version).padding(16).frame(width: 340) }
+            .popover(isPresented: $isOpen, arrowEdge: .bottom) { Tracked { DescribedWidgetShare(version: version).padding(16).frame(width: 340) } }
     } }
 }
 
@@ -30,7 +30,7 @@ struct DescribedWidgetShare: View {
 
     private var fileName: String { "\(version.manifest.name.replacing("/", with: "-")).stablebarwidget" }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading, spacing: 10) {
             Text("Share “\(version.manifest.name)”").font(.system(size: 13, weight: .semibold))
             VStack(alignment: .leading, spacing: 6) {

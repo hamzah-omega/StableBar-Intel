@@ -84,7 +84,7 @@ struct WidgetProgressRow: View {
     let described: DescribedWidgets
     let watch: () -> Void
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         HStack(spacing: 8) {
             if described.machine.request?.writer != .chat { ProgressView().controlSize(.small) }
             Text(described.progress).foregroundStyle(.secondary)
@@ -101,7 +101,7 @@ struct WidgetProgressSteps: View {
     @Environment(\.fixedDate) private var fixedDate
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         if case let .writing(request, refusal) = described.machine.mode {
             VStack(alignment: .leading, spacing: 10) {
                 if let refusal {
@@ -161,7 +161,7 @@ struct WidgetReply: View {
     let reply: String
     let described: DescribedWidgets
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: "text.bubble").foregroundStyle(.tint).frame(width: 16)
             VStack(alignment: .leading, spacing: 3) {
@@ -185,7 +185,7 @@ struct WidgetFileBeingWritten: View {
 
     let described: DescribedWidgets
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Text(described.draft.newestLines)
             .font(.system(size: 10.5, design: .monospaced)).foregroundStyle(.secondary)
             .lineLimit(Self.lines, reservesSpace: true)
@@ -205,7 +205,7 @@ private struct ChatExchange: View {
         NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0)
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         step(1, isCorrecting ? "What’s wrong is on your clipboard. Paste it into the same chat." : "The request is on your clipboard. Paste it into a chat app.") {
             ForEach(Self.apps, id: \.self) { app in
                 Button("Open \(app.deletingPathExtension().lastPathComponent)") { NSWorkspace.shared.open(app) }

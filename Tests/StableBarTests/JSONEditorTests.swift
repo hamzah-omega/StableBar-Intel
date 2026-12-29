@@ -331,7 +331,7 @@ private struct ShownEditor: View {
     @State private var text = "{\"a\": 1}"
     @State private var controller = JSONEditorController()
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         if shown.value { JSONEditor(text: $text, controller: controller) }
     } }
 }

@@ -274,7 +274,7 @@ struct PropertySourceView: View {
     let property: PropertySources
     @State private var error: String?
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(alignment: .leading, spacing: 12) {
             Text(title).font(.headline)
             Text(property.scope).font(.callout).foregroundStyle(.secondary)

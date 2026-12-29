@@ -20,7 +20,7 @@ struct ThemeCard: View {
     @State private var hovering = false
     @State private var confirmingDelete = false
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         Group {
             if isStore {
                 card
@@ -119,7 +119,7 @@ struct ThemeSampleBar: View {
         workspace = try? look.workspaceDefaults.merging(nil)
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         row
             .background(background, in: RoundedRectangle(cornerRadius: barStyle.cornerRadius ?? 0))
             .overlay { BarBorder(style: barStyle) }
@@ -295,7 +295,7 @@ private struct ThemeSampleTile: ViewModifier {
     let style: WidgetStyle
     var verticalPadding = true
 
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         let appearance = WidgetAppearance(style, defaults: WidgetStyle())
         content
             .font(appearance.font)

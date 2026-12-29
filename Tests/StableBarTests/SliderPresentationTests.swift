@@ -112,7 +112,7 @@ func filledSlidersDeliverContinuouslyOnlyWhenRequested(continuous: Bool) async t
     struct Control: View {
         let state: SliderInteraction
         let continuous: Bool
-        var body: some View { WithPerceptionTracking {
+        var body: some View { Tracked {
             FilledSlider(title: "Volume", value: state.value, minimum: 0, maximum: 1, step: 0.1, endStop: nil, icon: nil,
                          height: 20, drawsTrack: true, appearance: WidgetAppearance(WidgetStyle(), defaults: WidgetStyle()),
                          continuous: continuous) {

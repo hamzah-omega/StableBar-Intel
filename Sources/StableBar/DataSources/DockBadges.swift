@@ -152,7 +152,7 @@ struct DockBadge: View {
     /// The icon's height, 14 points by default.
     let iconHeight: CGFloat
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let scale = iconHeight / 14
         Group {
             if let text = style.text(for: label) {

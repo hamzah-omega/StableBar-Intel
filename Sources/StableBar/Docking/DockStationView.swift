@@ -22,7 +22,7 @@ struct DockStationView: View {
 
     private var station: DockStation { .shared }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let metrics = DockStationMetrics(barHeight: barHeight, cornerRadius: appearance.cornerRadius)
         let hovered = station.hovered == widget.id
         // A window whose app the station already docks has nowhere to go here.
@@ -136,7 +136,7 @@ private struct DockStationTile: View {
     private var docked: DockedApps { .shared }
     private var entry: String { DockedApps.entryID(station: station.id, app: settings.app) }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let starting = docked.isRevealing(entry)
         // While it's starting, a click tucks it as it does once it's out.
         let tucksOnClick = docked.isRevealed(entry)
@@ -150,6 +150,8 @@ private struct DockStationTile: View {
         let badges = store.configuration?.dockedAppBadges(on: screenKind)
         let badge = badges == nil ? nil : DockedApps.bundleID(settings).flatMap { store.workspaceStore.dockBadges.label(for: $0) }
         let icon = DockedApps.icon(settings)
+        let place = out ? "Out" : starting ? "Coming out" : open ? "Tucked away" : "Not open"
+        let state = badge.map { "\(place), Badge \($0)" } ?? place
         Button {
             if store.barEditing.allowsWidgetActions { docked.toggle(entry, anchor: anchor) }
         } label: {
@@ -232,8 +234,7 @@ private struct DockStationTile: View {
             WidgetContextMenu(widget: station, store: store, display: display, dividerAbove: store.barEditing.allowsWidgetActions)
         }
         .accessibilityLabel(name)
-        .accessibilityValue([out ? "Out" : starting ? "Coming out" : open ? "Tucked away" : "Not open", badge.map { "Badge \($0)" }].compactMap(\.self)
-            .joined(separator: ", "))
+        .accessibilityValue(state)
         .accessibilityHint(tucksOnClick ? "Tucks the window away" : "Slides the window out")
         .accessibilityAction(named: "Undock \(name)") {
             if store.barEditing.allowsWidgetActions { DockStation.shared.undock(settings.app, from: station.id) }
@@ -299,7 +300,7 @@ private struct DockStationTilePull: ViewModifier {
     let translation: CGSize?
     let pull: Double
 
-    func body(content: Content) -> some View { WithPerceptionTracking {
+    func body(content: Content) -> some View { Tracked {
         let translation = translation ?? .zero
         let distance = hypot(translation.width, translation.height)
         let across = distance > 0 ? abs(translation.width) / distance : 0
@@ -326,7 +327,7 @@ private struct DockStationTileStyle: ButtonStyle {
     let reduceMotion: Bool
     let measuring: Bool
 
-    func makeBody(configuration: ButtonStyleConfiguration) -> some View { WithPerceptionTracking {
+    func makeBody(configuration: ButtonStyleConfiguration) -> some View { Tracked {
         let pressed = configuration.isPressed
         let shape = RoundedRectangle(cornerRadius: metrics.tileRadius, style: .continuous)
         let fill: Color = if out {

@@ -9,7 +9,7 @@ struct AutopilotSettings: View {
     private var autopilot: Autopilot { Autopilot.shared }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let fields = StyleFields(store: store, path: "autopilot",
                                  values: (try? store.effectiveDocument["autopilot"]?.decoded([String: ConfigurationValue].self)) ?? [:],
                                  set: { editor.change(ConfigurationEdit(action: .autopilot, properties: $0)) },

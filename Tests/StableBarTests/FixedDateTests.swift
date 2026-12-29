@@ -69,7 +69,7 @@ private struct FixedVersionProbe: View {
     let report: @MainActor (AppVersion?) -> Void
     @Environment(\.fixedVersion) private var fixedVersion
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let _ = report(fixedVersion)
         Color.clear
     } }

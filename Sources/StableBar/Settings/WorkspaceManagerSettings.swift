@@ -95,7 +95,7 @@ struct WorkspaceManagerSettings: View {
         [Supported managers](https://github.com/stablebox/StableBar/blob/main/docs/widgets.md#workspace-managers)
         """)) ?? AttributedString("Only window managers found on this Mac are listed.")
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let source = editor.store.configuration?.workspaceSource ?? .aerospace
         let sections = WorkspaceManagerOption.sections(found: finder.scan.found, configured: source)
         let selected = sections.joined().first { $0.source == source } ?? .spaces

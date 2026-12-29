@@ -24,7 +24,7 @@ struct ProgressRule: View {
         return abs(next - current) >= threshold
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let clamped = progressFraction(value)
         let clampedTarget = target.map(progressFraction)
         Group {
@@ -61,7 +61,7 @@ struct ProgressRing: View {
     @Environment(\.fixedDate) private var fixedDate
     @Environment(\.offscreenSnapshot) private var offscreen
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         // A step of 0.1% stays under a point along rings up to about a hundred points across.
         let fraction = quantizedProgress(value, step: 0.001)
         let arc = 1 - gap / 360
@@ -107,7 +107,7 @@ private struct ProgressRuleFillLayer: NSViewRepresentable {
 
     func updateNSView(_ view: ProgressRuleFillNSView, context: Context) {
         view.update(value: value, target: target, animation: animation,
-                    color: color.resolve(in: context.environment), cornerRadius: cornerRadius,
+                    color: color.resolved(in: context.environment), cornerRadius: cornerRadius,
                     layoutDirection: context.environment.layoutDirection)
     }
 }
@@ -127,7 +127,7 @@ final class ProgressRuleFillNSView: NSView {
     private var latestValue = 0.0
     private var latestTarget: Double?
     private var latestAnimation = WidgetAnimation()
-    private var latestColor: Color.Resolved?
+    private var latestColor: ResolvedColor?
     private var latestCornerRadius = 0.0
     private var layoutDirection: LayoutDirection = .leftToRight
     private var targetRun: TargetRun?
@@ -188,7 +188,7 @@ final class ProgressRuleFillNSView: NSView {
         syncLayout()
     }
 
-    func update(value: Double, target: Double?, animation: WidgetAnimation, color: Color.Resolved,
+    func update(value: Double, target: Double?, animation: WidgetAnimation, color: ResolvedColor,
                 cornerRadius: Double, layoutDirection: LayoutDirection) {
         latestValue = value
         latestTarget = target
@@ -369,7 +369,7 @@ private struct ProgressRingArcLayer: NSViewRepresentable {
 
     func updateNSView(_ view: ProgressRingArcNSView, context: Context) {
         view.update(fraction: fraction, arc: arc, startDegrees: startDegrees, lineWidth: lineWidth,
-                    animation: animation, color: color.resolve(in: context.environment))
+                    animation: animation, color: color.resolved(in: context.environment))
     }
 }
 
@@ -381,7 +381,7 @@ final class ProgressRingArcNSView: NSView {
     private var arc = 1.0
     private var startDegrees = -90.0
     private var lineWidth = 2.0
-    private var lastColor: Color.Resolved?
+    private var lastColor: ResolvedColor?
     private var lastBounds: CGRect = .zero
 
     override var isFlipped: Bool { true }
@@ -437,7 +437,7 @@ final class ProgressRingArcNSView: NSView {
     }
 
     func update(fraction: Double, arc: Double, startDegrees: Double, lineWidth: Double,
-                animation: WidgetAnimation, color: Color.Resolved) {
+                animation: WidgetAnimation, color: ResolvedColor) {
         ensureLayerAttached()
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -528,7 +528,7 @@ struct ProgressSegments: View {
     let spacing: Double
     let cornerRadius: Double
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         let lit = litSegments(value, of: count)
         HStack(spacing: spacing) {
             ForEach(0..<count, id: \.self) { index in

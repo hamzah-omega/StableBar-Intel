@@ -27,7 +27,7 @@ struct ProfilesView: View {
         return listed.first { $0.name == editor.selectedProfileName } ?? listed.first
     }
 
-    var body: some View { WithPerceptionTracking {
+    var body: some View { Tracked {
         VStack(spacing: 0) {
             SettingsPageHeader(CustomizationSection.profiles.rawValue)
             Divider()
@@ -49,7 +49,7 @@ struct ProfilesView: View {
             if url.absoluteString == "settings:screens" { editor.showSetting(.screenSetups) } else { editingJSON = true }
             return .handled
         })
-        .sheet(isPresented: $editingJSON) {
+        .sheet(isPresented: $editingJSON) { Tracked {
             if let selected {
                 let json = try? String(decoding: configurationData(selected.configuration), as: UTF8.self)
                 JSONSheet(title: "\(selected.name) as JSON", text: json ?? "{}", apply: {
@@ -57,7 +57,7 @@ struct ProfilesView: View {
                     return editor.error
                 }, close: { editingJSON = false })
             }
-        }
+        } }
         .confirmationDialog(deleting.map { editor.profileRemoval($0) == .removeChanges ? "Remove your changes to \($0)?" : "Delete the \($0) profile?" } ?? "",
                             isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { name in
             Button(editor.profileRemoval(name) == .removeChanges ? "Remove changes" : "Delete profile", role: .destructive) {
@@ -130,7 +130,7 @@ struct ProfilesView: View {
             }
             Divider()
             Button("New profile", systemImage: "plus") { naming = true }
-                .popover(isPresented: $naming, arrowEdge: .top) { newProfile }
+                .popover(isPresented: $naming, arrowEdge: .top) { Tracked { newProfile } }
                 .padding(8)
         }
     }
