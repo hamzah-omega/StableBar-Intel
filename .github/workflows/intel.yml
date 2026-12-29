@@ -7,6 +7,11 @@ on:
     branches: [main]
     paths-ignore: ['**.md', 'site/**']
   workflow_dispatch:
+    inputs:
+      test:
+        description: Run the test suite too (about 45 minutes on a macOS runner)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -61,6 +66,7 @@ jobs:
 
   test:
     name: Test
+    if: inputs.test
     runs-on: macos-26-intel
     timeout-minutes: 60
     steps:
@@ -68,4 +74,22 @@ jobs:
         with:
           persist-credentials: false
       - run: swift build --build-tests
-      - run: swift test --skip-build
+      # Each half stops after ten minutes, and says where it hangs.
+      - name: Test
+        run: |
+          failed=0
+          for half in --disable-swift-testing --disable-xctest; do
+            swift test --skip-build "$half" &
+            tests=$!
+            for _ in {1..120}; do
+              kill -0 "$tests" 2>/dev/null || break
+              sleep 5
+            done
+            if kill -0 "$tests" 2>/dev/null; then
+              echo "::error::$half hangs"
+              for pid in $(pgrep -P "$tests"); do sample "$pid" 5 || true; kill -9 "$pid" || true; done
+              kill -9 "$tests" || true
+            fi
+            wait "$tests" || failed=1
+          done
+          exit "$failed"

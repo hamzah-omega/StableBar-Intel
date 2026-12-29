@@ -1,0 +1,32 @@
+name: Release
+
+# Publishes the DMG that a run of the Intel workflow built, without building it again.
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: ID of the Intel run
+        required: true
+      tag:
+        description: Release tag, such as v0.25.0-intel
+        required: true
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN: ${{ inputs.run }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - run: |
+          gh run download "$RUN" --name StableBar-Intel --dir dist
+          commit=$(gh run view "$RUN" --json headSha --jq .headSha)
+          gh release create "$TAG" --target "$commit" --title "StableBar $TAG" \
+            --notes "Build tidak resmi untuk Mac Intel, macOS 14 atau lebih baru. Cara pasang ada di INTEL.md." dist/*
