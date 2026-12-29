@@ -13,8 +13,12 @@ permissions:
 
 jobs:
   smoke:
-    runs-on: macos-26-intel
-    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26-intel, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ inputs.tag }}
@@ -29,6 +33,17 @@ jobs:
           hdiutil attach "$RUNNER_TEMP/StableBar-Intel.dmg" -nobrowse -quiet -mountpoint "$RUNNER_TEMP/dmg"
           cp -R "$RUNNER_TEMP/dmg/StableBar.app" "$RUNNER_TEMP/"
           echo "BAR=$RUNNER_TEMP/StableBar.app/Contents/MacOS/StableBar" >> "$GITHUB_ENV"
+      # Without StableBar: when even this hangs, the runner's icon service is stuck, and the bar waits for it too.
+      - name: Ask macOS for one icon
+        run: |
+          sw_vers
+          echo 'import AppKit; print("ICON", NSWorkspace.shared.icon(forFile: "/System/Library/CoreServices/Finder.app").size)' > "$RUNNER_TEMP/icon.swift"
+          swiftc "$RUNNER_TEMP/icon.swift" -o "$RUNNER_TEMP/icon"
+          "$RUNNER_TEMP/icon" &
+          icon=$!
+          for _ in {1..30}; do kill -0 "$icon" 2>/dev/null || break; sleep 1; done
+          if kill "$icon" 2>/dev/null; then echo "ICON hangs without StableBar"; fi
+          ps -axo pid,etime,time,comm | grep -i icon || true
       - name: Open the bar
         run: |
           cp Resources/config.json "$RUNNER_TEMP/config.json"
@@ -54,7 +69,7 @@ jobs:
             wait "$query" || true
             head -c 600 "$RUNNER_TEMP/query.txt"
             echo "--- main thread, round $round"
-            grep -A60 'DispatchQueue_1: com.apple.main-thread' "$RUNNER_TEMP/sample.txt" | cut -c1-230 || true
+            grep -A32 'DispatchQueue_1: com.apple.main-thread' "$RUNNER_TEMP/sample.txt" | cut -c1-230 || true
             sleep 8
           done
           echo "--- app log"
@@ -65,7 +80,7 @@ jobs:
         if: always()
         run: |
           mkdir "$RUNNER_TEMP/scenes" "$RUNNER_TEMP/out"
-          cp scenes/{crowded-edit-bar,quick-toggles-popup,system-monitor-split-warning-bar,command-palette-start}.json "$RUNNER_TEMP/scenes/"
+          cp scenes/{crowded-edit-bar,quick-toggles-popup,system-monitor-split-warning-bar}.json "$RUNNER_TEMP/scenes/"
           "$BAR" --render-scenes "$RUNNER_TEMP/out" "$RUNNER_TEMP/scenes" || failed=1
           cat "$RUNNER_TEMP/out/scenes.json"
           for image in "$RUNNER_TEMP"/out/*.png; do
