@@ -1,0 +1,62 @@
+name: Smoke test
+
+# Runs a released DMG on an Intel Mac: whether the bar's windows open, and how scenes draw. The log holds the results.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: macos-26-intel
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install the release
+        run: |
+          uname -m
+          gh release download "$TAG" --pattern '*.dmg' --dir "$RUNNER_TEMP"
+          hdiutil attach "$RUNNER_TEMP/StableBar-Intel.dmg" -nobrowse -quiet -mountpoint "$RUNNER_TEMP/dmg"
+          cp -R "$RUNNER_TEMP/dmg/StableBar.app" "$RUNNER_TEMP/"
+          echo "BAR=$RUNNER_TEMP/StableBar.app/Contents/MacOS/StableBar" >> "$GITHUB_ENV"
+      - name: Open the bar
+        run: |
+          cp Resources/config.json "$RUNNER_TEMP/config.json"
+          "$BAR" --config "$RUNNER_TEMP/config.json" > "$RUNNER_TEMP/app.log" 2>&1 &
+          pid=$!
+          sleep 15
+          cat > "$RUNNER_TEMP/windows.swift" <<'SWIFT'
+          import CoreGraphics
+          let pid = Int(CommandLine.arguments[1])!
+          let all = CGWindowListCopyWindowInfo(.optionAll, kCGNullWindowID) as! [[String: Any]]
+          for window in all where window["kCGWindowOwnerPID"] as? Int == pid {
+              print("WINDOW", window["kCGWindowIsOnscreen"] ?? 0, window["kCGWindowLayer"] ?? "", window["kCGWindowBounds"] ?? "")
+          }
+          SWIFT
+          swift "$RUNNER_TEMP/windows.swift" "$pid" | tr '\n' ' ' | sed 's/WINDOW/\nWINDOW/g'
+          echo
+          "$BAR" --config "$RUNNER_TEMP/config.json" --query | head -c 6000 || true
+          echo "--- app log"
+          cat "$RUNNER_TEMP/app.log"
+          kill -0 "$pid"
+          kill "$pid"
+      - name: Draw scenes
+        if: always()
+        run: |
+          mkdir "$RUNNER_TEMP/scenes" "$RUNNER_TEMP/out"
+          cp scenes/{crowded-edit-bar,quick-toggles-popup,system-monitor-split-warning-bar,command-palette-start}.json "$RUNNER_TEMP/scenes/"
+          "$BAR" --render-scenes "$RUNNER_TEMP/out" "$RUNNER_TEMP/scenes"
+          for image in "$RUNNER_TEMP"/out/*.png; do
+            sips -Z 1400 "$image" > /dev/null
+            echo "IMAGE $(basename "$image") $(base64 -i "$image" | tr -d '\n')"
+          done
