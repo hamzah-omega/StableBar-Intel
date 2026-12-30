@@ -57,7 +57,7 @@ jobs:
           for log in native-a native-b ventura-a ventura-b; do echo "=== $log"; grep -v UNTRACKED $log.log | tail -15 | cut -c1-400; done
           ls out/native | wc -l; ls out/ventura | wc -l
           echo "=== UNTRACKED"
-          cat ventura-*.log | grep UNTRACKED | sort | uniq -c | sort -rn | head -120 | cut -c1-500
+          cat ventura-*.log | grep UNTRACKED | sort | uniq -c | sort -rn | head -150 | xcrun swift-demangle -compact | cut -c1-900
       - name: Compare
         run: |
           python3 -m venv venv && venv/bin/pip -q install pillow
