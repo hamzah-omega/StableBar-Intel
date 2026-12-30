@@ -92,7 +92,7 @@ enum QuickTile: String, CaseIterable, Decodable, Sendable {
         case .wifi: "wifi"
         case .bluetooth: "dot.radiowaves.left.and.right"
         case .network: "network"
-        case .keepAwake: "cup.and.heat.waves.fill"
+        case .keepAwake: symbolName("cup.and.heat.waves.fill")
         case .brightness: "sun.max.fill"
         case .darkMode: "circle.lefthalf.filled"
         case .nightShift: "moon.stars.fill"

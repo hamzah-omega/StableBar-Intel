@@ -65,7 +65,7 @@ struct WidgetSampleContent: View {
     /// The sample Settings draws a widget of a built-in `provider` with.
     static func sample(provider: String?) -> ScriptOutput? {
         switch provider {
-        case "battery": ScriptOutput(text: "82%", icon: "battery.75percent", value: 0.82, fields: ["state": "battery", "percent": "82"], values: ["percent": 0.82])
+        case "battery": ScriptOutput(text: "82%", icon: symbolName("battery.75percent"), value: 0.82, fields: ["state": "battery", "percent": "82"], values: ["percent": 0.82])
         case "audio": ScriptOutput(text: "45%", icon: "speaker.wave.2", value: 0.45)
         case "inputSource": ScriptOutput(text: "FR", icon: "keyboard")
         case "privacy": ScriptOutput(text: "", fields: ["microphone": "true"])

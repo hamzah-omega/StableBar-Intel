@@ -83,7 +83,7 @@ private struct TileKeyboardHarness: View {
 
     var body: some View { Tracked {
         HStack {
-            ForEach(0..<2) { index in
+            SwiftUI.ForEach(0..<2) { index in
                 SetupTile(selected: index == 0, focusChanged: { focused in
                     if focused { probe.focus = index }
                     else if probe.focus == index { probe.focus = nil }

@@ -21,7 +21,7 @@ enum MenuIcon: String {
     case quit = "power"
 
     var image: NSImage? {
-        guard let image = NSImage(systemSymbolName: rawValue, accessibilityDescription: nil) else { return nil }
+        guard let image = NSImage(systemSymbolName: symbolName(rawValue), accessibilityDescription: nil) else { return nil }
         guard self == .problem else { return image }
         // A menu draws a template image in its text colour; the warning keeps its own.
         let colored = image.withSymbolConfiguration(.init(paletteColors: [.systemOrange]))

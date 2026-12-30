@@ -18,7 +18,7 @@ struct ResolvedColor: Hashable, Sendable {
 }
 
 extension Color {
-    @MainActor func resolved(in environment: EnvironmentValues) -> ResolvedColor {
+    func resolved(in environment: EnvironmentValues) -> ResolvedColor {
         if #available(macOS 14, *), !Fallbacks.forced {
             let color = resolve(in: environment)
             return ResolvedColor(red: Double(color.red), green: Double(color.green), blue: Double(color.blue), opacity: Double(color.opacity))
@@ -26,7 +26,7 @@ extension Color {
         let dark = environment.colorScheme == .dark, contrast = environment.colorSchemeContrast == .increased
         let name: NSAppearance.Name = contrast ? (dark ? .accessibilityHighContrastDarkAqua : .accessibilityHighContrastAqua) : (dark ? .darkAqua : .aqua)
         var color: NSColor?
-        (NSAppearance(named: name) ?? NSApp.effectiveAppearance).performAsCurrentDrawingAppearance {
+        (NSAppearance(named: name) ?? .currentDrawing()).performAsCurrentDrawingAppearance {
             color = NSColor(self).usingColorSpace(.extendedSRGB)
         }
         guard let color else { return ResolvedColor(red: 0, green: 0, blue: 0, opacity: 0) }

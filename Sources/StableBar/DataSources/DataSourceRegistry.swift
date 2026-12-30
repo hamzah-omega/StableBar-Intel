@@ -58,7 +58,7 @@ extension SourcePermission {
                                             symbol: "calendar", privacyPane: "Privacy_Calendars")
     static let accessibility = SourcePermission(title: "Accessibility",
                                                 detail: "App menus and the Apple menu read the frontmost app's menus and open them. Control Center and Menu bar items open items in the macOS menu bar. Workspaces switches macOS desktops and reads Dock badges.",
-                                                symbol: "accessibility", privacyPane: "Privacy_Accessibility")
+                                                symbol: symbolName("accessibility"), privacyPane: "Privacy_Accessibility")
     static let screenRecording = SourcePermission(title: "Screen Recording",
                                                   detail: "Menu bar items shown as in the menu bar are copied from it, and Workspaces previews copy the windows of the workspace under the pointer. StableBar records nothing else.",
                                                   symbol: "rectangle.dashed.badge.record", privacyPane: "Privacy_ScreenCapture")
@@ -193,7 +193,7 @@ extension DataSourceType {
         }
     }
 
-    static let battery = DataSourceType(name: "battery", isNative: true, symbol: "battery.100percent", settings: [],
+    static let battery = DataSourceType(name: "battery", isNative: true, symbol: symbolName("battery.100percent"), settings: [],
                                         continuous: true, events: [.powerSourceChange]) { _, _ in
         PushSource(monitor: PowerMonitor())
     }

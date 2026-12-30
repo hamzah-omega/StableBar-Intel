@@ -25,7 +25,7 @@ results.sort(key=lambda r: -r[0])
 print("COMPARED", len(list(native.glob("*.png"))), "DIFFERENT", len(results))
 for share, name, _, _ in results:
     print(f"DIFF {share:.5f} {name}")
-for share, name, a, b in results[:30]:
+for share, name, a, b in results[:12]:
     if share < 0.0005:
         break
     both = Image.new("RGB", (max(a.width, b.width), a.height + b.height + 8), "red")

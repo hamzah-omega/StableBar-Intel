@@ -21,7 +21,7 @@ extension WidgetContent {
     var symbol: String {
         switch self {
         case .spacer: "arrow.left.and.right"
-        case let .provider(name): DataSourceRegistry.builtIn[name]?.symbol ?? "gauge.with.dots.needle.33percent"
+        case let .provider(name): DataSourceRegistry.builtIn[name]?.symbol ?? symbolName("gauge.with.dots.needle.33percent")
         case .workspaces: "rectangle.3.group"
         case .activeApp: "macwindow"
         case .appMenu: "menubar.rectangle"

@@ -116,7 +116,7 @@ enum SceneRenderer {
         store.appWatcher.activeApp = SampleApp(bundleIdentifier: scene.activeApp ?? "com.apple.finder")
         if let items = scene.menuBarItems {
             store.appMenu.showSampleMenuBarItems(items.map { item in
-                let image = NSImage(systemSymbolName: item.symbol, accessibilityDescription: nil)
+                let image = NSImage(systemSymbolName: symbolName(item.symbol), accessibilityDescription: nil)
                     ?? NSImage(systemSymbolName: "menubar.rectangle", accessibilityDescription: nil)!
                 image.isTemplate = true
                 return MenuBarItem(entry: AppMenuEntry(title: item.title, element: AXUIElementCreateSystemWide(), isEnabled: true,

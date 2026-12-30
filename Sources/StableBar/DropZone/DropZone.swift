@@ -1177,7 +1177,7 @@ struct DropZoneOverlayContent: View {
         switch target {
         case .builtIn(.shelf): ("tray.and.arrow.down", "Shelf")
         case .builtIn(.copy): ("doc.on.clipboard", payload.files.isEmpty ? "Copy Text" : "Copy Path")
-        case .builtIn(.image): ("photo.badge.arrow.down", "Save \(image.format.displayName)")
+        case .builtIn(.image): (symbolName("photo.badge.arrow.down"), "Save \(image.format.displayName)")
         case .builtIn(.share): ("square.and.arrow.up", "Share…")
         case .builtIn(.airDrop): ("dot.radiowaves.up.forward", "AirDrop")
         case .builtIn(.removeBackground): ("wand.and.stars", "Remove BG")

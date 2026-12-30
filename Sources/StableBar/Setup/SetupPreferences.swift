@@ -153,7 +153,7 @@ struct SetupPreferences: Equatable, Codable, Sendable {
             case .minimal: "minus"
             case .developer: "chevron.left.forwardslash.chevron.right"
             case .workday: "calendar"
-            case .dashboard: "gauge.with.dots.needle.67percent"
+            case .dashboard: symbolName("gauge.with.dots.needle.67percent")
             }
         }
 

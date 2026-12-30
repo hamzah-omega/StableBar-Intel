@@ -231,7 +231,7 @@ struct GeneralSettingsView: View {
             permissions.removeAll { $0.privacyPane == SourcePermission.accessibility.privacyPane }
             permissions.append(SourcePermission(title: "Accessibility",
                 detail: "StableBar needs access to move windows and notifications, show app menus, and delay the native menu bar.",
-                symbol: "accessibility", privacyPane: "Privacy_Accessibility"))
+                symbol: symbolName("accessibility"), privacyPane: "Privacy_Accessibility"))
         }
         return permissions
     }

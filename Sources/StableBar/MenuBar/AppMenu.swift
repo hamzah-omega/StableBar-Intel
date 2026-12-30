@@ -205,7 +205,7 @@ final class AppMenu: NSObject {
         if let identifier { return appMenuIcon(identifier: identifier) }
         guard let submenu else { return nil }
         let action = children(of: submenu).prefix(2).lazy.compactMap { self.attribute(kAXIdentifierAttribute, of: $0) as? String }.first
-        return action.flatMap { windowSubmenuSymbols[$0] }.map { NSImage(systemSymbolName: $0, accessibilityDescription: nil)! }
+        return action.flatMap { windowSubmenuSymbols[$0] }.map { NSImage(systemSymbolName: symbolName($0), accessibilityDescription: nil)! }
     }
 
     private func submenu(of element: AXUIElement) -> AXUIElement? {
@@ -835,7 +835,7 @@ let windowSubmenuSymbols = ["_zoomLeft:": "inset.filled.trailinghalf.arrowtriang
 /// The icon macOS 27 shows beside a menu item with the Accessibility identifier `identifier`, or `nil` when it shows none.
 @MainActor func appMenuIcon(identifier: String) -> NSImage? {
     if let symbol = systemMenuSymbols[identifier] {
-        return NSImage(systemSymbolName: symbol, accessibilityDescription: nil) ?? PrivateAPI.privateSymbol(symbol)
+        return NSImage(systemSymbolName: symbolName(symbol), accessibilityDescription: nil) ?? PrivateAPI.privateSymbol(symbol)
     }
     return shownMenuActions.contains(identifier) ? NSMenuItem(title: "", action: NSSelectorFromString(identifier), keyEquivalent: "").image : nil
 }
@@ -866,7 +866,7 @@ private func macSymbol() -> String? {
 func menuBarIcon(identifier: String?, app: NSRunningApplication) -> NSImage {
     let key = identifier ?? app.bundleIdentifier ?? ""
     if key == "com.apple.menuextra.bluetooth" { return bluetoothGlyph() }
-    if let symbol = menuBarSymbols[key].flatMap({ NSImage(systemSymbolName: $0, accessibilityDescription: nil) }) { return symbol }
+    if let symbol = menuBarSymbols[key].flatMap({ NSImage(systemSymbolName: symbolName($0), accessibilityDescription: nil) }) { return symbol }
     guard let bundle = iconBundle(containing: app.bundleURL) else {
         return NSImage(systemSymbolName: "menubar.rectangle", accessibilityDescription: nil)!
     }

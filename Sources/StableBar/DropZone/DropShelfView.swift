@@ -1114,7 +1114,7 @@ struct DropShelfView: View {
                                                                 quality: zone.configuration.image.quality, scale: 0.5, into: folder)
                     }
                 }
-            } label: { Label("Convert & Resize", systemImage: "photo.badge.arrow.down") }
+            } label: { Label("Convert & Resize", systemImage: symbolName("photo.badge.arrow.down")) }
 
             Button {
                 runner.run(itemID: item.id, status: "Stripping metadata…") {
@@ -1431,13 +1431,13 @@ struct DropShelfView: View {
                     try await DropShelfActionRunner.collectPerFile(
                         files,
                         toastTitle: { "Optimized \($0) image\($0 == 1 ? "" : "s")" },
-                        toastSymbol: "photo.badge.arrow.down"
+                        toastSymbol: symbolName("photo.badge.arrow.down")
                     ) { url in
                         try await DropShelfActions.convertImage(file: url, format: settings.format,
                                                                 quality: settings.quality, maxSize: settings.maxSize, into: folder)
                     }
                 }
-            } label: { Label("Optimize \(imageURLs.count) Images (\(zone.configuration.image.format.displayName))", systemImage: "photo.badge.arrow.down") }
+            } label: { Label("Optimize \(imageURLs.count) Images (\(zone.configuration.image.format.displayName))", systemImage: symbolName("photo.badge.arrow.down")) }
         }
 
         let scripts = customScripts(matching: items)

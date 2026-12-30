@@ -108,7 +108,7 @@ import Testing
 @Test @MainActor func rollingTextNSViewAnimatesOnlyChangedDigitsInDirection() throws {
     let view = RollingTextNSView(frame: NSRect(x: 0, y: 0, width: 60, height: 18))
     let spec = RollingFontSpec(name: "system", size: 13, weight: "regular", monospacedDigits: true)
-    let color = Color.white.resolve(in: EnvironmentValues())
+    let color = Color.white.resolved(in: EnvironmentValues())
     let animation = WidgetAnimation(curve: .smooth, duration: 0.35)
 
     view.configure(text: "24%", fontSpec: spec, color: color, alignment: .trailing,
@@ -162,7 +162,7 @@ import Testing
 
 @Test @MainActor func rollingTextRendersRightSideUpAndCachesGlyphs() throws {
     let spec = RollingFontSpec(name: "system", size: 16, weight: "bold", monospacedDigits: true)
-    let color = Color.white.resolve(in: EnvironmentValues())
+    let color = Color.white.resolved(in: EnvironmentValues())
 
     // Repeated lookups hit the cache and return the same CGImage.
     let first = try #require(RollingGlyphCache.shared.glyph(for: "7", fontSpec: spec, color: color, scale: 2))
@@ -249,7 +249,7 @@ import Testing
 @Test @MainActor func rollingTextTruncatesWhenNarrowerThanContent() throws {
     let view = RollingTextNSView(frame: NSRect(x: 0, y: 0, width: 32, height: 18))
     let spec = RollingFontSpec(name: "system", size: 13, weight: "regular", monospacedDigits: false)
-    let color = Color.white.resolve(in: EnvironmentValues())
+    let color = Color.white.resolved(in: EnvironmentValues())
 
     view.configure(text: "A very long meeting title", fontSpec: spec, color: color, alignment: .leading,
                    transition: .numeric, animation: WidgetAnimation(), scale: 2)
@@ -272,7 +272,7 @@ import Testing
 @Test @MainActor func trailingAlignedGrowthKeepsSuffixAnchored() throws {
     let view = RollingTextNSView(frame: NSRect(x: 0, y: 0, width: 22, height: 18))
     let spec = RollingFontSpec(name: "system", size: 13, weight: "regular", monospacedDigits: true)
-    let color = Color.white.resolve(in: EnvironmentValues())
+    let color = Color.white.resolved(in: EnvironmentValues())
     let animation = WidgetAnimation(curve: .smooth, duration: 0.35)
 
     view.configure(text: "9%", fontSpec: spec, color: color, alignment: .trailing,
@@ -299,8 +299,8 @@ import Testing
     lightEnv.colorScheme = .light
     var darkEnv = EnvironmentValues()
     darkEnv.colorScheme = .dark
-    #expect(adaptive.resolve(in: lightEnv) != adaptive.resolve(in: darkEnv))
-    #expect(Color.primary.resolve(in: lightEnv) != Color.primary.resolve(in: darkEnv))
+    #expect(adaptive.resolved(in: lightEnv) != adaptive.resolved(in: darkEnv))
+    #expect(Color.primary.resolved(in: lightEnv) != Color.primary.resolved(in: darkEnv))
 }
 
 @Test @MainActor func rollingTextMatchesSwiftUITextInkPlacementInWindow() async throws {
@@ -439,8 +439,8 @@ private final class LayoutCountingHostingView<Content: View>: NSHostingView<Cont
 @Test @MainActor func immediateRebuildClearsInFlightExitingLayers() throws {
     let view = RollingTextNSView(frame: NSRect(x: 0, y: 0, width: 60, height: 18))
     let spec = RollingFontSpec(name: "system", size: 13, weight: "regular", monospacedDigits: true)
-    let white = Color.white.resolve(in: EnvironmentValues())
-    let red = Color.red.resolve(in: EnvironmentValues())
+    let white = Color.white.resolved(in: EnvironmentValues())
+    let red = Color.red.resolved(in: EnvironmentValues())
     let animation = WidgetAnimation(curve: .smooth, duration: 0.35)
 
     view.configure(text: "24%", fontSpec: spec, color: white, alignment: .trailing,
@@ -462,7 +462,7 @@ private final class LayoutCountingHostingView<Content: View>: NSHostingView<Cont
 @Test @MainActor func zeroBoundsUpdateDoesNotAdvanceRenderedBaseline() throws {
     let view = RollingTextNSView(frame: NSRect(x: 0, y: 0, width: 40, height: 18))
     let spec = RollingFontSpec(name: "system", size: 13, weight: "regular", monospacedDigits: true)
-    let color = Color.white.resolve(in: EnvironmentValues())
+    let color = Color.white.resolved(in: EnvironmentValues())
     let animation = WidgetAnimation(curve: .smooth, duration: 0.35)
 
     view.configure(text: "12", fontSpec: spec, color: color, alignment: .trailing,
@@ -492,7 +492,7 @@ private final class LayoutCountingHostingView<Content: View>: NSHostingView<Cont
 @Test @MainActor func contextualShapingPreservesWholeShapedLinesAndLiteralRuns() {
     let view = RollingTextNSView(frame: NSRect(x: 0, y: 0, width: 120, height: 22))
     let spec = RollingFontSpec(name: "system", size: 13, weight: "regular", monospacedDigits: false)
-    let color = Color.white.resolve(in: EnvironmentValues())
+    let color = Color.white.resolved(in: EnvironmentValues())
     let animation = WidgetAnimation(curve: .smooth, duration: 0.35)
 
     // Arabic text (and RTL text mixed with digits) renders as a single shaped Core Text line.
@@ -515,7 +515,7 @@ private final class LayoutCountingHostingView<Content: View>: NSHostingView<Cont
     let view = RollingTextNSView(frame: NSRect(x: 0, y: 0, width: 60, height: 18))
     view.now = { clock }
     let spec = RollingFontSpec(name: "system", size: 13, weight: "regular", monospacedDigits: true)
-    let color = Color.white.resolve(in: EnvironmentValues())
+    let color = Color.white.resolved(in: EnvironmentValues())
     let animation = WidgetAnimation(curve: .smooth, duration: 0.35)
 
     view.configure(text: "24%", fontSpec: spec, color: color, alignment: .trailing,
@@ -610,7 +610,7 @@ private final class LayoutCountingHostingView<Content: View>: NSHostingView<Cont
     container.addSubview(view)
 
     let spec = RollingFontSpec(name: "system", size: 13, weight: "regular", monospacedDigits: true)
-    let color = Color.white.resolve(in: EnvironmentValues())
+    let color = Color.white.resolved(in: EnvironmentValues())
     let animation = WidgetAnimation(curve: .smooth, duration: 0.35)
 
     view.configure(text: "8%", fontSpec: spec, color: color, alignment: .trailing,
@@ -642,7 +642,7 @@ private final class LayoutCountingHostingView<Content: View>: NSHostingView<Cont
 @Test @MainActor func explicitFadeUsesConfiguredDurationAndCurve() throws {
     let view = RollingTextNSView(frame: NSRect(x: 0, y: 0, width: 60, height: 18))
     let spec = RollingFontSpec(name: "system", size: 13, weight: "regular", monospacedDigits: false)
-    let color = Color.white.resolve(in: EnvironmentValues())
+    let color = Color.white.resolved(in: EnvironmentValues())
     let linearOneSecond = WidgetAnimation(curve: .linear, duration: 1.0)
 
     view.configure(text: "Alpha", fontSpec: spec, color: color, alignment: .leading,

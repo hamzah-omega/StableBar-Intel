@@ -17,7 +17,7 @@ import Testing
 
 @Test func arrowKeysFollowTheColumns() {
     let places = StoreColumns.frames([400, 200, 300, 100, 100], in: 960)
-    func next(_ index: Int, _ key: KeyPress.Key) -> Int? { StoreColumns.neighbor(of: places[index], towards: key, among: places) }
+    func next(_ index: Int, _ key: StableBar.KeyPress.Key) -> Int? { StoreColumns.neighbor(of: places[index], towards: key, among: places) }
     #expect(next(0, .rightArrow) == 3)
     #expect(next(1, .downArrow) == 3)
     #expect(next(3, .upArrow) == 1)

@@ -779,7 +779,7 @@ func hoverLayoutsFitWhicheverSideDrawsSomething(name: String, action: String) th
     let blocks = try [##"{"type":"field","field":"title","style":{"maxWidth":180}}"##, #"{"type":"text","text":"42 minutes"}"#,
                       #"{"type":"text","text":"Standup"}"#].map { try decode(PopupBlock.self, $0) }
     let view = BarUnitSurface(style: WidgetStyle(paddingHorizontal: 8, spacing: 8), defaults: WidgetStyle(), spacing: 8) {
-        ForEach(blocks.indices, id: \.self) { index in
+        SwiftUI.ForEach(blocks.indices, id: \.self) { index in
             PopupBlockView(block: blocks[index], inheritedStyle: WidgetStyle(fontSize: 13.5), fields: ["title": "D"],
                            context: BlockContext(fillsWidth: false, open: { _ in }, runAction: { _, _ in }))
         }
@@ -830,7 +830,7 @@ private func redBox(_ drawing: Drawing) -> CGSize {
                               context: BlockContext(fillsWidth: true, open: { _ in }, runAction: { _, _ in }))
     func drawing(_ content: some View) throws -> Drawing { try draw(content.font(.system(size: 13)).frame(width: 300)) }
     let expected = HStack(spacing: 5) {
-        ForEach(["Left", "Right"], id: \.self) { Text($0).frame(maxWidth: .infinity, alignment: .leading) }
+        SwiftUI.ForEach(["Left", "Right"], id: \.self) { Text($0).frame(maxWidth: .infinity, alignment: .leading) }
     }
     #expect(try drawing(view).difference(from: drawing(expected)) <= tolerance)
 }

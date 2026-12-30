@@ -22,7 +22,7 @@ env:
 
 concurrency:
   group: intel
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   package:

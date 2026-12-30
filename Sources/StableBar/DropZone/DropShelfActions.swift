@@ -282,7 +282,7 @@ enum DropShelfActions {
         let item = ShelfItem(.file(output), badge: summary.badge, detail: summary.detail, sourceURL: file)
         return ShelfActionOutput(items: [item], ownedFiles: [output.standardizedFileURL],
                                  toastTitle: "Saved as \(format.displayName)", toastDetail: summary.detail,
-                                 toastSymbol: "photo.badge.arrow.down")
+                                 toastSymbol: symbolName("photo.badge.arrow.down"))
     }
 
     /// Rewrites an image in its original format (falling back to PNG) without EXIF, GPS, or camera metadata.

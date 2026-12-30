@@ -143,7 +143,7 @@ enum CustomizationSection: String, Identifiable {
         case .permissions: "hand.raised"
         case .configuration: "folder"
         case .packages: "bag"
-        case .labs: "flask"
+        case .labs: symbolName("flask")
         case .help: "questionmark.circle"
         case .support: "heart"
         }

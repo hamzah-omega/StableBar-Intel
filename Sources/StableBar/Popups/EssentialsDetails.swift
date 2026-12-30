@@ -69,7 +69,7 @@ struct EssentialsDetails: View {
                 if let health = fields["health"] { detail("Battery health", health == "service" ? "Service recommended" : "Normal") }
             }
             Divider().overlay(appearance.foreground.opacity(0.12))
-            open("Battery settings", "x-apple.systempreferences:com.apple.preference.battery", symbol: "battery.100percent")
+            open("Battery settings", "x-apple.systempreferences:com.apple.preference.battery", symbol: symbolName("battery.100percent"))
         }
     }
 
