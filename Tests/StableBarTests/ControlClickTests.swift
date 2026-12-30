@@ -15,7 +15,7 @@ func focusableControlsTakeClicks(control: String) async throws {
     let appearance = WidgetAppearance(WidgetStyle(), defaults: WidgetStyle())
     let view: AnyView = switch control {
     case "switch": AnyView(PhysicalSwitch(isOn: false, label: "Switch", appearance: appearance) { _ in probe.clicks += 1 })
-    case "checkbox": AnyView(PhysicalCheckbox(isOn: false, label: "Checkbox", appearance: appearance) { _ in probe.clicks += 1 })
+    case "checkbox": AnyView(PhysicalCheckbox(title: "Checkbox", isOn: false, appearance: appearance) { _ in probe.clicks += 1 })
     default: AnyView(SetupTile(selected: false, focusChanged: { _ in }) { probe.clicks += 1 } label: { Text("Tile").padding() })
     }
     let host = NSHostingView(rootView: view.frame(width: 100, height: 60))
