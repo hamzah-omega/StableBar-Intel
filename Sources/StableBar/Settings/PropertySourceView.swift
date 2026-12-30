@@ -269,12 +269,13 @@ extension BarStore {
 }
 
 struct PropertySourceView: View {
+    @BodyTracking private var tracked
     let store: BarStore
     let title: String
     let property: PropertySources
     @State private var error: String?
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading, spacing: 12) {
             Text(title).font(.headline)
             Text(property.scope).font(.callout).foregroundStyle(.secondary)

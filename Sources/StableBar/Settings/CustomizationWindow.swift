@@ -151,6 +151,7 @@ enum CustomizationSection: String, Identifiable {
 }
 
 struct SettingsView: View {
+    @BodyTracking private var tracked
     let store: BarStore
     @Perception.Bindable var editor: ConfigurationEditor
     @State var applicationMove: ApplicationMoveController? = ApplicationMoveController()
@@ -159,7 +160,7 @@ struct SettingsView: View {
     @State private var flagsMonitor: Any?
     @State private var highlightedResult = 0
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         GeometryReader { geometry in
             let compact = geometry.size.width < 900
             HStack(spacing: 0) {
@@ -332,6 +333,7 @@ struct SettingsView: View {
 }
 
 private struct SettingsNavigation: View {
+    @BodyTracking private var tracked
     @Perception.Bindable var editor: ConfigurationEditor
     let compact: Bool
     @Binding var highlightedResult: Int
@@ -339,7 +341,7 @@ private struct SettingsNavigation: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var searching: Bool
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         if compact {
             HStack {
                 Menu {
@@ -527,10 +529,11 @@ private struct SettingsNavigation: View {
 }
 
 private struct SettingsSearchResults: View {
+    @BodyTracking private var tracked
     let editor: ConfigurationEditor
     @Binding var highlightedResult: Int
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let results = editor.searchResults
         VStack(alignment: .leading, spacing: 0) {
             if results.isEmpty {
@@ -550,11 +553,12 @@ private struct SettingsSearchResults: View {
 }
 
 private struct SearchResultRow: View {
+    @BodyTracking private var tracked
     let result: SettingsSearchResult
     let highlighted: Bool
     let select: () -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button(action: select) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(result.title)
@@ -707,7 +711,7 @@ struct StyleFields {
                 number("Margin", "margin", default: 0, in: 0...40, hint: "Floats the bar in from the screen edges")
             }
             SettingRow(title: "Separate sides and top and bottom") {
-                Toggle("Separate sides and top and bottom", isOn: Binding(get: { apart }, set: { apart in
+                Toggle("Separate sides and top and bottom", isOn: Binding(reading: { apart }, set: { apart in
                     if apart {
                         set(["marginHorizontal": .number(margin), "marginVertical": .number(margin)])
                     } else {
@@ -750,7 +754,7 @@ struct StyleFields {
     func toggle(_ title: String, _ key: String, default fallback: Bool, hint: String? = nil) -> some View {
         row(title, key, hint: hint) { _ in
             let isOn = if case let .bool(value) = property(key).editingValue { value } else { fallback }
-            Toggle(title, isOn: Binding(get: { isOn }, set: { if $0 != isOn { set([key: .bool($0)]) } }).animation(.snappy(duration: 0.2)))
+            Toggle(title, isOn: Binding(reading: { isOn }, set: { if $0 != isOn { set([key: .bool($0)]) } }).animation(.snappy(duration: 0.2)))
                 .labelsHidden()
                 .toggleStyle(.switch)
                 .controlSize(.small)
@@ -762,7 +766,7 @@ struct StyleFields {
         row(title, key) { _ in
             NumberDraft(value: numberBinding(key, default: fallback, clampedTo: clamped ? range : nil)) { value in
                 HStack(spacing: 8) {
-                    Slider(value: Binding(get: { value.wrappedValue }, set: { value.wrappedValue = ($0 * 100).rounded() / 100 }),
+                    Slider(value: Binding(reading: { value.wrappedValue }, set: { value.wrappedValue = ($0 * 100).rounded() / 100 }),
                            in: range, step: 0.05)
                     .labelsHidden()
                     .controlSize(.small)
@@ -804,7 +808,7 @@ struct StyleFields {
 
     func stringBinding(_ key: String, default fallback: String) -> Binding<String> {
         let value = if case let .string(value) = property(key).editingValue { value } else { fallback }
-        return Binding(get: { value }, set: { if $0 != value { set([key: .string($0)]) } })
+        return Binding(reading: { value }, set: { if $0 != value { set([key: .string($0)]) } })
     }
 
     func numberBinding(_ key: String, default fallback: Double, clampedTo range: ClosedRange<Double>? = nil) -> Binding<Double> {
@@ -815,7 +819,7 @@ struct StyleFields {
                                clampedTo range: ClosedRange<Double>? = nil) -> Binding<Double> {
         let saved = if case let .number(number) = property.editingValue { number } else { fallback }
         let value = range.map { min(max(saved, $0.lowerBound), $0.upperBound) } ?? saved
-        return Binding(get: { value }, set: { if $0 != value { set([key: .number($0)]) } })
+        return Binding(reading: { value }, set: { if $0 != value { set([key: .number($0)]) } })
     }
 
     func row<Control: View>(_ title: String, _ key: String, scrub: Scrub? = nil, hint: String? = nil,
@@ -845,30 +849,32 @@ struct StyleFields {
 }
 
 struct OverrideRow<Control: View>: View {
+    @BodyTracking private var tracked
     let title: String
     let source: String?
     let reset: (() -> Void)?
     var sourceDetails: PropertySourceView? = nil
     @ViewBuilder let control: Control
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         SettingRow(title: title, property: sourceDetails?.property, source: source, reset: reset) { control }
     } }
 }
 
 struct TokenPicker: View {
+    @BodyTracking private var tracked
     let token: String?
     let color: HexColor
     let set: (ConfigurationValue) -> Void
 
     var selection: Binding<String> {
-        Binding(get: { token ?? "" }, set: {
+        Binding(reading: { token ?? "" }, set: {
             guard $0 != (token ?? "") else { return }
             set($0.isEmpty ? color.configurationValue : .string("@token.\($0)"))
         })
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Picker("Color", selection: selection) {
             ForEach(themeTokens, id: \.name) { Text($0.title).tag($0.name) }
             if let token, !themeTokens.contains(where: { $0.name == token }) { Text(token).tag(token) }
@@ -881,19 +887,20 @@ struct TokenPicker: View {
 }
 
 struct ColorWells: View {
+    @BodyTracking private var tracked
     let color: HexColor?
     let set: (ConfigurationValue) -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let shown = color ?? HexColor(0)
         Image(systemName: "sun.max").foregroundStyle(.secondary)
-        ColorPicker("Light", selection: Binding(get: { HexColor(shown.light).color }, set: {
+        ColorPicker("Light", selection: Binding(reading: { HexColor(shown.light).color }, set: {
             set(HexColor(light: rgba($0), dark: color?.dark ?? rgba($0)).configurationValue)
         }))
         .labelsHidden()
         .help("Color in the light appearance")
         Image(systemName: "moon").foregroundStyle(.secondary)
-        ColorPicker("Dark", selection: Binding(get: { HexColor(shown.dark).color }, set: {
+        ColorPicker("Dark", selection: Binding(reading: { HexColor(shown.dark).color }, set: {
             set(HexColor(light: color?.light ?? rgba($0), dark: rgba($0)).configurationValue)
         }))
         .labelsHidden()

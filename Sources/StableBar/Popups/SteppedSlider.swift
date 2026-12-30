@@ -35,6 +35,7 @@ struct SliderSteps: Equatable {
 /// so where the ticks would run together into a dotted line, the slider there is given no step: its binding rounds to
 /// the nearest step, and the arrow keys and VoiceOver still move it one step at a time.
 struct SteppedSlider<Label: View>: View {
+    @BodyTracking private var tracked
     @Binding var value: Double
     let range: ClosedRange<Double>
     let step: Double
@@ -61,10 +62,10 @@ struct SteppedSlider<Label: View>: View {
         return !steps.ticksFit(width: width - labelWidth)
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Group {
             if plain {
-                Slider(value: Binding(get: { value }, set: { value = steps.stepped($0) }), in: range) {
+                Slider(value: Binding(reading: { value }, set: { value = steps.stepped($0) }), in: range) {
                     measuredLabel
                 } onEditingChanged: { onEditingChanged($0) }
                 // Without a step, both would move it a twentieth of its range.

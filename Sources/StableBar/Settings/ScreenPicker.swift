@@ -35,12 +35,13 @@ extension ScreenKind {
 }
 
 struct ScreenBand: View {
+    @BodyTracking private var tracked
     let editor: ConfigurationEditor
     let kinds: [ScreenKind]
     let screen: ScreenKind
     private var store: BarStore { editor.store }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let title = Group {
             if kinds.count > 1 {
                 HStack(alignment: .bottom, spacing: 6) {
@@ -92,7 +93,7 @@ struct ScreenBand: View {
         return Menu {
             if kinds.count > 1 {
                 Section("Screens") {
-                    Picker("Screens", selection: Binding(get: { screen }, set: { editor.barScreen = $0 })) {
+                    Picker("Screens", selection: Binding(reading: { screen }, set: { editor.barScreen = $0 })) {
                         ForEach(kinds, id: \.self) { Text($0.screenTitle).tag($0) }
                     }
                     .pickerStyle(.inline).labelsHidden()
@@ -100,7 +101,7 @@ struct ScreenBand: View {
             }
             if let setup { Section("Screen setups") { setupItems(setup) } }
             Section("Profile") {
-                Picker("Profile", selection: Binding(get: { profile ?? "" }, set: {
+                Picker("Profile", selection: Binding(reading: { profile ?? "" }, set: {
                     if $0 != (profile ?? "") { $0.isEmpty ? editor.endProfileEditing() : editor.editBar(for: $0) }
                 })) {
                     Text("No profile").tag("")
@@ -123,12 +124,13 @@ struct ScreenBand: View {
         let name = { (setup: ScreenSetup) in setup.title + (setup == connected ? " (connected)" : "") }
         ForEach(store.configurationStore.screenSetupsToEdit(connected: displays), id: \.fileName) { option in
             Toggle("\(name(option)) · \(ownBars.contains(option) ? "own bar" : "shared bar")",
-                   isOn: Binding(get: { option == setup }, set: { _ in store.configurationStore.showScreenSetup(option) }))
+                   isOn: Binding(reading: { option == setup }, set: { _ in store.configurationStore.showScreenSetup(option) }))
         }
     }
 }
 
 struct ScreensSettings<Preview: View>: View {
+    @BodyTracking private var tracked
     let editor: ConfigurationEditor
     let kinds: [ScreenKind]
     let screen: ScreenKind
@@ -137,7 +139,7 @@ struct ScreensSettings<Preview: View>: View {
 
     private var configuration: ConfigurationStore { editor.store.configurationStore }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let displays = NSScreen.screens.map(BarDisplay.init)
         let connected = ScreenSetup(displays)
         let setups = configuration.screenSetupsToEdit(connected: displays)
@@ -192,7 +194,7 @@ struct ScreensSettings<Preview: View>: View {
             if editor.searchTarget == SettingsSearchResult.screenSetups.id { editor.searchTarget = nil }
         }
         .confirmationDialog("Use the shared bar for \(sharing?.title.lowercased() ?? "")?", isPresented: Binding(
-            get: { sharing != nil }, set: { if !$0 { sharing = nil } }), presenting: sharing) { setup in
+            reading: { sharing != nil }, set: { if !$0 { sharing = nil } }), presenting: sharing) { setup in
             Button("Use Shared Bar", role: .destructive) {
                 do {
                     try configuration.useSharedBar(for: setup)
@@ -237,13 +239,14 @@ struct ScreensSettings<Preview: View>: View {
 }
 
 private struct ScreenThumbnail: View {
+    @BodyTracking private var tracked
     let store: BarStore
     let kind: ScreenKind
     let selected: Bool
     let select: () -> Void
     @State private var hovering = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let size = switch kind {
         case .laptop: CGSize(width: 82, height: 52)
         case .monitor: CGSize(width: 96, height: 54)
@@ -311,7 +314,7 @@ private struct ScreenThumbnail: View {
     @ViewBuilder private var menu: some View {
         let setup = WidgetSetup(store: store)
         let split = store.configuration?.screenLayouts[kind.rawValue] != nil || store.configuration?.screenLooks[kind.rawValue] != nil
-        Toggle("Own layout and size for this screen", isOn: Binding(get: { split }, set: { own in
+        Toggle("Own layout and size for this screen", isOn: Binding(reading: { split }, set: { own in
             change { own ? try setup.splitScreen(kind) : try setup.joinScreen(kind) }
         }))
         let others = ScreenKind.allCases.filter { $0 != kind && store.configurationStore.screenSetup?.kinds.contains($0) == true }

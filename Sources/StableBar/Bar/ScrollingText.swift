@@ -3,6 +3,7 @@ import AppKit
 import SwiftUI
 
 struct ScrollingText: View {
+    @BodyTracking private var tracked
     let text: String
     let font: Font
     let fontSize: Double
@@ -11,7 +12,7 @@ struct ScrollingText: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.measuringBarWidths) private var measuring
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         // As wide as the text, or as the offered width when the text is wider, so a short text
         // leaves no gap after it within a block's maxWidth.
         Text(text)

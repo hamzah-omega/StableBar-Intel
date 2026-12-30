@@ -11,9 +11,10 @@ import Testing
 
 /// Red until the last step, then blue.
 private struct StepColor: View {
+    @BodyTracking private var tracked
     let steps: Steps
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         steps.step < 3 ? Color(red: 1, green: 0, blue: 0) : Color(red: 0, green: 0, blue: 1)
     } }
 }

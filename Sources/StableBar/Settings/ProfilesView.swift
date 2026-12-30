@@ -5,6 +5,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct ProfilesView: View {
+    @BodyTracking private var tracked
     @Perception.Bindable var editor: ConfigurationEditor
     @State private var naming = false
     @State private var newName = ""
@@ -27,7 +28,7 @@ struct ProfilesView: View {
         return listed.first { $0.name == editor.selectedProfileName } ?? listed.first
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(spacing: 0) {
             SettingsPageHeader(CustomizationSection.profiles.rawValue)
             Divider()
@@ -59,7 +60,7 @@ struct ProfilesView: View {
             }
         } }
         .confirmationDialog(deleting.map { editor.profileRemoval($0) == .removeChanges ? "Remove your changes to \($0)?" : "Delete the \($0) profile?" } ?? "",
-                            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { name in
+                            isPresented: Binding(reading: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { name in
             Button(editor.profileRemoval(name) == .removeChanges ? "Remove changes" : "Delete profile", role: .destructive) {
                 editor.deleteProfile(name)
             }
@@ -220,7 +221,7 @@ struct ProfilesView: View {
     }
 
     private func enabledToggle(_ profile: ConfigurationProfile) -> some View {
-        Toggle("Enabled", isOn: Binding(get: { profile.enabled }, set: {
+        Toggle("Enabled", isOn: Binding(reading: { profile.enabled }, set: {
             var edited = profile
             edited.enabled = $0
             editor.setProfile(edited)
@@ -360,7 +361,7 @@ struct ProfilesView: View {
                 Spacer()
                 Menu(condition.value) {
                     ForEach(Array(condition.choices.enumerated()), id: \.offset) { _, choice in
-                        Toggle(choice.title, isOn: Binding(get: { choice.isOn }, set: { _ in choice.choose() }))
+                        Toggle(choice.title, isOn: Binding(reading: { choice.isOn }, set: { _ in choice.choose() }))
                     }
                 }
                 .fixedSize()

@@ -5,6 +5,7 @@ import SwiftUI
 /// size, with the shown widget's popup open under it or the widget close up. The bar and popup are the live ones, drawn
 /// from sample data by a store of their own; nothing runs.
 struct StoreStage: View {
+    @BodyTracking private var tracked
     enum Content {
         /// A package's widgets, or an included one. `symbol` stands in for them when there are none, or when the bar hides
         /// the one shown.
@@ -37,7 +38,7 @@ struct StoreStage: View {
         _stateIndex = State(initialValue: state)
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let scheme = chosenScheme ?? colorScheme
         let samples = samples
         // The controls sit at the edge the bar isn't on.
@@ -230,10 +231,11 @@ extension View {
 
 /// A theme's bar across the stage in `scheme`, with the System popup open.
 struct ThemeScene: View {
+    @BodyTracking private var tracked
     let theme: ThemePreview
     let scheme: ColorScheme
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let look = theme.configuration(for: scheme == .dark ? .dark : .light)
         let system = ThemeSampleBar.sampleWidgets.first { $0.id == "system" }!
         let store = StoreStage.store(showing: ThemeSampleBar.sampleWidgets, outputs: ["system": providerSample(type: "system")!,
@@ -246,6 +248,7 @@ struct ThemeScene: View {
 /// The bar across the stage at its real size, at the edge it's on, with `widget`'s popup open where the bar opens it. The whole
 /// desktop scales down, as one, when the popup is taller than the stage.
 private struct PopupScene: View {
+    @BodyTracking private var tracked
     let store: BarStore
     let widget: WidgetConfiguration
     let popup: PopupConfiguration
@@ -256,7 +259,7 @@ private struct PopupScene: View {
     /// The room beyond the popup, where the stage's controls sit.
     private static let controls: CGFloat = 48
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let configuration = store.configuration!
         let geometry = configuration.barGeometry(for: StoreStage.display)
         let distance = geometry.drawingBottom + popup.gap(below: configuration.bar)
@@ -268,7 +271,7 @@ private struct PopupScene: View {
             let width = proxy.size.width / scale
             BarView(store: store, display: StoreStage.display, preview: true)
                 .frame(width: width, height: geometry.panelHeight)
-                .overlayPreferenceValue(BarAnchorPreference.self) { anchors in
+                .overlayPreferenceValue(BarAnchorPreference.self) { anchors in Tracked {
                     GeometryReader { bar in
                         let anchor = anchors.widgets[widget.id].map { bar[$0.bounds] } ?? .zero
                         let x = popup.x(width: popupWidth, under: anchor, on: CGRect(x: 0, y: 0, width: width, height: 0))
@@ -283,7 +286,7 @@ private struct PopupScene: View {
                             .opacity(opened ? 1 : 0)
                             .offset(x: x, y: upward ? geometry.panelHeight - distance - popupHeight : distance)
                     }
-                }
+                } }
                 .scaleEffect(scale, anchor: upward ? .bottomLeading : .topLeading)
                 .frame(width: proxy.size.width, height: proxy.size.height, alignment: upward ? .bottomLeading : .topLeading)
         }
@@ -297,11 +300,12 @@ private struct PopupScene: View {
 /// The bar across the stage at its real size, at the edge it's on, and beside it a loupe over `widget`: the same bar, twice as
 /// large, cut to the widget's place on it, with the pill it sits in.
 private struct CloseUpScene: View {
+    @BodyTracking private var tracked
     let store: BarStore
     let widget: String
     @State private var frame = CGRect.zero
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let configuration = store.configuration!
         let geometry = configuration.barGeometry(for: StoreStage.display)
         let radius = configuration.bar.style.resolved(for: StyleStates()).cornerRadius ?? 0
@@ -312,12 +316,12 @@ private struct CloseUpScene: View {
             let bar = BarView(store: store, display: StoreStage.display, preview: true)
                 .environment(\.pointedWidget, nil)
                 .frame(height: geometry.panelHeight)
-                .overlayPreferenceValue(BarAnchorPreference.self) { anchors in
+                .overlayPreferenceValue(BarAnchorPreference.self) { anchors in Tracked {
                     GeometryReader { bar in
                         let shown = anchors.widgets[widget].flatMap { anchors.viewports[$0.unit] }.map { bar[$0] } ?? .zero
                         Color.clear.onChanged(of: shown, initial: true) { frame = shown }
                     }
-                }
+                } }
             VStack(spacing: 0) {
                 if !upward { bar }
                 BarView(store: store, display: StoreStage.display, preview: true)
@@ -338,19 +342,21 @@ private struct CloseUpScene: View {
 
 /// The desktop the stage's bar sits on: the Mac's wallpaper, softened so the bar and popup stand out.
 struct StageBackdrop: View {
+    @BodyTracking private var tracked
     @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         SampleWallpaper().overlay(Color.black.opacity(colorScheme == .dark ? 0.3 : 0.1))
     } }
 }
 
 /// A short note in the stage's corner on what it shows, or on what's being done to it.
 struct StageCaption: View {
+    @BodyTracking private var tracked
     let text: String
     var isWorking = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: 6) {
             if isWorking { ProgressView().controlSize(.mini) }
             Text(text)
@@ -366,13 +372,14 @@ struct StageCaption: View {
 
 /// Choices in a small glass pill, the chosen one lit.
 struct StagePicker: View {
+    @BodyTracking private var tracked
     let titles: [String]
     var symbols: [String]?
     let label: String
     @Binding var selection: Int
     @Namespace private var lit
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: 0) {
             ForEach(titles.indices, id: \.self) { index in
                 Button { selection = index } label: {

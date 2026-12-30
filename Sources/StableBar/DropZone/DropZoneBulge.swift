@@ -88,6 +88,7 @@ final class DropZoneBulge {
 /// The bulge in the bar's surface, or as a droplet of the popups' surface under a see-through bar. Laid out in its
 /// window, whose left edge is `originX` on screen, hanging from the window's top edge, or growing from its bottom edge.
 struct DropZoneBulgeView: View {
+    @BodyTracking private var tracked
     let bulge: DropZoneBulge
     let look: DropZoneLook
     let upward: Bool
@@ -101,7 +102,7 @@ struct DropZoneBulgeView: View {
     /// Between a see-through bar and the droplet under it.
     static let gap: CGFloat = 3
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let scheme = look.colorScheme ?? colorScheme
         GeometryReader { proxy in
             let attached = look.attached(dark: scheme == .dark, upward: upward, at: position, barSize: bar.size)

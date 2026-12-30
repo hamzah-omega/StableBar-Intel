@@ -119,14 +119,14 @@ enum DocsImages {
         let popupTop = configuration.barGeometry(for: display).drawingBottom
             + samplePopup(look.widgets.first { $0.id == "meeting" }!, store: store).gap(below: look.bar)
         return bar(store)
-            .overlayPreferenceValue(BarAnchorPreference.self) { anchors in
+            .overlayPreferenceValue(BarAnchorPreference.self) { anchors in Tracked {
                 GeometryReader { proxy in
                     if let meeting = anchors.widgets["meeting"] {
                         let frame = proxy[meeting.bounds]
                         popup(store, "meeting").frame(width: 0).offset(x: frame.midX, y: popupTop)
                     }
                 }
-            }
+            } }
             .frame(maxHeight: .infinity, alignment: .top)
     }
 

@@ -7,6 +7,7 @@ extension EnvironmentValues {
 }
 
 struct ICloudSyncSettings: View {
+    @BodyTracking private var tracked
     let store: BarStore
     @Environment(\.iCloudSyncSample) private var sample
     @State private var state: ICloudSync.State = .off
@@ -30,10 +31,10 @@ struct ICloudSyncSettings: View {
             + "the same bar."
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         SettingRow(title: "Sync with iCloud", hint: hint) {
             if working { ProgressView().controlSize(.small) }
-            Toggle("Sync with iCloud", isOn: Binding(get: { state == .on }, set: { on in
+            Toggle("Sync with iCloud", isOn: Binding(reading: { state == .on }, set: { on in
                 if !on { perform { try $0.turnOff() } }
                 else if sync.hasSyncedConfiguration { choosing = true }
                 else { perform { try $0.turnOn() } }

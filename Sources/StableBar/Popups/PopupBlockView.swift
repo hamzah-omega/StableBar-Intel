@@ -103,13 +103,14 @@ struct BlockMotion: Equatable, Sendable {
 /// Shows a change of `value` in a text or symbol: `fade` cross-fades, `roll` pushes the new value
 /// up from below, and `numeric` rolls the changed digits (symbols fade instead).
 struct TransitioningContent<Value: Hashable>: ViewModifier {
+    @BodyTracking private var tracked
     let value: Value
     let transition: WidgetTransition
     let animation: WidgetAnimation
     var numeric = true
 
     @ViewBuilder
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         switch transition {
         case .none:
             content
@@ -129,18 +130,20 @@ struct TransitioningContent<Value: Hashable>: ViewModifier {
 /// block's own, else the widget's, and no transition under Reduce Motion or in the bar's measuring
 /// copy, which never moves.
 struct ResolvedBlockMotion<Content: View>: View {
+    @BodyTracking private var tracked
     let motion: BlockMotion
     let block: PopupBlock
     @ViewBuilder let content: (WidgetTransition, WidgetAnimation) -> Content
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.measuringBarWidths) private var measuring
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         content(motion.transition(for: block, still: reduceMotion || measuring), motion.animation(for: block))
     } }
 }
 
 struct PopupBlockView: View {
+    @BodyTracking private var tracked
     let block: PopupBlock
     let inheritedStyle: WidgetStyle
     let fields: [String: String]
@@ -191,7 +194,7 @@ struct PopupBlockView: View {
     }
 
     @ViewBuilder
-    var body: some View { Tracked {
+    var body: some View { tracked {
         if block.isHidden(fields: fields, values: context.values) {
             EmptyView()
         } else {
@@ -627,22 +630,24 @@ private struct FitWidth: Layout {
 /// Keeps the newest lines of content that grows, such as an answer as it arrives, in view while it's scrolled to the end,
 /// and brings a new entry of a list, such as a question just asked, into view.
 private struct FollowsGrowth: ViewModifier {
+    @BodyTracking private var tracked
     var entries = 0
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         if #available(macOS 15, *) { content.modifier(StaysAtEnd(entries: entries)) } else { content }
     } }
 }
 
 @available(macOS 15, *)
 private struct StaysAtEnd: ViewModifier {
+    @BodyTracking private var tracked
     let entries: Int
     @State private var position = ScrollPosition()
     /// Whether growing content keeps the end in view: until the user scrolls away from it, and again once they scroll
     /// back to it or a new entry arrives.
     @State private var following = true
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         content
             // A popup can animate its data changes; growth that animates leaves the scroll short of the end it chases.
             .transaction { $0.animation = nil }
@@ -680,13 +685,14 @@ private struct ScrollEnd: Equatable {
 
 /// Light that sweeps across text again and again; still under Reduce Motion and in the bar's measuring copy.
 struct Shimmer: ViewModifier {
+    @BodyTracking private var tracked
     let active: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.measuringBarWidths) private var measuring
     @Environment(\.fixedDate) private var fixedDate
     @Environment(\.offscreenSnapshot) private var offscreen
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         if active && !reduceMotion && !measuring {
             content.overlay {
                 if fixedDate != nil || offscreen {
@@ -794,11 +800,12 @@ private final class ShimmerNSView: NSHostingView<AnyView> {
 }
 
 private struct OptionalBlockButton: ViewModifier {
+    @BodyTracking private var tracked
     let action: (() -> Void)?
     let cornerRadius: Double
 
     @ViewBuilder
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         if let action {
             Button(action: action) { content }
                 .buttonStyle(PressButtonStyle(depth: 0.02))
@@ -810,10 +817,11 @@ private struct OptionalBlockButton: ViewModifier {
 }
 
 private struct OptionalLineHeight: ViewModifier {
+    @BodyTracking private var tracked
     let active: Bool
 
     @ViewBuilder
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         if active {
             ZStack {
                 Text(" ").hidden()
@@ -826,13 +834,14 @@ private struct OptionalLineHeight: ViewModifier {
 }
 
 private struct OptionalBoxFrame: ViewModifier {
+    @BodyTracking private var tracked
     let fitsWidth: Bool
     let minWidth: CGFloat?
     let maxWidth: CGFloat?
     let alignment: Alignment
 
     @ViewBuilder
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         if fitsWidth {
             FitWidth(maximum: maxWidth) { content }
                 .contentShape(Rectangle())
@@ -845,10 +854,11 @@ private struct OptionalBoxFrame: ViewModifier {
 }
 
 private struct OptionalFilledSliderBox: ViewModifier {
+    @BodyTracking private var tracked
     let active: Bool
 
     @ViewBuilder
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         if active {
             content.modifier(FilledSliderBox())
         } else {
@@ -860,6 +870,7 @@ private struct OptionalFilledSliderBox: ViewModifier {
 /// Leaf field view that observes only its own `ScriptWidget` field slice so changing one field
 /// (e.g. `cpu`) leaves sibling blocks and `WidgetBlocks` untouched.
 private struct LiveFieldBlock: View {
+    @BodyTracking private var tracked
     let block: PopupBlock
     let name: String
     let script: ScriptWidget?
@@ -896,7 +907,7 @@ private struct LiveFieldBlock: View {
         }
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let resolved = value
         ResolvedBlockMotion(motion: motion, block: block) { transition, animation in
             if block.scrollSpeed == nil, block.maxHeight == nil, !block.wraps, !block.markdown, !block.shimmer,
@@ -933,6 +944,7 @@ private struct LiveFieldBlock: View {
 
 /// Leaf symbol view that observes only its own `ScriptWidget` field slice when `source` is set.
 private struct LiveSymbolBlock: View {
+    @BodyTracking private var tracked
     let block: PopupBlock
     let name: String
     let source: String?
@@ -955,7 +967,7 @@ private struct LiveSymbolBlock: View {
         return value ?? name
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let resolved = symbol
         ZStack {
             if let widest = block.widestSymbol { Image(systemName: widest).font(.system(size: iconSize)).hidden() }
@@ -975,11 +987,12 @@ extension EnvironmentValues {
 
 /// Attaches hover tracking only to blocks that track hover outside the measuring copy.
 private struct OptionalBlockHover: ViewModifier {
+    @BodyTracking private var tracked
     let enabled: Bool
     let onHover: (Bool) -> Void
 
     @ViewBuilder
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         if enabled {
             content.onHover(perform: onHover)
         } else {
@@ -991,13 +1004,14 @@ private struct OptionalBlockHover: ViewModifier {
 /// The block's own animation for its style and hover; without one, `nil` keeps the widget's style animation off the
 /// block. The measuring copy draws nothing, so it skips both.
 private struct OptionalBlockAnimation: ViewModifier {
+    @BodyTracking private var tracked
     let enabled: Bool
     let animation: WidgetAnimation?
     let box: WidgetStyle
     let hovered: Bool
 
     @ViewBuilder
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         if enabled {
             content
                 .animation(animation?.value, value: box)
@@ -1010,6 +1024,7 @@ private struct OptionalBlockAnimation: ViewModifier {
 
 /// Leaf sparkline that observes only its own `series` or `samples` slice, and skips observing in the measuring copy.
 private struct LiveSparkline: View {
+    @BodyTracking private var tracked
     let script: ScriptWidget?
     let source: String?
     let fallback: [Double]
@@ -1018,7 +1033,7 @@ private struct LiveSparkline: View {
     let height: Double
     @Environment(\.measuringBarWidths) private var measuring
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let samples: [Double] = if measuring {
             []
         } else if let script {
@@ -1035,6 +1050,7 @@ private struct LiveSparkline: View {
 
 /// Leaf segmented progress bar that observes only its own value slice, and skips observing in the measuring copy.
 private struct LiveProgressSegments: View {
+    @BodyTracking private var tracked
     let script: ScriptWidget?
     let source: String
     let temporaryField: String?
@@ -1047,7 +1063,7 @@ private struct LiveProgressSegments: View {
     let height: Double
     @Environment(\.measuringBarWidths) private var measuring
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let value: Double = if measuring {
             0
         } else if let script {
@@ -1062,6 +1078,7 @@ private struct LiveProgressSegments: View {
 
 /// Leaf progress rule that observes only its own value and target slices, and skips observing in the measuring copy.
 private struct LiveProgressRule: View {
+    @BodyTracking private var tracked
     let script: ScriptWidget?
     let source: String
     let temporaryField: String?
@@ -1074,7 +1091,7 @@ private struct LiveProgressRule: View {
     let height: Double
     @Environment(\.measuringBarWidths) private var measuring
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let value: Double = if measuring {
             0
         } else if let script {
@@ -1096,6 +1113,7 @@ private struct LiveProgressRule: View {
 
 /// Leaf progress ring that observes only its own value slice, and skips observing in the measuring copy.
 private struct LiveProgressRing: View {
+    @BodyTracking private var tracked
     let script: ScriptWidget?
     let source: String
     let temporaryField: String?
@@ -1107,7 +1125,7 @@ private struct LiveProgressRing: View {
     let gap: Double
     @Environment(\.measuringBarWidths) private var measuring
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let value: Double = if measuring {
             0
         } else if let script {

@@ -6,6 +6,7 @@ import SwiftUI
 /// under it, which grows into a latch while its window is out; an app starting to come out pulses over an accent dot.
 /// Empty, it offers to dock an app; while another app's window is dragged, it shows where the window drops.
 struct DockStationView: View {
+    @BodyTracking private var tracked
     let widget: WidgetConfiguration
     let apps: [DockedAppSettings]
     let appearance: WidgetAppearance
@@ -22,7 +23,7 @@ struct DockStationView: View {
 
     private var station: DockStation { .shared }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let metrics = DockStationMetrics(barHeight: barHeight, cornerRadius: appearance.cornerRadius)
         let hovered = station.hovered == widget.id
         // A window whose app the station already docks has nowhere to go here.
@@ -116,6 +117,7 @@ struct DockStationView: View {
 /// the pointer, held in place, until it tears loose and leaves its place empty; let go there, its app leaves the
 /// station.
 private struct DockStationTile: View {
+    @BodyTracking private var tracked
     let station: WidgetConfiguration
     let settings: DockedAppSettings
     let appearance: WidgetAppearance
@@ -136,7 +138,7 @@ private struct DockStationTile: View {
     private var docked: DockedApps { .shared }
     private var entry: String { DockedApps.entryID(station: station.id, app: settings.app) }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let starting = docked.isRevealing(entry)
         // While it's starting, a click tucks it as it does once it's out.
         let tucksOnClick = docked.isRevealed(entry)
@@ -297,10 +299,11 @@ private final class PulsingIconView: NSView {
 /// An icon held in its station while the pointer pulls it `translation` away: lifted, it gives toward the pointer and
 /// stretches along the pull, more as `pull` nears 1, where it tears loose.
 private struct DockStationTilePull: ViewModifier {
+    @BodyTracking private var tracked
     let translation: CGSize?
     let pull: Double
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         let translation = translation ?? .zero
         let distance = hypot(translation.width, translation.height)
         let across = distance > 0 ? abs(translation.width) / distance : 0

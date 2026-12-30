@@ -3,6 +3,7 @@ import AppKit
 import SwiftUI
 
 struct CommandLineToolSettings: View {
+    @BodyTracking private var tracked
     @Environment(BarStore.self) private var store
     @Environment(ApplicationMoveController.self) private var applicationMove: ApplicationMoveController?
     @State private var status = Self.currentStatus()
@@ -11,7 +12,7 @@ struct CommandLineToolSettings: View {
 
     private var isInApplications: Bool { applicationMove?.isInApplications ?? appIsInApplications() }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         SettingRow(title: "\(CommandLineTool.name) command", hint: hint) {
             switch status {
             case .installed: indicator("Installed", SettingsPalette.success)

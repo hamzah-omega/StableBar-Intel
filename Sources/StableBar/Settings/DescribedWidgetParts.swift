@@ -8,6 +8,7 @@ extension EnvironmentValues {
 
 /// Over a described widget's preview: each of its parts, to click and change by hand or in words.
 struct DescribedWidgetParts: View {
+    @BodyTracking private var tracked
     let blocks: [PointedBlock]
     let files: DescribedWidgetFiles
     let writer: WidgetWriter
@@ -23,7 +24,7 @@ struct DescribedWidgetParts: View {
 
     private var front: Int? { pointed ?? hovered ?? sample.flatMap { name in blocks.firstIndex { $0.name == name } } }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         GeometryReader { proxy in
             let lit = front.flatMap { blocks.indices.contains($0) ? blocks[$0].path : nil }
             ForEach(blocks.indices, id: \.self) { index in
@@ -43,7 +44,7 @@ struct DescribedWidgetParts: View {
                 .onHover { inside in
                     if inside { hovered = index } else if hovered == index { hovered = nil }
                 }
-                .popover(isPresented: Binding(get: { pointed == index }, set: { if !$0 { pointed = nil } }), arrowEdge: .leading) {
+                .popover(isPresented: Binding(reading: { pointed == index }, set: { if !$0 { pointed = nil } }), arrowEdge: .leading) {
                     if let edit { DescribedWidgetPartEditor(edit: edit, writer: writer, preview: preview, finish: finish) }
                 }
                 .overlay(alignment: .top) {
@@ -73,6 +74,7 @@ struct DescribedWidgetParts: View {
 
 /// Changes one part: color, bold and hiding at once, the rest in words.
 private struct DescribedWidgetPartEditor: View {
+    @BodyTracking private var tracked
     @State var edit: DescribedWidgetEdit
     let writer: WidgetWriter
     let preview: (DescribedWidgetEdit) -> Void
@@ -83,7 +85,7 @@ private struct DescribedWidgetPartEditor: View {
 
     private var request: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading, spacing: 12) {
             Text(edit.name).font(.system(size: 13, weight: .semibold)).lineLimit(1)
             HStack(spacing: 8) {
@@ -102,7 +104,7 @@ private struct DescribedWidgetPartEditor: View {
                     }
                 }
                 if edit.takesBold {
-                    Toggle(isOn: Binding(get: { edit.isBold }, set: { _ in change { $0.toggleBold() } })) { Image(systemName: "bold") }
+                    Toggle(isOn: Binding(reading: { edit.isBold }, set: { _ in change { $0.toggleBold() } })) { Image(systemName: "bold") }
                         .toggleStyle(.button)
                         .help("Bold")
                         .accessibilityLabel("Bold")

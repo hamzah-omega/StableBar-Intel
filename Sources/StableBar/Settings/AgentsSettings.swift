@@ -5,6 +5,7 @@ import SwiftUI
 /// their hooks, the shortcut that opens its popup, its sounds, whether its popup opens by itself, and how it lists
 /// sessions.
 struct AgentsSettings: View {
+    @BodyTracking private var tracked
     let editor: ConfigurationEditor
     private var store: BarStore { editor.store }
     /// The agents found on this Mac, one for each file it reads hooks from, and whether StableBar's are in it.
@@ -19,7 +20,7 @@ struct AgentsSettings: View {
     private static let clearDelays: [Double] = [300, 900, 3600]
     private static let home = FileManager.default.homeDirectoryForCurrentUser
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let fields = StyleFields(store: store, path: "agents",
                                  values: (try? store.effectiveDocument["agents"]?.decoded([String: ConfigurationValue].self)) ?? [:],
                                  set: { editor.change(ConfigurationEdit(action: .agents, properties: $0)) },
@@ -78,7 +79,7 @@ struct AgentsSettings: View {
         let shortcutTitle = { (shortcut: String) in HotKeyShortcut(shortcut)?.display ?? shortcut }
         return SettingRow(title: "Shortcut", hint: AgentSessions.shared.hotkeyConflict ?? hint) {
             SettingsMenu(title: "Shortcut", selectedTitle: current.map(shortcutTitle) ?? "Off") {
-                Picker("Shortcut", selection: Binding(get: { current ?? "" }, set: { choice in
+                Picker("Shortcut", selection: Binding(reading: { current ?? "" }, set: { choice in
                     fields.set(["hotkey": choice.isEmpty ? .null : .string(choice)])
                 })) {
                     Text("Off").tag("")
@@ -95,7 +96,7 @@ struct AgentsSettings: View {
         let delayTitle = { (seconds: Double) in Duration.seconds(seconds).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .wide)) }
         return SettingRow(title: "Clear finished", hint: "Removes a finished session from the bar once it has waited this long.") {
             SettingsMenu(title: "Clear finished", selectedTitle: current.map(delayTitle) ?? "Never") {
-                Picker("Clear finished", selection: Binding(get: { current ?? 0 }, set: { seconds in
+                Picker("Clear finished", selection: Binding(reading: { current ?? 0 }, set: { seconds in
                     fields.set(["clearFinishedAfter": seconds == 0 ? .null : .number(seconds)])
                 })) {
                     Text("Never").tag(0.0)
@@ -179,6 +180,7 @@ extension AgentHookInstaller: Identifiable {
 
 /// What connecting an agent writes, to read before it does.
 private struct AgentConnectSheet: View {
+    @BodyTracking private var tracked
     let installer: AgentHookInstaller
     let current: Data?
     /// The file, as the user reads it.
@@ -186,7 +188,7 @@ private struct AgentConnectSheet: View {
     let connect: () -> Void
     let cancel: () -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let result = (try? installer.adding(to: current)).map { String(decoding: $0, as: UTF8.self) }
         let agent = installer.agent
         VStack(alignment: .leading, spacing: 12) {

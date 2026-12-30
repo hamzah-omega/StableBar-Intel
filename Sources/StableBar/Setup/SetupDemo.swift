@@ -3,6 +3,7 @@ import SwiftUI
 
 /// The bar building itself on Make it yours' stage, over the stage bar, which shows the person's own bar at its end.
 struct SetupDemo: View {
+    @BodyTracking private var tracked
     let timeline: SetupDemoTimeline
     /// The person's configuration, whose look the widgets arrive in.
     let look: Configuration
@@ -55,7 +56,7 @@ struct SetupDemo: View {
         time < SetupDemoTimeline.closing ? SetupDemoTimeline.clicks.lastIndex { time >= $0 + 0.05 } : nil
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let swapped = time >= SetupDemoTimeline.swap
         let order: [Part?] = [.workspaces, .app, nil, swapped ? .battery : .cpu, swapped ? .cpu : .battery, .clock]
         ZStack {
@@ -465,6 +466,7 @@ struct SetupDemo: View {
 
 /// A popup unfolding down from its top edge, at `edge`'s height, as the bar's `unfold` popup transition shows it.
 private struct Unfolding: ViewModifier, Animatable {
+    @BodyTracking private var tracked
     var shown: Double
     let edge: UnitPoint
 
@@ -473,7 +475,7 @@ private struct Unfolding: ViewModifier, Animatable {
         set { shown = newValue }
     }
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         content.mask { Rectangle().scaleEffect(x: 1, y: shown, anchor: UnitPoint(x: 0.5, y: edge.y)) }
     } }
 }

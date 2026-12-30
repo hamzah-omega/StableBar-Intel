@@ -2,6 +2,7 @@ import Perception
 import SwiftUI
 
 struct SettingsGroup<Content: View>: View {
+    @BodyTracking private var tracked
     let title: String
     let detail: String?
     let reset: (() -> Void)?
@@ -15,7 +16,7 @@ struct SettingsGroup<Content: View>: View {
         self.content = content()
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 heading

@@ -4,12 +4,13 @@ import SwiftUI
 /// Labs › Autopilot: whether reflexes run, a switch for each preset, each reflex's state with a button to run or stop
 /// it, and whether the screen is shared.
 struct AutopilotSettings: View {
+    @BodyTracking private var tracked
     let editor: ConfigurationEditor
     private var store: BarStore { editor.store }
     private var autopilot: Autopilot { Autopilot.shared }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let fields = StyleFields(store: store, path: "autopilot",
                                  values: (try? store.effectiveDocument["autopilot"]?.decoded([String: ConfigurationValue].self)) ?? [:],
                                  set: { editor.change(ConfigurationEdit(action: .autopilot, properties: $0)) },
@@ -22,7 +23,7 @@ struct AutopilotSettings: View {
             SettingRow(title: preset.reflex.title, hint: replacement.map { "Your reflex \($0.title) replaces it." } ?? summary(of: preset)) {
                 HStack(spacing: 8) {
                     if let reflex { controls(for: reflex) }
-                    Toggle(preset.reflex.title, isOn: Binding(get: { presets(fields).contains(preset) }, set: { on in
+                    Toggle(preset.reflex.title, isOn: Binding(reading: { presets(fields).contains(preset) }, set: { on in
                         let chosen = AutopilotConfiguration.Preset.allCases.filter { $0 == preset ? on : presets(fields).contains($0) }
                         editor.change(ConfigurationEdit(action: .autopilot, properties: ["presets": .array(chosen.map { .string($0.rawValue) })]))
                     }))
@@ -37,7 +38,7 @@ struct AutopilotSettings: View {
         }
         SettingRow(title: "Screen is shared", hint: "macOS doesn’t tell other apps when you share your screen. Turn this on, or run "
                    + "StableBar --sharing on, for reflexes that wait for screen sharing.") {
-            Toggle("Screen is shared", isOn: Binding(get: { autopilot.screenSharing }, set: { autopilot.setScreenSharing($0) }))
+            Toggle("Screen is shared", isOn: Binding(reading: { autopilot.screenSharing }, set: { autopilot.setScreenSharing($0) }))
                 .labelsHidden().toggleStyle(.switch).controlSize(.small)
         }
     } }

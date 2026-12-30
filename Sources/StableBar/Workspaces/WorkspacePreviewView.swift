@@ -61,6 +61,7 @@ enum WorkspacePreviewLayout {
 /// The preview's window: the card under the cell it grew out of. The window is as wide as the screen, so the card moves
 /// along the bar without the window moving; it lets clicks through where it draws nothing.
 struct WorkspacePreviewStage: View {
+    @BodyTracking private var tracked
     let preview: WorkspacePreview
     let look: WorkspacePreviewLook
     let store: WorkspaceStore
@@ -74,7 +75,7 @@ struct WorkspacePreviewStage: View {
     let motion: WorkspacePreviewMotion
     let owner: WorkspacePreviews
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let upward = look.position == .bottom
         WorkspacePreviewPlacement(anchor: preview.anchor, upward: upward, gap: gap, flows: backgrounds.hidden) {
             // The card stops short of the window's far edge by its shadow.
@@ -112,6 +113,7 @@ private struct WorkspacePreviewPlacement: Layout {
 
 /// A preview's card: its workspace's windows as tiles, in the widget's tooltip style.
 struct WorkspacePreviewCard: View {
+    @BodyTracking private var tracked
     let preview: WorkspacePreview
     let style: WidgetStyle
     let glass: GlassSettings
@@ -127,7 +129,7 @@ struct WorkspacePreviewCard: View {
     @State private var appIcons = WorkspaceAppIcons()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let appearance = WidgetAppearance(style, defaults: WidgetStyle())
         // The padding scrolls with the tiles, so the scroll view clips at the card's edge rather than a hovered tile's rise.
         ScrollView {
@@ -183,6 +185,7 @@ private struct WorkspacePreviewSwitchLayout: Layout {
 /// How one workspace's tiles give way to the next as the preview moves, in step with the spring that moves the card: the
 /// leaving tiles fade out early and the arriving ones late, each sliding the way the pointer went.
 private struct WorkspacePreviewSwitch: ViewModifier, Animatable {
+    @BodyTracking private var tracked
     let preview: WorkspacePreview
     let slide: CGFloat
     var shown: Double
@@ -194,7 +197,7 @@ private struct WorkspacePreviewSwitch: ViewModifier, Animatable {
         set { (shown, side) = (newValue.first, newValue.second) }
     }
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         // The direction is read as it draws, so tiles that arrived from one side leave toward the other.
         content.opacity(shown * shown * shown).offset(x: side * preview.direction * slide)
     } }
@@ -246,6 +249,7 @@ private struct WorkspacePreviewFlow: Layout {
 /// A window's tile: its capture, or its app's icon until the capture arrives or when there is none, over its app and
 /// title. Hovered, it lifts, shows the whole title and, for a window manager that can, buttons that close or minimize it.
 private struct WorkspacePreviewTile: View {
+    @BodyTracking private var tracked
     let window: WorkspaceWindow
     let preview: WorkspacePreview
     let accent: Color
@@ -255,7 +259,7 @@ private struct WorkspacePreviewTile: View {
     @Environment(\.displayScale) private var displayScale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let hovered = preview.hovered == window.id
         let width = WorkspacePreviewLayout.width(of: preview.sizes[window.id])
         let shape = RoundedRectangle(cornerRadius: 6)

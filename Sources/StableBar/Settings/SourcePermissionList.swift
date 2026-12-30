@@ -6,6 +6,7 @@ import EventKit
 import SwiftUI
 
 struct SourcePermissionList: View {
+    @BodyTracking private var tracked
     let permissions: [SourcePermission]
     var accessChanged: () -> Void = {}
     @State private var calendarAccess = EKEventStore.authorizationStatus(for: .event)
@@ -16,7 +17,7 @@ struct SourcePermissionList: View {
     @State private var error: String?
     @Environment(\.macOSVersion) private var macOSVersion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         ForEach(permissions, id: \.self) { permission in
             HStack(alignment: .firstTextBaseline, spacing: 7) {
                 VStack(alignment: .leading, spacing: 2) {

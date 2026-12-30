@@ -15,6 +15,7 @@ struct FeedbackSample {
 
 /// Settings › Help › Send feedback: a bug or an idea, sent through GitHub's issue form, the GitHub CLI or a coding agent.
 struct FeedbackView: View {
+    @BodyTracking private var tracked
     @Perception.Bindable var editor: ConfigurationEditor
     @Environment(\.feedbackSample) private var sample
     @State private var account: String?
@@ -27,7 +28,7 @@ struct FeedbackView: View {
 
     private var store: BarStore { editor.store }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let answers = HelpQuestion.answering(editor.feedback.titleWords)
         let formURL = editor.feedback.issueURL()
         Form {
@@ -44,7 +45,7 @@ struct FeedbackView: View {
                 }
                 ForEach(editor.feedback.kind.questions, id: \.id) { question in
                     field(question.label, hint: question.hint) {
-                        TextEditor(text: Binding(get: { editor.feedback.answers[question.id, default: ""] },
+                        TextEditor(text: Binding(reading: { editor.feedback.answers[question.id, default: ""] },
                                                  set: { editor.feedback.answers[question.id] = $0 }))
                             .scrollContentBackground(.hidden)
                             .frame(height: 60)
@@ -59,7 +60,7 @@ struct FeedbackView: View {
             if editor.feedback.kind == .bug {
                 Section {
                     if !store.crashReports.reports.isEmpty {
-                        Picker("Crash", selection: Binding(get: { editor.feedback.crash?.id }, set: { id in
+                        Picker("Crash", selection: Binding(reading: { editor.feedback.crash?.id }, set: { id in
                             editor.feedback.crash = store.crashReports.reports.first { $0.id == id }
                         })) {
                             Text("None").tag(String?.none)

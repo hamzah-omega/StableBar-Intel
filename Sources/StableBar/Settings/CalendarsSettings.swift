@@ -9,19 +9,20 @@ extension EnvironmentValues {
 
 /// The calendars a calendar provider reads. Its `calendars` names them by title, and an empty list reads every calendar.
 struct CalendarsSettings: View {
+    @BodyTracking private var tracked
     let editor: ConfigurationEditor
     let widget: WidgetConfiguration
     let selected: [String]
     @Environment(\.calendarsSample) private var sample
     @State private var accounts: [String: [String]]?
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Group {
             if let accounts {
                 let titles = Set(accounts.values.joined()).sorted()
                 let shown = selected.isEmpty ? titles : selected
                 SettingRow(title: "All calendars", hint: "Includes calendars you add later") {
-                    Toggle("All calendars", isOn: Binding(get: { selected.isEmpty }, set: { write($0 ? [] : titles) }))
+                    Toggle("All calendars", isOn: Binding(reading: { selected.isEmpty }, set: { write($0 ? [] : titles) }))
                         .toggleStyle(.switch).labelsHidden().controlSize(.small)
                 }
                 ForEach(accounts.keys.sorted(), id: \.self) { account in
@@ -42,7 +43,7 @@ struct CalendarsSettings: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).font(.system(size: 12, weight: .medium))
             ForEach(titles, id: \.self) { calendar in
-                Toggle(calendar, isOn: Binding(get: { shown.contains(calendar) }, set: {
+                Toggle(calendar, isOn: Binding(reading: { shown.contains(calendar) }, set: {
                     write($0 ? shown + [calendar] : shown.filter { $0 != calendar })
                 }))
                 .toggleStyle(.checkbox)

@@ -409,10 +409,11 @@ extension View {
 }
 
 private struct StyledShadow: ViewModifier {
+    @BodyTracking private var tracked
     let appearance: WidgetAppearance?
     @Environment(\.offscreenSnapshot) private var offscreen
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         // Without an appearance, a clear shadow keeps the view structure: switching branches would rebuild the content.
         // NSView.cacheDisplay, which draws offscreen snapshots, turns a shadow's vertical offset upside down.
         let y = appearance?.shadowOffsetY ?? 0

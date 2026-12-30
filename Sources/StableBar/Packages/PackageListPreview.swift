@@ -3,6 +3,7 @@ import SwiftUI
 
 /// A widget drawn with sample data, its blocks inheriting `inheritedStyle` and styled by `roles` as on the bar.
 struct WidgetSampleContent: View {
+    @BodyTracking private var tracked
     let widget: WidgetConfiguration
     let inheritedStyle: WidgetStyle
     var roles: [String: WidgetStyle] = [:]
@@ -12,7 +13,7 @@ struct WidgetSampleContent: View {
     /// The history a sample graph draws.
     static let samples = (0..<60).map { [0.2, 0.35, 0.24, 0.5, 0.38, 0.24][$0 % 6] }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Group {
             switch widget.content {
             case .workspaces:

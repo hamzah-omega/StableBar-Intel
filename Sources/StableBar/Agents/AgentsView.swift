@@ -11,6 +11,7 @@ extension EnvironmentValues {
 /// only the sessions that wait for you or failed are named, and the others are counted by status, so many sessions still
 /// fit on the bar.
 struct AgentsPillView: View {
+    @BodyTracking private var tracked
     let appearance: WidgetAppearance
     let colors: AgentStatusColors
     let padding: EdgeInsets
@@ -18,7 +19,7 @@ struct AgentsPillView: View {
     private var agents: AgentSessions { sample ?? .shared }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let sessions = agents.listed
         let counted = sessions.count > 2
         HStack(spacing: 9) {
@@ -82,12 +83,13 @@ struct AgentsPillView: View {
 /// A session's status as a mark: a dot that breathes while it works and pulses while it waits for you, a check once it's
 /// done, and a cross when it failed.
 struct AgentStatusMark: View {
+    @BodyTracking private var tracked
     let status: AgentSessionMachine.Status
     let size: Double
     let foreground: Color
     let colors: AgentStatusColors
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Group {
             switch status {
             case .ready:
@@ -111,6 +113,7 @@ struct AgentStatusMark: View {
 /// A dot whose opacity Core Animation pulses, so it costs the bar nothing between frames. Reduce Motion and the bar's
 /// measuring copy hold it still.
 struct PulseDot: View {
+    @BodyTracking private var tracked
     let color: Color
     let period: Double
     let size: Double
@@ -118,7 +121,7 @@ struct PulseDot: View {
     @Environment(\.measuringBarWidths) private var measuring
     @Environment(\.offscreenSnapshot) private var offscreen
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         if reduceMotion || measuring || offscreen {
             Circle().fill(color).frame(width: size, height: size)
         } else {
@@ -195,11 +198,12 @@ struct AgentStatusColors {
 
 /// A dot in a workspace's cell for the agents last prompted in its windows, the most pressing one's.
 struct AgentWorkspaceMarker: View {
+    @BodyTracking private var tracked
     let windows: [Int]
     let size: Double
     let colors: AgentStatusColors
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         switch AgentSessions.shared.status(inWindows: windows) {
         case .waiting: PulseDot(color: colors.waiting, period: 0.9, size: size)
         case .working: Circle().fill(.foreground.opacity(0.55)).frame(width: size, height: size)
@@ -214,6 +218,7 @@ struct AgentWorkspaceMarker: View {
 
 /// The Agents widget's popup: the approvals agents wait on, then every session, to jump to its window.
 struct AgentSessionsDetails: View {
+    @BodyTracking private var tracked
     let appearance: WidgetAppearance
     /// The popup's look under the pointer, which a session's row takes while hovered.
     let hover: WidgetAppearance
@@ -222,7 +227,7 @@ struct AgentSessionsDetails: View {
     private var agents: AgentSessions { sample ?? .shared }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let approvals = agents.sessions.flatMap { session in session.machine.approvals.map { (session: session, approval: $0) } }
             .sorted { $0.approval.asked < $1.approval.asked }
         VStack(alignment: .leading, spacing: 10) {
@@ -271,6 +276,7 @@ struct AgentSessionsDetails: View {
 /// A session in the popup: its status, name and task, and once done, the start of its last message. Under its project's
 /// header, it lists as T3 Code's sidebar does. Clicking it brings its window to the front.
 private struct AgentSessionRow: View {
+    @BodyTracking private var tracked
     let session: AgentSession
     let appearance: WidgetAppearance
     let hover: WidgetAppearance
@@ -278,7 +284,7 @@ private struct AgentSessionRow: View {
     @State private var hovered = false
     @Environment(\.fixedDate) private var fixedDate
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading, spacing: 0) {
             row
             if !session.subthreads.isEmpty {
@@ -415,12 +421,13 @@ private struct AgentSessionRow: View {
 /// The T3 Code threads a session's thread delegated, under its row as T3 Code lists them under the thread: how many there
 /// are and how many still work, which opens onto each one's status and title. Clicking one opens it in T3 Code.
 private struct AgentSubthreadList: View {
+    @BodyTracking private var tracked
     let session: AgentSession
     let appearance: WidgetAppearance
     let colors: AgentStatusColors
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let expanded = AgentSessions.shared.expanded.contains(session.id)
         let working = session.subthreads.filter { $0.status == .working }.count
         let count = session.subthreads.count
@@ -470,6 +477,7 @@ private struct AgentSubthreadList: View {
 /// A tool an agent waits to run, with what it does and buttons to approve or deny it, or questions it asks, with the
 /// answers it offers. Either can be answered in the terminal instead.
 private struct AgentApprovalCard: View {
+    @BodyTracking private var tracked
     let session: AgentSession
     /// The session whose T3 Code thread delegated `session`'s, which the card goes by.
     let parent: AgentSession?
@@ -485,7 +493,7 @@ private struct AgentApprovalCard: View {
     /// The most lines of a command or a change the card shows.
     private static let lineLimit = 12
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let radius = max(appearance.cornerRadius - 2, 6)
         let cardShape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         VStack(alignment: .leading, spacing: 0) {
@@ -645,11 +653,12 @@ private struct AgentApprovalCard: View {
 
 /// A quiet bordered action button matching `AccentButton`'s height, for secondary choices like Deny, Back and Always Allow.
 private struct AgentSecondaryButton: View {
+    @BodyTracking private var tracked
     let title: String
     let appearance: WidgetAppearance
     let action: () -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let shape = RoundedRectangle(cornerRadius: min(appearance.cornerRadius, 6), style: .continuous)
         Button(action: action) {
             Text(title).font(.system(size: 12, weight: .medium))
@@ -664,9 +673,10 @@ private struct AgentSecondaryButton: View {
 
 /// A subtle jump link that hands an approval or question back to the agent's own window.
 private struct AgentTerminalButton: View {
+    @BodyTracking private var tracked
     let action: () -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button(action: action) {
             HStack(spacing: 3) {
                 Text("Terminal")
@@ -684,6 +694,7 @@ private struct AgentTerminalButton: View {
 /// An agent's questions with the answers it offers, to pick on the bar. Multiple questions show one step at a time so
 /// the popup stays compact.
 private struct AgentQuestionsForm: View {
+    @BodyTracking private var tracked
     let questions: [AgentToolCall.Question]
     let appearance: WidgetAppearance
     /// Whether ⌘Return advances or sends the answers: the oldest card's.
@@ -705,7 +716,7 @@ private struct AgentQuestionsForm: View {
         _stepper = State(initialValue: AgentQuestionStepper(questions: questions))
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let radius = min(max(appearance.cornerRadius - 2, 4), 7)
         VStack(alignment: .leading, spacing: 10) {
             if stepper.isMultiStep { stepBar }

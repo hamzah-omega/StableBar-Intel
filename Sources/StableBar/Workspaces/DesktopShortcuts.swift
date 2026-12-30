@@ -76,10 +76,11 @@ extension Configuration {
 
 /// Settings › Permissions uses the same status and action as setup's permissions step.
 struct DesktopShortcutSettings: View {
+    @BodyTracking private var tracked
     let workspaces: WorkspaceStore
     @State private var error: String?
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading) {
             HStack(alignment: .firstTextBaseline, spacing: 7) {
                 VStack(alignment: .leading, spacing: 2) {

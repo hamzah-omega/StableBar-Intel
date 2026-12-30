@@ -41,11 +41,12 @@ import Testing
 
 /// A card as its preview measures it, inside the scale it grows open with.
 private struct GrowingPreviewCard: View {
+    @BodyTracking private var tracked
     let card: WorkspacePreviewCard
     let growth: PreviewGrowth
     let measured: (CGFloat) -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         card
             .fixedSize()
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { measured($0) }

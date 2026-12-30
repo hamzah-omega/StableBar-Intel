@@ -69,10 +69,11 @@ struct GroupOrigin: Equatable {
 
 /// A dot in a group's origin color, dashed for a theme's catch-all group.
 struct GroupOriginDot: View {
+    @BodyTracking private var tracked
     let origin: GroupOrigin
     var size: CGFloat = 7
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Group {
             if origin.dashed {
                 Circle().pixelBorder(origin.tint, style: StrokeStyle(lineWidth: 1.5, dash: [1.5, 1.2]))
@@ -87,13 +88,14 @@ struct GroupOriginDot: View {
 
 /// A group's look in miniature: its background, corners, border and the sheen of Liquid Glass.
 struct MiniPillSwatch: View {
+    @BodyTracking private var tracked
     let style: WidgetStyle
     var glass = GlassSettings()
     var width: CGFloat = 20
     var height: CGFloat = 13
     @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let radius = min(CGFloat(style.cornerRadius ?? 0) * height / 26, height / 2)
         let shape = RoundedRectangle(cornerRadius: radius)
         let visible = style.background?.isVisible(in: colorScheme) ?? false

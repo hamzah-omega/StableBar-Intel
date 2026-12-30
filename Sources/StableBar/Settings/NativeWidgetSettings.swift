@@ -2,11 +2,12 @@ import Perception
 import SwiftUI
 
 struct NativeWidgetSettings: View {
+    @BodyTracking private var tracked
     let editor: ConfigurationEditor
     let widget: WidgetConfiguration
     let provider: ProviderConfiguration
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Group {
             switch provider.type {
             case "system":
@@ -14,7 +15,7 @@ struct NativeWidgetSettings: View {
                     number("Refresh every", "interval", provider.interval, in: 1...60, unit: "s")
                     number("Apps to list", "processes", Double(provider.processes), in: 0...15, hint: "0 turns off app sampling")
                     SettingRow(title: "Sort apps by") {
-                        Picker("Sort apps by", selection: Binding(get: { provider.sortBy }, set: {
+                        Picker("Sort apps by", selection: Binding(reading: { provider.sortBy }, set: {
                             editor.setProvider(["sortBy": .string($0.rawValue)], for: widget)
                         })) {
                             Text("Memory").tag(ProcessSort.memory)
@@ -31,7 +32,7 @@ struct NativeWidgetSettings: View {
                 SettingsGroup("Network activity") {
                     number("Refresh every", "interval", provider.interval, in: 1...60, unit: "s")
                     SettingRow(title: "Speed units") {
-                        Picker("Speed units", selection: Binding(get: { provider.units }, set: {
+                        Picker("Speed units", selection: Binding(reading: { provider.units }, set: {
                             editor.setProvider(["units": .string($0.rawValue)], for: widget)
                         })) {
                             Text("Bytes · KiB/s, MiB/s").tag(NetworkUnits.bytes)
@@ -43,7 +44,7 @@ struct NativeWidgetSettings: View {
             case "inputSource":
                 SettingsGroup("Input source") {
                     SettingRow(title: "Show", hint: "Sources without an icon in the Input menu show their language") {
-                        Picker("Show", selection: Binding(get: { provider.label }, set: {
+                        Picker("Show", selection: Binding(reading: { provider.label }, set: {
                             editor.setProvider(["label": .string($0.rawValue)], for: widget)
                         })) {
                             Text("Language · FR, JA").tag(InputSourceLabel.language)
@@ -64,7 +65,7 @@ struct NativeWidgetSettings: View {
                 SettingsGroup("Upcoming meetings") {
                     number("Look ahead", "lookahead", provider.lookahead, in: 1...168, unit: "h")
                     SettingRow(title: "Today only", hint: "Shows only the icon after today's last meeting") {
-                        Toggle("Today only", isOn: Binding(get: { provider.todayOnly }, set: {
+                        Toggle("Today only", isOn: Binding(reading: { provider.todayOnly }, set: {
                             editor.setProvider(["todayOnly": .bool($0)], for: widget)
                         }))
                         .toggleStyle(.switch).labelsHidden().controlSize(.small)
@@ -78,7 +79,7 @@ struct NativeWidgetSettings: View {
             case "privacy":
                 SettingsGroup("Microphone & camera") {
                     SettingRow(title: "Hide when not in use", hint: "Shows only what is in use") {
-                        Toggle("Hide when not in use", isOn: Binding(get: { widget.hideWhenIdle }, set: {
+                        Toggle("Hide when not in use", isOn: Binding(reading: { widget.hideWhenIdle }, set: {
                             editor.set(["hideWhenIdle": .bool($0)], for: widget.id)
                         }))
                         .toggleStyle(.switch).labelsHidden().controlSize(.small)
@@ -96,7 +97,7 @@ struct NativeWidgetSettings: View {
 
     private func number(_ title: String, _ key: String, _ value: Double, in range: ClosedRange<Double>,
                         unit: String = "", scale: Double = 1, hint: String? = nil) -> some View {
-        NumberDraft(value: Binding(get: { value * scale }, set: { editor.setProvider([key: .number($0 / scale)], for: widget) })) { value in
+        NumberDraft(value: Binding(reading: { value * scale }, set: { editor.setProvider([key: .number($0 / scale)], for: widget) })) { value in
             SettingRow(title: title, scrub: Scrub(value: value, range: range), hint: hint) {
                 NumberField(title: title, value: value, range: range, unit: unit)
             }

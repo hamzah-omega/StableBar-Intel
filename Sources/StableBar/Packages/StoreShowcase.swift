@@ -4,6 +4,7 @@ import SwiftUI
 /// An item of the wall in front of it, at real size: its picture comes forward from its place as the wall dims, and goes back
 /// there. Once it has arrived, the live widget takes the picture's place. Beside it is what it does and what you can do with it.
 struct StoreShowcase<Status: View, Actions: View>: View {
+    @BodyTracking private var tracked
     let entry: StoreWallEntry
     let look: Configuration
     let style: StorePictures.Style
@@ -26,7 +27,7 @@ struct StoreShowcase<Status: View, Actions: View>: View {
     @FocusState private var focused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         GeometryReader { proxy in
             ZStack {
                 // The wall is gone before there's something to read over it, and stays in sight only around the edges.
@@ -114,6 +115,7 @@ struct StoreShowcase<Status: View, Actions: View>: View {
 
 /// The item in front, `progress` of the way from its `home` on the wall.
 private struct StoreShowcaseItem<Status: View, Actions: View>: View, Animatable {
+    @BodyTracking private var tracked
     let entry: StoreWallEntry
     let look: Configuration
     let style: StorePictures.Style
@@ -142,7 +144,7 @@ private struct StoreShowcaseItem<Status: View, Actions: View>: View, Animatable 
     /// The state of the package's sample shown. An update can leave it fewer than there were.
     private var state: Int { min(chosenState, max(0, states.count - 1)) }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let drawn = entry.picture.size!
         // A tile alone is shown larger than it is, where only its picture is sharp.
         let isLive = arrived && entry.isDrawable && (state != 0 || drawn.popup != nil)
@@ -221,6 +223,7 @@ private struct StoreShowcaseItem<Status: View, Actions: View>: View, Animatable 
 
 /// The widget the picture was drawn from, live, in one state of its sample. Drawn again only for another state or look.
 private struct StoreLiveWidget: View, Equatable {
+    @BodyTracking private var tracked
     let id: String
     let content: StoreStage.Content
     let version: String
@@ -234,7 +237,7 @@ private struct StoreLiveWidget: View, Equatable {
         one.id == other.id && one.version == other.version && one.state == other.state && one.style == other.style
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         switch content {
         case let .widgets(data, symbol):
             let scene = StoreWidgetScene(data: data, symbol: symbol, state: state, look: look, scheme: style.scheme)

@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Observe decoration separately from the bar's width measurement and horizontal planning.
 struct BarSurface: ViewModifier {
+    @BodyTracking private var tracked
     let store: BarStore
     let settings: BarSettings
     let kind: ScreenKind
@@ -13,7 +14,7 @@ struct BarSurface: ViewModifier {
     @Environment(\.offscreenSnapshot) private var offscreen
     @Environment(\.barPreview) private var preview
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         let style = store.barPresentation.barStyle(on: kind)
         // An image has no Liquid Glass, so there the theme's gradient stands in for the sheet.
         let sheet = settings.flows && !offscreen
@@ -53,6 +54,7 @@ struct BarSurface: ViewModifier {
 }
 
 struct GlassBackground<S: Shape>: ViewModifier {
+    @BodyTracking private var tracked
     let fill: BackgroundFill?
     let glass: GlassSettings
     let surface: KeyPath<GlassSettings, Bool>
@@ -63,7 +65,7 @@ struct GlassBackground<S: Shape>: ViewModifier {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.glassBackdrop) private var backdrop
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         let painted = glass.painted(fill, on: surface, reduceTransparency: reduceTransparency)
         if #available(macOS 26, *), glass.enabled, glass[keyPath: surface], !reduceTransparency {
             // Keep one view structure while the color comes and goes (hover, open, data states): switching
@@ -192,9 +194,10 @@ extension WidgetAppearance {
 /// Paint inside the visible strip; neither border choice contributes to layout or hit testing.
 /// Shared with Customize so its theme cards show the same outline as the bar.
 struct BarBorder: View {
+    @BodyTracking private var tracked
     let style: WidgetStyle
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Group {
             if style.borderEdges == .all {
                 RoundedRectangle(cornerRadius: max(0, style.cornerRadius ?? 0))

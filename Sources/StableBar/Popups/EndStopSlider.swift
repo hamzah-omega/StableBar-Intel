@@ -190,6 +190,7 @@ final class EndStopSliderModel {
 /// macOS's own slider. Dragging past `maximum` holds the knob there until the pointer is well into the notch, then
 /// snaps it onto the end stop with a haptic tick. It sends its value when the drag ends, as the native slider does.
 struct EndStopSlider: View {
+    @BodyTracking private var tracked
     let title: String
     let value: Double
     let minimum: Double
@@ -232,7 +233,7 @@ struct EndStopSlider: View {
     }
 
     /// Its title beside it, as the native slider shows its label, unless labels are hidden, as in hover controls.
-    var body: some View { Tracked {
+    var body: some View { tracked {
         LabeledContent {
             slider
         } label: {

@@ -84,6 +84,7 @@ final class WidgetAddPopoverModel {
 }
 
 struct WidgetAddPopoverView: View {
+    @BodyTracking private var tracked
     @Perception.Bindable var model: WidgetAddPopoverModel
     let store: BarStore
     var availableSize = CGSize(width: 540, height: 620)
@@ -94,7 +95,7 @@ struct WidgetAddPopoverView: View {
     @FocusState private var searchFocused: Bool
     @State private var addedID: String?
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading, spacing: 10) {
             if showsTitle { Text(title).font(.system(size: 10, weight: .bold)).foregroundStyle(.secondary) }
             if let review = model.setup.review {
@@ -119,7 +120,7 @@ struct WidgetAddPopoverView: View {
                         Text("Add to").font(.system(size: 12))
                         Spacer()
                         ForEach(model.kinds, id: \.self) { kind in
-                            Toggle(kind.name, isOn: Binding(get: { model.checked.contains(kind) }, set: { model.setChecked(kind, $0) }))
+                            Toggle(kind.name, isOn: Binding(reading: { model.checked.contains(kind) }, set: { model.setChecked(kind, $0) }))
                                 .toggleStyle(.checkbox)
                                 .font(.system(size: 12))
                         }

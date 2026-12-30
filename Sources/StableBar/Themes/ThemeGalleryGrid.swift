@@ -5,6 +5,7 @@ import SwiftUI
 /// The Included, Yours and Store themes, as the Store's wall shows them. A view of its own, so a preview, download or error that
 /// arrives redraws the gallery, not the rest of Appearance.
 struct ThemeGalleryGrid: View {
+    @BodyTracking private var tracked
     let editor: ConfigurationEditor
     let pictures: StorePictures
     let screen: ScreenKind?
@@ -23,7 +24,7 @@ struct ThemeGalleryGrid: View {
 
     private var gallery: ThemeGallery { editor.gallery }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let sections = gallerySections
         let items = sections.flatMap(\.items)
         // Offscreen drawings are twice their size in points.

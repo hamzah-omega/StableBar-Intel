@@ -52,6 +52,7 @@
     public subscript<Subject>(
       dynamicMember keyPath: ReferenceWritableKeyPath<Value, Subject>
     ) -> Binding<Subject> where Value: AnyObject {
+      if #available(macOS 14, *), !isObservationBeta {} else { _ = wrappedValue[keyPath: keyPath] }
       #if DEBUG && canImport(SwiftUI)
         func open<V: Perceptible>(_: V.Type) -> Binding<Subject> {
           ($observer as! ObservedObject<Observer<V>>.Wrapper).object[

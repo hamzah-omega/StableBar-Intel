@@ -81,10 +81,11 @@ extension DescribedWidgets {
 
 /// What's happening now, on one line, with ways to follow and stop it.
 struct WidgetProgressRow: View {
+    @BodyTracking private var tracked
     let described: DescribedWidgets
     let watch: () -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: 8) {
             if described.machine.request?.writer != .chat { ProgressView().controlSize(.small) }
             Text(described.progress).foregroundStyle(.secondary)
@@ -97,11 +98,12 @@ struct WidgetProgressRow: View {
 
 /// Everything the writer is doing: each step with its note. For a chat app, what to do there.
 struct WidgetProgressSteps: View {
+    @BodyTracking private var tracked
     let described: DescribedWidgets
     @Environment(\.fixedDate) private var fixedDate
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         if case let .writing(request, refusal) = described.machine.mode {
             VStack(alignment: .leading, spacing: 10) {
                 if let refusal {
@@ -157,11 +159,12 @@ struct WidgetProgressSteps: View {
 
 /// What the writer said instead of writing a widget.
 struct WidgetReply: View {
+    @BodyTracking private var tracked
     let request: DescribeWidgetStateMachine.Request
     let reply: String
     let described: DescribedWidgets
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: "text.bubble").foregroundStyle(.tint).frame(width: 16)
             VStack(alignment: .leading, spacing: 3) {
@@ -181,11 +184,12 @@ struct WidgetReply: View {
 
 /// The newest lines of the file being written.
 struct WidgetFileBeingWritten: View {
+    @BodyTracking private var tracked
     static let lines = 14
 
     let described: DescribedWidgets
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Text(described.draft.newestLines)
             .font(.system(size: 10.5, design: .monospaced)).foregroundStyle(.secondary)
             .lineLimit(Self.lines, reservesSpace: true)
@@ -197,6 +201,7 @@ struct WidgetFileBeingWritten: View {
 
 /// Asking a chat app by hand: the request goes there through the clipboard, and its answer comes back the same way.
 private struct ChatExchange: View {
+    @BodyTracking private var tracked
     let described: DescribedWidgets
     let isCorrecting: Bool
 
@@ -205,7 +210,7 @@ private struct ChatExchange: View {
         NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0)
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         step(1, isCorrecting ? "What’s wrong is on your clipboard. Paste it into the same chat." : "The request is on your clipboard. Paste it into a chat app.") {
             ForEach(Self.apps, id: \.self) { app in
                 Button("Open \(app.deletingPathExtension().lastPathComponent)") { NSWorkspace.shared.open(app) }

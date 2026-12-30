@@ -39,10 +39,11 @@ extension View {
 }
 
 private struct GlassSurface<Shape: InsettableShape>: ViewModifier {
+    @BodyTracking private var tracked
     let shape: Shape
     @Environment(\.colorScheme) private var colorScheme
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         let palette = GlassPalette(colorScheme)
         return content
             .background(palette.fill(0.15), in: shape)
@@ -88,10 +89,11 @@ struct GlassButtonStyle: ButtonStyle {
 
 /// The round × in a corner, which Esc presses too.
 struct GlassCloseButton: View {
+    @BodyTracking private var tracked
     let title: String
     let action: () -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button(action: action) {
             Image(systemName: "xmark")
                 .font(.system(size: 11, weight: .bold))
@@ -109,9 +111,10 @@ struct GlassCloseButton: View {
 
 /// A pill that opens a menu: its title and a chevron.
 struct GlassPill<Title: View>: View {
+    @BodyTracking private var tracked
     @ViewBuilder let title: Title
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: 6) {
             title
             Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).opacity(0.8)

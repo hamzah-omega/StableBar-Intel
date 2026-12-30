@@ -2,6 +2,7 @@ import Perception
 import SwiftUI
 
 struct ThemeGroupingToolbar: View {
+    @BodyTracking private var tracked
     let editor: ConfigurationEditor
     let provenance: GroupProvenance
     let names: [String: String]
@@ -11,7 +12,7 @@ struct ThemeGroupingToolbar: View {
     private enum Confirmation { case keep, reset }
     @State private var confirmation: Confirmation?
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let theme = editor.selectedTheme.name
         let paused = provenance.summary.paused
         let changes = provenance.groupingChanges
@@ -64,7 +65,7 @@ struct ThemeGroupingToolbar: View {
         .font(.system(size: 12))
         .lineLimit(1)
         .confirmationDialog(confirmation == .keep ? "Keep these groups across themes?" : "Reset \(theme) grouping?",
-                            isPresented: Binding(get: { confirmation != nil }, set: { if !$0 { confirmation = nil } }),
+                            isPresented: Binding(reading: { confirmation != nil }, set: { if !$0 { confirmation = nil } }),
                             presenting: confirmation) { action in
             switch action {
             case .keep: Button("Keep Groups") { editor.adoptAllThemeGroups() }
@@ -79,6 +80,7 @@ struct ThemeGroupingToolbar: View {
 }
 
 struct GroupChangesButton: View {
+    @BodyTracking private var tracked
     let label: String
     let title: String
     let changes: [ThemeEdit]
@@ -88,7 +90,7 @@ struct GroupChangesButton: View {
     let memberships: [String: GroupProvenance.Membership]
     @State private var showing = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button { showing.toggle() } label: {
             HStack(spacing: 4) {
                 Text(label)
@@ -168,9 +170,10 @@ struct GroupChangesButton: View {
 }
 
 struct GroupingHelpButton: View {
+    @BodyTracking private var tracked
     @State private var showing = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button { showing.toggle() } label: {
             Image(systemName: "questionmark.circle")
                 .font(.system(size: 15))

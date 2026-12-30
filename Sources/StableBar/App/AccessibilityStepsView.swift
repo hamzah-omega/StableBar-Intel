@@ -3,6 +3,7 @@ import SwiftUI
 
 /// The steps that give StableBar Accessibility access from macOS 27.3, in a card beside System Settings.
 struct AccessibilityStepsView: View {
+    @BodyTracking private var tracked
     typealias Step = AccessibilityGuideState.Step
 
     /// Room for the card's shadow. It stays within the gap to System Settings, since the shadow catches clicks.
@@ -20,7 +21,7 @@ struct AccessibilityStepsView: View {
             .reduce(.zero) { CGSize(width: max($0.width, $1.width), height: max($0.height, $1.height)) }
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         card.padding(Self.shadowMargin)
             .frame(maxHeight: .infinity, alignment: .top)
             .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: mode)

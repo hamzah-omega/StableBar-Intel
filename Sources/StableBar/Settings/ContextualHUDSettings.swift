@@ -3,10 +3,11 @@ import SwiftUI
 
 /// Labs › Contextual HUD: the built-in strips the Contextual HUD widget shows and how long an app stays in front first.
 struct ContextualHUDSettings: View {
+    @BodyTracking private var tracked
     let editor: ConfigurationEditor
     private var store: BarStore { editor.store }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let hud = StyleFields(store: store, path: "contextualHUD",
                               values: (try? store.effectiveDocument["contextualHUD"]?.decoded([String: ConfigurationValue].self)) ?? [:],
                               set: { editor.change(ConfigurationEdit(action: .contextualHUD, properties: $0)) },
@@ -14,7 +15,7 @@ struct ContextualHUDSettings: View {
         SettingRow(title: "Strips", hint: "The Contextual HUD widget shows these for the app in front, after your own rules.") {
             HStack(spacing: 12) {
                 ForEach(ContextualHUDConfiguration.Preset.allCases, id: \.self) { preset in
-                    Toggle(preset.rawValue.capitalized, isOn: Binding(get: { presets(hud).contains(preset) }, set: { on in
+                    Toggle(preset.rawValue.capitalized, isOn: Binding(reading: { presets(hud).contains(preset) }, set: { on in
                         let chosen = ContextualHUDConfiguration.Preset.allCases.filter { $0 == preset ? on : presets(hud).contains($0) }
                         editor.change(ConfigurationEdit(action: .contextualHUD, properties: ["presets": .array(chosen.map { .string($0.rawValue) })]))
                     }))

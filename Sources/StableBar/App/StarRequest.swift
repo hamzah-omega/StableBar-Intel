@@ -166,10 +166,11 @@ struct GitHubStars: Sendable {
 
 /// The update popup's line asking for a star, in the theme's popup style. × stops the request.
 struct StarRequestLine: View {
+    @BodyTracking private var tracked
     let request: StarRequest
     let appearance: WidgetAppearance
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             if case let .thanked(account) = request.state {
                 HStack(alignment: .firstTextBaseline, spacing: 5) {

@@ -109,10 +109,11 @@ final class ApplicationMoveController {
 
 /// Settings' Open at login row. Confirmation stays where the move was requested.
 struct ApplicationMoveControls: View {
+    @BodyTracking private var tracked
     let controller: ApplicationMoveController
     let resume: () -> ApplicationMoveResume?
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .trailing, spacing: 8) {
             if let confirmation = controller.confirmation {
                 Text(confirmation).fixedSize(horizontal: false, vertical: true)

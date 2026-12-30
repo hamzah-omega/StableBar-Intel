@@ -66,6 +66,7 @@ enum DiagnosticsSelection: Hashable {
 
 /// Status's rows in Help's sidebar: the overview, crashes, unexpected quits and each widget, those needing attention first.
 struct DiagnosticsSidebarRows: View {
+    @BodyTracking private var tracked
     @Perception.Bindable var editor: ConfigurationEditor
     /// Taken each time Status is shown, so a widget doesn't jump in the list while it's being fixed.
     @State private var needingAttention: Set<String>
@@ -81,7 +82,7 @@ struct DiagnosticsSidebarRows: View {
 
     private var store: BarStore { editor.store }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let widgets = store.configuration?.widgets ?? []
         let names = WidgetDisplayName.names(for: widgets, packageNames: store.widgetPackageNames, providers: store.configuration?.providers ?? [:])
         let crashes = store.crashReports
@@ -128,6 +129,7 @@ struct DiagnosticsSidebarRows: View {
 }
 
 struct DiagnosticsView: View {
+    @BodyTracking private var tracked
     @Environment(\.macOSVersion) private var macOSVersion
     @Perception.Bindable var editor: ConfigurationEditor
     @State private var event = "manual"
@@ -150,7 +152,7 @@ struct DiagnosticsView: View {
         WidgetDisplayName.names(for: widgets, packageNames: store.widgetPackageNames, providers: store.configuration?.providers ?? [:])
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(spacing: 0) {
             if let error = error ?? store.configurationError {
                 Label(error, systemImage: "exclamationmark.triangle.fill")

@@ -4,13 +4,14 @@ import SwiftUI
 /// The tiles a Quick toggles widget shows, in the panel's cards and order, then the tiles it doesn't: a button adds or
 /// removes a tile, and dragging a shown tile moves it within its card.
 struct QuickTogglesSettings: View {
+    @BodyTracking private var tracked
     let editor: ConfigurationEditor
     let widget: WidgetConfiguration
     let tiles: [QuickTile]
     /// The row a tile is dragged over.
     @State private var target: QuickTile?
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading, spacing: 6) {
             heading("Shown", hint: "In the panel’s order. Drag a tile to move it within its card.")
             ForEach(cards, id: \.self) { card in

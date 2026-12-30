@@ -4,6 +4,7 @@ import QuartzCore
 import SwiftUI
 
 struct ProgressRule: View {
+    @BodyTracking private var tracked
     let value: Double
     let target: Double?
     let animation: WidgetAnimation
@@ -24,7 +25,7 @@ struct ProgressRule: View {
         return abs(next - current) >= threshold
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let clamped = progressFraction(value)
         let clampedTarget = target.map(progressFraction)
         Group {
@@ -50,6 +51,7 @@ struct ProgressRule: View {
 }
 
 struct ProgressRing: View {
+    @BodyTracking private var tracked
     let value: Double
     let animation: WidgetAnimation
     let color: Color
@@ -61,7 +63,7 @@ struct ProgressRing: View {
     @Environment(\.fixedDate) private var fixedDate
     @Environment(\.offscreenSnapshot) private var offscreen
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         // A step of 0.1% stays under a point along rings up to about a hundred points across.
         let fraction = quantizedProgress(value, step: 0.001)
         let arc = 1 - gap / 360
@@ -521,6 +523,7 @@ final class ProgressRingArcNSView: NSView {
 }
 
 struct ProgressSegments: View {
+    @BodyTracking private var tracked
     let value: Double
     let count: Int
     let color: Color
@@ -528,7 +531,7 @@ struct ProgressSegments: View {
     let spacing: Double
     let cornerRadius: Double
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let lit = litSegments(value, of: count)
         HStack(spacing: spacing) {
             ForEach(0..<count, id: \.self) { index in

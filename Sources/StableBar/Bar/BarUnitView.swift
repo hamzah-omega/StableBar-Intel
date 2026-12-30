@@ -7,7 +7,8 @@ enum BarExpansion {
 
 /// Marks the bar's hidden copy that measures widget widths and keeps it still: nothing animates there.
 struct MeasuringCopy: ViewModifier {
-    func body(content: Content) -> some View { Tracked {
+    @BodyTracking private var tracked
+    func body(content: Content) -> some View { tracked {
         content
             .environment(\.measuringBarWidths, true)
             .transaction { transaction in
@@ -18,6 +19,7 @@ struct MeasuringCopy: ViewModifier {
 }
 
 struct BarUnitView: View {
+    @BodyTracking private var tracked
     let unit: BarUnit
     let config: Configuration
     let store: BarStore
@@ -25,7 +27,7 @@ struct BarUnitView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.measuringBarWidths) private var measuring
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         if unit.isSpacer {
             Color.clear.frame(minWidth: unit.widgets[0].style.minWidth ?? 0,
                               idealWidth: unit.widgets[0].style.minWidth ?? 0, maxWidth: .infinity, minHeight: 1)
@@ -44,6 +46,7 @@ struct BarUnitView: View {
 
 /// The same group spacing and surface wrap normal widgets and their edit decorations.
 struct BarUnitSurface<Content: View>: View {
+    @BodyTracking private var tracked
     let style: WidgetStyle
     let defaults: WidgetStyle
     let spacing: Double
@@ -53,7 +56,7 @@ struct BarUnitSurface<Content: View>: View {
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let painted = glass.painted(style.background, on: \.groups, reduceTransparency: reduceTransparency)
         let groupHasGlass: Bool = if #available(macOS 26, *), glass.enabled, glass.groups, !reduceTransparency {
             style.background?.isVisible(in: colorScheme) ?? false

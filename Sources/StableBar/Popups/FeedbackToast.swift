@@ -189,10 +189,11 @@ private final class FeedbackToastPanel: NSPanel {
 }
 
 private struct FeedbackToastView: View {
+    @BodyTracking private var tracked
     let toast: FeedbackToast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         if let message = toast.current {
             HStack(spacing: 8) {
                 Image(systemName: message.symbol)

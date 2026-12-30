@@ -2,6 +2,7 @@ import Perception
 import SwiftUI
 
 struct HoverLayoutView<Content: View>: View {
+    @BodyTracking private var tracked
     let widget: WidgetConfiguration
     let layout: PopupBlock
     let store: BarStore
@@ -17,7 +18,7 @@ struct HoverLayoutView<Content: View>: View {
     @Environment(\.barExpansion) private var barExpansion
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let expanded = barExpansion.map { $0 == .granted } ?? (store.barPresentation.presentations[widget.id]?.expandedDisplays.contains(monitor) == true)
         let appearance = WidgetAppearance(style.inherited, defaults: WidgetStyle())
         HoverExpansionLayout(expansion: expanded ? 1 : 0, spacing: appearance.spacing, controlsBefore: widget.position == .right) {

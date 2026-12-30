@@ -3,10 +3,11 @@ import SwiftUI
 
 /// Settings › AI assistants: the assistants on this Mac, what each needs before it answers, and the one features use by default.
 struct AssistantsSettings: View {
+    @BodyTracking private var tracked
     let editor: ConfigurationEditor
     private let assistants = Assistants.shared
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         SettingsGroup("Assistants", detail: "StableBar uses your own, with their own sign-ins.") {
             ForEach(AgentTool.allCases, id: \.self) { AssistantRow(tool: $0, assistants: assistants) }
         }
@@ -15,7 +16,7 @@ struct AssistantsSettings: View {
         SettingsGroup("Default", detail: "A feature where you chose an assistant yourself keeps your choice.") {
             SettingRow(title: "Assistant", hint: "Automatic uses the first one that’s ready.") {
                 SettingsMenu(title: "Assistant", selectedTitle: assistants.preferred?.name ?? "Automatic") {
-                    choices("Assistant", selection: Binding(get: { assistants.preferred }, set: { assistants.prefer($0) }),
+                    choices("Assistant", selection: Binding(reading: { assistants.preferred }, set: { assistants.prefer($0) }),
                             AgentTool.allCases.filter { assistants.statuses[$0] != .disconnected }.map { ($0, $0.name) })
                 }
             }
@@ -23,14 +24,14 @@ struct AssistantsSettings: View {
                 let model = models.first { $0.id == assistants.model }
                 SettingRow(title: "Model") {
                     SettingsMenu(title: "Model", selectedTitle: model?.name ?? assistants.model ?? "Automatic") {
-                        choices("Model", selection: Binding(get: { assistants.model }, set: { assistants.prefer(tool, model: $0) }),
+                        choices("Model", selection: Binding(reading: { assistants.model }, set: { assistants.prefer(tool, model: $0) }),
                                 models.map { ($0.id, $0.name) })
                     }
                 }
                 if let model, !model.efforts.isEmpty {
                     SettingRow(title: "Thinking", hint: "More thinking takes longer and uses more of your plan.") {
                         SettingsMenu(title: "Thinking", selectedTitle: assistants.effort?.name ?? "Automatic") {
-                            choices("Thinking", selection: Binding(get: { assistants.effort }, set: { assistants.prefer(tool, model: model.id, effort: $0) }),
+                            choices("Thinking", selection: Binding(reading: { assistants.effort }, set: { assistants.prefer(tool, model: model.id, effort: $0) }),
                                     model.efforts.map { ($0, $0.name) })
                         }
                     }
@@ -81,11 +82,12 @@ struct AssistantsSettings: View {
 }
 
 private struct AssistantRow: View {
+    @BodyTracking private var tracked
     let tool: AgentTool
     let assistants: Assistants
     @State private var error: String?
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         SettingRow(title: tool.name, hint: error ?? hint) {
             switch assistants.statuses[tool] {
             case nil, .found: ProgressView().controlSize(.small)
@@ -118,11 +120,12 @@ private struct AssistantRow: View {
 /// Gets an assistant to answer: its maker's installer or its own sign-in in the terminal, connecting it again, or another check
 /// after an error.
 struct AssistantFixButton: View {
+    @BodyTracking private var tracked
     let tool: AgentTool
     let assistants: Assistants
     @Binding var error: String?
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         switch assistants.statuses[tool] {
         case .missing: Button("Install…") { runInTerminal(tool.installCommand) }.help("Opens your terminal with \(tool.maker)’s installer, then its sign-in")
         case .signedOut: Button("Sign in…") { runInTerminal(tool.signInCommand) }.help("Opens your terminal with \(tool.name)’s own sign-in")
@@ -152,10 +155,11 @@ extension View {
 }
 
 private struct AssistantsCheck: ViewModifier {
+    @BodyTracking private var tracked
     let assistants: Assistants
     @Environment(\.offscreenSnapshot) private var offscreen
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         content
             .onAppear(perform: check)
             .onReceive(NotificationCenter.default.publisher(for: loginShellEnvironmentLoaded)) { _ in check() }

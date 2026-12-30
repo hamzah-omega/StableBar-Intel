@@ -4,10 +4,11 @@ import SwiftUI
 
 /// The icon the Input menu shows for an input source, tinted like a symbol when it is a mask.
 struct InputSourceIcon: View {
+    @BodyTracking private var tracked
     let path: String
     let size: Double
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         if let icon = InputSourceImages.icon(at: path) {
             Image(nsImage: icon.image)
                 .renderingMode(icon.isMask ? .template : .original)

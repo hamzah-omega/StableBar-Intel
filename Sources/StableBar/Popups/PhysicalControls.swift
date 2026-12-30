@@ -355,6 +355,7 @@ final class PhysicalSegmentModel {
 /// Follows a press: `began` on the first change, `changed` after, and `ended` with whether it ended within 6 points of
 /// the view and whether the system cancelled it.
 private struct PhysicalPress: ViewModifier {
+    @BodyTracking private var tracked
     let began: @MainActor (CGPoint) -> Void
     var changed: @MainActor (CGPoint) -> Void = { _ in }
     let ended: @MainActor (CGPoint, _ inside: Bool, _ cancelled: Bool) -> Void
@@ -363,7 +364,7 @@ private struct PhysicalPress: ViewModifier {
     @State private var last = CGPoint.zero
     @GestureState private var active = false
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         content
             .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
             .gesture(DragGesture(minimumDistance: 0)
@@ -437,6 +438,7 @@ extension View {
 /// A popup slider that moves in steps: its knob is pulled toward the nearest step, ticks and pops each dot it crosses,
 /// and grows under the pointer. It sends its value when the drag ends, and at once for a key or VoiceOver step.
 struct PhysicalSteppedSlider: View {
+    @BodyTracking private var tracked
     let title: String
     let value: Double
     let range: ClosedRange<Double>
@@ -457,7 +459,7 @@ struct PhysicalSteppedSlider: View {
     private var steps: SliderSteps { SliderSteps(range: range, step: step) }
     private var shown: Double { local ?? steps.stepped(value) }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: Self.spacing) {
             if !hidesLabel {
                 Text(title).onGeometryChange(for: Double.self) { $0.size.width } action: { labelWidth = $0 }
@@ -588,6 +590,7 @@ private extension PopupStepTrack {
 /// A checkbox that squashes under the pointer and draws its tick on. It toggles when the pointer is released on it, or
 /// for Space.
 struct PhysicalCheckbox: View {
+    @BodyTracking private var tracked
     let title: String
     let isOn: Bool
     let appearance: WidgetAppearance
@@ -606,7 +609,7 @@ struct PhysicalCheckbox: View {
 
     private var shown: Bool { model.shown(isOn) }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let feel = SpringClock.shared.feel
         let look = PhysicalCheckboxModel.look(on: model.on.value, feel: feel)
         let squash = PressSink.look(amount: model.press.value, depth: 0.14, feel: feel)
@@ -663,6 +666,7 @@ struct PhysicalCheckbox: View {
 /// A segmented control whose pill stretches toward the segment it goes to, and can be dragged across the segments.
 /// Arrow keys move one segment.
 struct PhysicalSegmented: View {
+    @BodyTracking private var tracked
     let title: String
     let options: [PopupControlOption]
     let selection: String
@@ -687,7 +691,7 @@ struct PhysicalSegmented: View {
     private var index: Int { options.firstIndex { $0.value == shown } ?? 0 }
     private var radius: Double { min(appearance.cornerRadius, 9) }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         LabeledContent {
             control
         } label: {
@@ -804,12 +808,13 @@ struct PressButtonStyle: ButtonStyle {
 }
 
 private struct PressSinking: View {
+    @BodyTracking private var tracked
     let configuration: ButtonStyleConfiguration
     let depth: Double
     @State private var sink = PressSink()
     @Environment(\.isEnabled) private var isEnabled
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let look = sink.look(depth: depth)
         configuration.label
             .opacity((isEnabled ? 1 : 0.5) * look.opacity)
@@ -824,12 +829,13 @@ enum HoverFillFade {
 }
 
 private struct HoverFill<Fill: ShapeStyle, FillShape: Shape>: ViewModifier {
+    @BodyTracking private var tracked
     let fill: Fill
     let shape: FillShape
     let enabled: Bool
     @State private var hovering = false
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         let shown = hovering && enabled
         content
             .background { shape.fill(fill).opacity(shown ? 1 : 0).animation(.easeOut(duration: HoverFillFade.duration(hovering: shown)), value: shown) }
@@ -839,12 +845,13 @@ private struct HoverFill<Fill: ShapeStyle, FillShape: Shape>: ViewModifier {
 
 /// A row that sinks while pressed and runs `action` when the pointer lets go on it.
 private struct PressRow: ViewModifier {
+    @BodyTracking private var tracked
     let depth: Double
     let action: () -> Void
     @State private var sink = PressSink()
     @Environment(\.isEnabled) private var isEnabled
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         let look = sink.look(depth: depth)
         content
             .scaleEffect(look.scale)
@@ -940,12 +947,13 @@ private extension EnvironmentValues {
 }
 
 private struct HoverLensContainer<Fill: ShapeStyle>: ViewModifier {
+    @BodyTracking private var tracked
     let fill: Fill
     let cornerRadius: Double
     @State private var model = HoverLensModel()
     @State private var space = UUID()
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         let frame = model.frame
         let scale = model.scale
         let alpha = min(1, max(0, model.opacity.value))
@@ -966,6 +974,7 @@ private struct HoverLensContainer<Fill: ShapeStyle>: ViewModifier {
 }
 
 private struct HoverLensRow<Fill: ShapeStyle, FillShape: Shape>: ViewModifier {
+    @BodyTracking private var tracked
     let fallbackFill: Fill
     let fallbackShape: FillShape
     let enabled: Bool
@@ -974,7 +983,7 @@ private struct HoverLensRow<Fill: ShapeStyle, FillShape: Shape>: ViewModifier {
     @State private var frame = CGRect.zero
     @State private var hovering = false
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         if let lens {
             let space = lens.space
             content
@@ -1001,6 +1010,7 @@ private struct HoverLensRow<Fill: ShapeStyle, FillShape: Shape>: ViewModifier {
 
 /// A checkmark that draws itself along its stroke on a spring when selected, and fades whole under Reduce Motion.
 struct DrawnCheckmark<Style: ShapeStyle>: View {
+    @BodyTracking private var tracked
     let selected: Bool
     let style: Style
     var size: Double = 16
@@ -1015,7 +1025,7 @@ struct DrawnCheckmark<Style: ShapeStyle>: View {
         _drawn = State(initialValue: Spring(selected ? 1 : 0, role: .draw, epsilon: 0.002, fades: true))
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let look = DrawnCheckmarkLook.look(value: drawn.value, feel: SpringClock.shared.feel)
         CheckShape().trim(from: 0, to: look.trim)
             .stroke(style, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
@@ -1141,6 +1151,7 @@ final class PhysicalSwitchModel {
 
 /// A switch in the theme's colors whose thumb can be clicked or dragged and squashes into either end.
 struct PhysicalSwitch: View {
+    @BodyTracking private var tracked
     let isOn: Bool
     let label: String
     let appearance: WidgetAppearance
@@ -1160,7 +1171,7 @@ struct PhysicalSwitch: View {
         _model = State(initialValue: PhysicalSwitchModel(isOn: isOn))
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let feel = SpringClock.shared.feel
         let look = PhysicalSwitchModel.look(pos: model.pos.value, velocity: model.pos.velocity, press: model.press.value,
                                             width: width, height: height, feel: feel)

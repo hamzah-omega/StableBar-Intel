@@ -79,9 +79,10 @@ import Testing
 }
 
 private struct TileKeyboardHarness: View {
+    @BodyTracking private var tracked
     let probe: TileKeyboardProbe
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack {
             SwiftUI.ForEach(0..<2) { index in
                 SetupTile(selected: index == 0, focusChanged: { focused in

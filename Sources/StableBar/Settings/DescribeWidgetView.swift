@@ -10,6 +10,7 @@ enum DescribedPage: Equatable {
 
 /// Labs › Describe a widget: a widget asked for in plain words, and the ones built that way.
 struct DescribeWidgetView: View {
+    @BodyTracking private var tracked
     let editor: ConfigurationEditor
     @State private var deleting: WidgetPackageManifest?
     @FocusState private var focused: Bool
@@ -28,7 +29,7 @@ struct DescribeWidgetView: View {
         }
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(spacing: 0) {
             if let shownVersions { DescribedWidgetPage(editor: editor, versions: shownVersions) } else { list }
         }
@@ -161,6 +162,7 @@ private struct WidgetIdea {
 }
 
 private struct DescribedWidgetRow: View {
+    @BodyTracking private var tracked
     let versions: [DescribedWidgets.Version]
     let editor: ConfigurationEditor
     @Binding var deleting: WidgetPackageManifest?
@@ -169,7 +171,7 @@ private struct DescribedWidgetRow: View {
 
     private var library: PackageLibrary { editor.store.packageLibrary }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let active = versions.first { library.isActive($0.manifest) }?.manifest
         // One that was on the bar comes back as it was there.
         let kept = versions.first { version in library.selections.contains { $0.id == version.manifest.id && $0.version == version.manifest.version } }
@@ -229,10 +231,11 @@ private struct DescribedWidgetRow: View {
 }
 
 struct DescribedWidgetStatus: View {
+    @BodyTracking private var tracked
     let isOnBar: Bool
     let error: String?
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         if isOnBar, let error {
             Text("Stopped").font(.system(size: 11.5)).foregroundStyle(SettingsPalette.warning).help(error)
         } else if isOnBar {
@@ -245,6 +248,7 @@ struct DescribedWidgetStatus: View {
 
 /// A widget as it looks on the bar, from its sample.
 private struct DescribedWidgetTile: View {
+    @BodyTracking private var tracked
     private static let plate = CGSize(width: 116, height: 40)
 
     let manifest: WidgetPackageManifest
@@ -252,7 +256,7 @@ private struct DescribedWidgetTile: View {
     @State private var size = CGSize(width: 1, height: 1)
     @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let library = editor.store.packageLibrary
         ZStack {
             if let data = library.previews[manifest.versionKey], let look = editor.store.configuration {
@@ -275,7 +279,7 @@ extension View {
     /// Asks before `widget` is deleted for good.
     func confirmsDeleting(_ widget: Binding<WidgetPackageManifest?>, in library: PackageLibrary, onDeleted: @escaping () -> Void) -> some View {
         confirmationDialog(widget.wrappedValue.map { "Delete “\($0.name)” forever?" } ?? "",
-                           isPresented: Binding(get: { widget.wrappedValue != nil }, set: { if !$0 { widget.wrappedValue = nil } }),
+                           isPresented: Binding(reading: { widget.wrappedValue != nil }, set: { if !$0 { widget.wrappedValue = nil } }),
                            presenting: widget.wrappedValue) { manifest in
             Button("Delete forever", role: .destructive) {
                 Task {

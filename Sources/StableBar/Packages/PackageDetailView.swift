@@ -7,6 +7,7 @@ enum PackageDetailTab {
 }
 
 struct PackageDetailView: View {
+    @BodyTracking private var tracked
     let store: BarStore
     let library: PackageLibrary
     let draft: PackageDraft
@@ -25,7 +26,7 @@ struct PackageDetailView: View {
     @State private var showingCommands = false
 
     /// Its sections, for a Form the caller draws them in.
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let manifest = draft.inspection.manifest
         Group {
             Section {} header: { confirmations(top) }
@@ -162,7 +163,7 @@ struct PackageDetailView: View {
     private func confirmations(_ content: some View) -> some View {
         let manifest = draft.inspection.manifest
         return content
-            .confirmationDialog("Review additional access", isPresented: Binding(get: { !additions.isEmpty }, set: { if !$0 { additions = [] } })) {
+            .confirmationDialog("Review additional access", isPresented: Binding(reading: { !additions.isEmpty }, set: { if !$0 { additions = [] } })) {
                 Button("Add to bar") {
                     draft.working = true
                     onWorkingChanged?(true)
@@ -191,7 +192,7 @@ struct PackageDetailView: View {
                      : "Its files will be deleted and its widgets removed from the bar. Its settings and saved credentials are kept. This cannot be undone.")
             }
             .confirmationDialog(uninstalling.map { "Uninstall \($0.name) \($0.version)?" } ?? "",
-                                isPresented: Binding(get: { uninstalling != nil }, set: { if !$0 { uninstalling = nil } }),
+                                isPresented: Binding(reading: { uninstalling != nil }, set: { if !$0 { uninstalling = nil } }),
                                 presenting: uninstalling) { version in
                 Button("Uninstall version", role: .destructive) {
                     Task {
@@ -477,6 +478,7 @@ struct PackageDetailView: View {
 /// The top of an item's page in the Store: its icon, its name, where it comes from and what it is, and what you can do
 /// with it.
 struct StoreItemHeader<Actions: View>: View {
+    @BodyTracking private var tracked
     let symbol: String
     let category: WidgetCategory?
     let name: String
@@ -488,7 +490,7 @@ struct StoreItemHeader<Actions: View>: View {
     @ViewBuilder let actions: Actions
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         // In a narrow window the actions go under the name rather than cut it short.
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 12) {
@@ -529,10 +531,11 @@ struct StoreItemHeader<Actions: View>: View {
 
 /// A Store item's symbol on a rounded square in its category's color; a theme's is pink.
 struct StoreTile: View {
+    @BodyTracking private var tracked
     let symbol: String
     let category: WidgetCategory?
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let tint: Color = switch category {
         case .apps?: .blue
         case .system?: .green
@@ -553,11 +556,12 @@ struct StoreTile: View {
 
 /// Why something in the Store didn't work.
 struct StoreErrorLabel: View {
+    @BodyTracking private var tracked
     let error: String
 
     init(_ error: String) { self.error = error }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
             .font(.callout).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
     } }
@@ -565,13 +569,14 @@ struct StoreErrorLabel: View {
 
 /// A short fact on a Store item's page, such as what it runs or needs.
 struct StoreChip: View {
+    @BodyTracking private var tracked
     enum Tone { case good, caution, plain }
 
     let title: String
     let symbol: String
     var tone = Tone.plain
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let color: Color = switch tone {
         case .good: SettingsPalette.success
         case .caution: SettingsPalette.warning
@@ -591,10 +596,11 @@ struct StoreChip: View {
 }
 
 struct PackageTag: View {
+    @BodyTracking private var tracked
     let title: String
     let tint: Color
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Text(title)
             .font(.system(size: 10.5, weight: .semibold))
             .foregroundStyle(tint)

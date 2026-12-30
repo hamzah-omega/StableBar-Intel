@@ -109,6 +109,7 @@ final class PackageSourceDraft {
 
 /// Settings › Store › Sources…: the StableBar Store and the private sources, with their forms.
 struct PackageSourcesView: View {
+    @BodyTracking private var tracked
     let library: PackageLibrary
     /// A join link to open the Add source form with; cleared once the form is open.
     @Binding var link: PackageSourceLink?
@@ -126,7 +127,7 @@ struct PackageSourcesView: View {
         let draft: PackageSourceDraft
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(spacing: 0) {
             HStack {
                 Text("Package sources").font(.headline)
@@ -253,6 +254,7 @@ struct PackageSourcesView: View {
 }
 
 private struct PackageSourceForm: View {
+    @BodyTracking private var tracked
     let library: PackageLibrary
     @Perception.Bindable var draft: PackageSourceDraft
     let tokenSaved: Bool
@@ -264,7 +266,7 @@ private struct PackageSourceForm: View {
     @State private var error: String?
     @Environment(\.dismiss) private var dismiss
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading, spacing: 14) {
             Text(draft.editing.map { "Edit \($0.name)" } ?? "Add a package source").font(.headline)
             Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 12, verticalSpacing: 10) {

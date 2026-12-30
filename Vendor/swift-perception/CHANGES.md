@@ -6,3 +6,5 @@ From https://github.com/pointfreeco/swift-perception, under its MIT license (`LI
 - `IssueReporting.swift` prints an untracked access, with the call stack, instead.
 - `STABLEBAR_FORCE_PERCEPTION=1` in the environment uses the back-port on macOS 14 and later too, so what macOS 13 runs
   can be tested on a newer macOS.
+- `SwiftUI/BodyTracking.swift` is new: it tracks a view's body in that view, and bindings as they're made.
+- `Bindable`'s bindings read their value as they're made, for the same reason.

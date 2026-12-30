@@ -97,10 +97,11 @@ struct GroupStudio {
 }
 
 struct GroupInspectorHeader: View {
+    @BodyTracking private var tracked
     @Perception.Bindable var editor: ConfigurationEditor
     let studio: GroupStudio
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let members = studio.members
         let changes = studio.provenance.changesByGroup[studio.group] ?? []
         let blocker = WidgetGrouping(store: editor.store).ungroupBlocker(studio.group)
@@ -146,12 +147,13 @@ struct GroupInspectorHeader: View {
 
 /// The page of a group in Settings: its members and rules, its look, and where it sits.
 struct GroupInspectorPanel: View {
+    @BodyTracking private var tracked
     @Perception.Bindable var editor: ConfigurationEditor
     let studio: GroupStudio
 
     private var store: BarStore { editor.store }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         if case let .screenTheme(screen, _, name)? = studio.source {
             SettingsCallout(systemImage: "display",
                             text: Text("Only \(screen.phrase)’s theme, \(name), has this group, so it changes in Appearance for that screen.")) {
@@ -177,12 +179,13 @@ struct GroupInspectorPanel: View {
 // MARK: - Members
 
 private struct GroupMembersTab: View {
+    @BodyTracking private var tracked
     @Perception.Bindable var editor: ConfigurationEditor
     let studio: GroupStudio
 
     private var store: BarStore { editor.store }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let members = studio.members
         let grouping = WidgetGrouping(store: store)
         if studio.origin.isTheme, let theme = studio.themeName {
@@ -380,13 +383,14 @@ private struct GroupMembersTab: View {
 
 /// A rule of a group's `members`, with how many widgets it brings in and a button to remove it.
 private struct RuleChip: View {
+    @BodyTracking private var tracked
     let title: String
     let count: Int
     let catchAll: Bool
     let remove: () -> Void
     @State private var hovering = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let matching = count > 0
         HStack(spacing: 5) {
             Text(title).lineLimit(1).foregroundStyle(matching ? .primary : .secondary)
@@ -501,12 +505,13 @@ struct GroupStylePreset: Identifiable {
 }
 
 private struct GroupStyleTab: View {
+    @BodyTracking private var tracked
     @Perception.Bindable var editor: ConfigurationEditor
     let studio: GroupStudio
 
     private var store: BarStore { editor.store }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let group = studio.group
         let values: [String: ConfigurationValue] = if case let .object(properties)? = studio.definition?.style.configurationValue { properties } else { [:] }
         GroupAnatomy(store: store, studio: studio)
@@ -548,6 +553,7 @@ private struct GroupStyleTab: View {
 
 /// A preset's swatch and name, as a button.
 private struct PresetTile: View {
+    @BodyTracking private var tracked
     let name: String
     let style: WidgetStyle
     let glass: GlassSettings
@@ -567,7 +573,7 @@ private struct PresetTile: View {
         return .white.opacity(0.85)
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button(action: action) {
             VStack(spacing: 6) {
                 ZStack {
@@ -604,10 +610,11 @@ private struct PresetTile: View {
 
 /// The pill with its real widgets, enlarged over the sample wallpaper, and the numbers that shape it.
 private struct GroupAnatomy: View {
+    @BodyTracking private var tracked
     let store: BarStore
     let studio: GroupStudio
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let style = studio.style
         VStack(spacing: 0) {
             ZStack {
@@ -657,12 +664,13 @@ private struct GroupAnatomy: View {
 // MARK: - Behavior
 
 private struct GroupBehaviorTab: View {
+    @BodyTracking private var tracked
     @Perception.Bindable var editor: ConfigurationEditor
     let studio: GroupStudio
 
     private var store: BarStore { editor.store }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let members = studio.members
         let unit = BarUnit.make(widgets: members, groups: studio.groups).first
         SettingsGroup("Placement") {
@@ -670,7 +678,7 @@ private struct GroupBehaviorTab: View {
                 SettingRow(title: "Position", hint: "This group draws a pill in each position its widgets are in. Move its widgets to move them.") {}
             } else if let first = members.first {
                 SettingRow(title: "Position", hint: "Or drag the pill’s handle on the bar above") {
-                    SettingsSegments(selection: Binding(get: { first.position }, set: { position in
+                    SettingsSegments(selection: Binding(reading: { first.position }, set: { position in
                         guard position != first.position else { return }
                         do { try WidgetSetup(store: store).move(first.id, to: position, on: studio.screen) }
                         catch { editor.error = errorMessage(error) }

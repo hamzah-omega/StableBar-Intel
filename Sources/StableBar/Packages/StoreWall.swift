@@ -104,6 +104,7 @@ struct StoreWallArrangement {
 
 /// The Store's wall: a card or a row for every item, with its real picture.
 struct StoreWall<Header: View, Marks: View, Offer: View, Empty: View>: View {
+    @BodyTracking private var tracked
     let arrangement: StoreWallArrangement
     let pictures: StorePictures
     /// Keeps its scroll position; nil for a search, which starts at the top.
@@ -129,7 +130,7 @@ struct StoreWall<Header: View, Marks: View, Offer: View, Empty: View>: View {
     private static var margin: CGFloat { 20 }
     private static var content: String { "content" }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         GeometryReader { proxy in
             let room = proxy.size.width - NSScroller.room
             let width = min(room - 2 * Self.margin, StoreColumns.maxWidth)
@@ -204,6 +205,7 @@ struct StoreWall<Header: View, Marks: View, Offer: View, Empty: View>: View {
 
 /// One item on the wall. Only its own changes draw it again: a picture arrives or an item comes forward beside dozens of others.
 private struct StoreWallItem<Marks: View, Offer: View>: View, Equatable {
+    @BodyTracking private var tracked
     let entry: StoreWallEntry
     let layout: StoreLayout
     let width: CGFloat
@@ -221,7 +223,7 @@ private struct StoreWallItem<Marks: View, Offer: View>: View, Equatable {
             && one.isAway == other.isAway && one.isHighlighted == other.isHighlighted
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let description = describe(entry.item)
         Group {
             switch layout {

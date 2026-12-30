@@ -135,11 +135,12 @@ struct BarEditControlsActions {
 }
 
 struct BarEditControlsView: View {
+    @BodyTracking private var tracked
     let actions: BarEditControlsActions
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.displayScale) private var displayScale
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let shape = RoundedRectangle(cornerRadius: 12)
         HStack(spacing: 12) {
             Text("Drag to move · − removes · click a widget to change it")

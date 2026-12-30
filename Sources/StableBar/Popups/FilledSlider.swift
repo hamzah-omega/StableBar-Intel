@@ -220,9 +220,10 @@ final class FilledSliderModel {
 
 /// Stretches what it's applied to while `model`'s fill is past an end, anchored at the far end.
 struct FilledSliderStretch: ViewModifier {
+    @BodyTracking private var tracked
     let model: FilledSliderModel?
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         let stretch = model?.stretch ?? 0
         let press = model?.press.value ?? 0
         let travel = model?.travel ?? 0
@@ -239,9 +240,10 @@ struct FilledSliderStretch: ViewModifier {
 /// A filled slider's block, box and all, which holds the slider's motion so the box stretches with the fill, since the
 /// box can be the slider's track.
 struct FilledSliderBox: ViewModifier {
+    @BodyTracking private var tracked
     @State private var model = FilledSliderModel()
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         content.environment(model).modifier(FilledSliderStretch(model: model))
     } }
 }
@@ -251,6 +253,7 @@ struct FilledSliderBox: ViewModifier {
 /// stop follows a notch at its trailing end and fills the whole bar. Clicking or dragging anywhere sets the value. It
 /// sends its value when the drag ends, or continuously for the built-in volume control.
 struct FilledSlider: View {
+    @BodyTracking private var tracked
     let title: String
     let value: Double
     let minimum: Double
@@ -291,7 +294,7 @@ struct FilledSlider: View {
         FilledSliderTrack(width: 0, height: 0, minimum: minimum, maximum: maximum, step: step, endStop: endStop != nil)
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let radius = min(appearance.cornerRadius, height / 2)
         GeometryReader { geometry in
             let track = FilledSliderTrack(width: geometry.size.width, height: height, minimum: minimum, maximum: maximum,

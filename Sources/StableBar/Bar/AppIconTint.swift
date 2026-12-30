@@ -18,11 +18,12 @@ func readsLight(_ color: ResolvedColor, in colorScheme: ColorScheme) -> Bool {
 }
 
 private struct AppIconTint: ViewModifier {
+    @BodyTracking private var tracked
     let appIcons: AppIcons
     let color: Color
     @Environment(\.self) private var environment
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         switch appIcons {
         case .color:
             content

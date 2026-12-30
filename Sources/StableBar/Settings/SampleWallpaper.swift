@@ -6,11 +6,12 @@ import SwiftUI
 /// otherwise StableBar's own. Offscreen, it shows the scene's wallpaper or StableBar's own,
 /// never the Mac's wallpaper.
 struct SampleWallpaper: View {
+    @BodyTracking private var tracked
     @Environment(\.offscreenSnapshot) private var offscreen
     @Environment(\.sceneWallpaper) private var sceneWallpaper
     @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let dark = colorScheme == .dark
         Group {
             if let image = offscreen ? sceneWallpaper ?? OffscreenSnapshot.wallpaper : DesktopWallpaper.shared.image {

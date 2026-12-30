@@ -33,11 +33,12 @@ extension EnvironmentValues {
 
 /// Reports the block's place in a preview; on the bar, `path` is nil and it does nothing.
 struct ReportsPointedBlock: ViewModifier {
+    @BodyTracking private var tracked
     let block: PopupBlock
     let path: BlockPath?
 
     @ViewBuilder
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         if let path, let name = path.root == .tile ? "On the bar" : block.partName {
             content.anchorPreference(key: PointedBlocks.self, value: .bounds) { [PointedBlock(path: path, name: name, bounds: $0)] }
         } else {

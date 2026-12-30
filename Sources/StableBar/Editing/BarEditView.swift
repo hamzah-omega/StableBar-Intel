@@ -5,6 +5,7 @@ import SwiftUI
 /// crowded for its widgets scrolls instead of moving any to More widgets. Starting to edit draws every widget where
 /// it was, then opens the + slots.
 struct BarEditView: View {
+    @BodyTracking private var tracked
     let store: BarStore
     let display: BarDisplay
     /// Each unit's width, from the measuring copy.
@@ -28,7 +29,7 @@ struct BarEditView: View {
         _widths = State(initialValue: widths)
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         if let config = store.configuration?.onScreen(ScreenKind(display)) {
             let editing = store.barEditing
             let entries = editing.entries(on: display)
@@ -168,7 +169,7 @@ struct BarEditView: View {
                 store.popup.showTooltip(position.title, widget: widget, defaults: config.popupDefaults.popupStyle(over: config.defaults),
                                         store: store, anchor: zoneAnchors[position]!)
             }
-            .alert("Couldn’t change widget", isPresented: Binding(get: {
+            .alert("Couldn’t change widget", isPresented: Binding(reading: {
                 store.barEditing.error != nil && store.barEditing.errorDisplayID == display.id
             }, set: {
                 if !$0 { store.barEditing.error = nil }
@@ -315,6 +316,7 @@ struct BarEditSide {
 /// Clips what a crowded side scrolls past its edges, which fade where more widgets lie beyond, clear under the arrow.
 /// An edge with nothing beyond leaves `reach` for zones and − badges that overhang it.
 private struct BarEditClip: ViewModifier {
+    @BodyTracking private var tracked
     let side: BarEditSide
     /// Where the clipped view sits on the bar.
     let x: CGFloat
@@ -323,7 +325,7 @@ private struct BarEditClip: ViewModifier {
     private let clear: CGFloat = 28
     private let fade: CGFloat = 72
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         let start = side.fadesLeading ? side.visible.lowerBound : side.span.lowerBound - reach
         let width = (side.fadesTrailing ? side.visible.upperBound : side.span.upperBound + reach) - start
         content.mask(alignment: .topLeading) {
@@ -376,6 +378,7 @@ private struct BarEditSurface {
 private func isLightText(_ rgba: UInt32) -> Bool { luminance(rgba) > 0.24 }
 
 struct BarEditTile: View {
+    @BodyTracking private var tracked
     let store: BarStore
     let display: Int
     let kind: ScreenKind
@@ -400,7 +403,7 @@ struct BarEditTile: View {
         look = BarEditLook(config)
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Group {
             if measuring {
                 tile

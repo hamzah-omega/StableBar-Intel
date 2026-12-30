@@ -5,6 +5,7 @@ import SwiftUI
 /// Four bars that bounce at their own pace while `playing`, as in a music player, and settle low
 /// when it stops. Reduce Motion and the bar's measuring copy keep them still.
 struct Equalizer: View {
+    @BodyTracking private var tracked
     let playing: Bool
     let height: Double
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -17,7 +18,7 @@ struct Equalizer: View {
     /// Every bar's height, as a fraction of `height`, when not playing.
     static let settled = 0.22
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Group {
             if reduceMotion || measuring {
                 HStack(alignment: .bottom, spacing: height / 6) {

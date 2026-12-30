@@ -110,9 +110,10 @@ private func sliderBlock(_ properties: String = "") throws -> PopupBlock {
 func filledSlidersDeliverContinuouslyOnlyWhenRequested(continuous: Bool) async throws {
     let state = SliderInteraction()
     struct Control: View {
+        @BodyTracking private var tracked
         let state: SliderInteraction
         let continuous: Bool
-        var body: some View { Tracked {
+        var body: some View { tracked {
             FilledSlider(title: "Volume", value: state.value, minimum: 0, maximum: 1, step: 0.1, endStop: nil, icon: nil,
                          height: 20, drawsTrack: true, appearance: WidgetAppearance(WidgetStyle(), defaults: WidgetStyle()),
                          continuous: continuous) {

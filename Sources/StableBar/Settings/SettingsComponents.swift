@@ -42,10 +42,11 @@ extension View {
 }
 
 private struct SearchTarget: ViewModifier {
+    @BodyTracking private var tracked
     let id: String
     @Environment(\.searchHighlight) private var highlight
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         content
             .environment(\.searchHighlighted, highlight == id)
             .id(id)
@@ -69,10 +70,11 @@ extension ClosedRange<Double> {
 }
 
 private struct ScrubModifier: ViewModifier {
+    @BodyTracking private var tracked
     let scrub: Scrub
     @State private var start: Double?
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         content
             .contentShape(Rectangle())
             .onHover { inside in
@@ -100,6 +102,7 @@ extension View {
 }
 
 struct SettingRow<Control: View>: View {
+    @BodyTracking private var tracked
     let title: String
     var property: PropertySources?
     var source: String?
@@ -110,7 +113,7 @@ struct SettingRow<Control: View>: View {
     @State private var explaining = false
     @Environment(\.showsValueSources) private var showsSources
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         LabeledContent {
             HStack(spacing: 8) {
                 RevertSettingButton(title: title, property: property, reset: reset)
@@ -137,13 +140,14 @@ struct SettingRow<Control: View>: View {
 }
 
 struct RevertSettingButton: View {
+    @BodyTracking private var tracked
     let title: String
     let property: PropertySources?
     let reset: (() -> Void)?
     @State private var explaining = false
     @Environment(\.showsValueSources) private var showsSources
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         ZStack {
             if let reset {
                 Button(action: reset) {
@@ -180,13 +184,14 @@ struct RevertSettingButton: View {
 }
 
 struct SourcePopover: View {
+    @BodyTracking private var tracked
     @Environment(BarStore.self) private var store
     let title: String
     let property: PropertySources
     let reset: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading, spacing: 10) {
             Text(title).font(.headline)
             VStack(alignment: .leading, spacing: 6) {
@@ -227,6 +232,7 @@ struct SourcePopover: View {
 }
 
 struct NumberField: View {
+    @BodyTracking private var tracked
     let title: String
     @Binding var value: Double
     let range: ClosedRange<Double>
@@ -240,7 +246,7 @@ struct NumberField: View {
     @State private var text = ""
     @FocusState private var focused: Bool
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: 8) {
             if slider {
                 SteppedSlider(value: $value, in: range, step: step).labelsHidden().controlSize(.small).frame(width: 110)
@@ -304,6 +310,7 @@ struct NumberField: View {
 }
 
 struct NumberDraft<Content: View>: View {
+    @BodyTracking private var tracked
     @Binding var value: Double
     private let content: (Binding<Double>, @escaping () -> Void) -> Content
     @State private var draft: Double?
@@ -318,8 +325,8 @@ struct NumberDraft<Content: View>: View {
         self.content = content
     }
 
-    var body: some View { Tracked {
-        content(Binding(get: { draft ?? value }, set: { draft = $0 }), { draft = nil })
+    var body: some View { tracked {
+        content(Binding(reading: { draft ?? value }, set: { draft = $0 }), { draft = nil })
             .onChanged(of: value) { draft = nil }
             .task(id: draft) {
                 guard let draft else { return }
@@ -332,12 +339,13 @@ struct NumberDraft<Content: View>: View {
 }
 
 struct TextDraft<Content: View>: View {
+    @BodyTracking private var tracked
     @Binding var text: String
     @ViewBuilder let content: (Binding<String>) -> Content
     @State private var draft: String?
 
-    var body: some View { Tracked {
-        content(Binding(get: { draft ?? text }, set: { draft = $0 }))
+    var body: some View { tracked {
+        content(Binding(reading: { draft ?? text }, set: { draft = $0 }))
             .task(id: draft) {
                 guard let draft else { return }
                 do { try await Task.sleep(for: .milliseconds(150)) } catch { return }
@@ -350,11 +358,12 @@ struct TextDraft<Content: View>: View {
 
 /// A pop-up menu button that shows `selectedTitle`, as Settings' choice menus draw it.
 struct SettingsMenu<Content: View>: View {
+    @BodyTracking private var tracked
     let title: String
     let selectedTitle: String
     @ViewBuilder let content: Content
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Menu {
             content
         } label: {
@@ -380,11 +389,12 @@ struct SettingsMenu<Content: View>: View {
 
 /// A green checkmark and a word, for something that needs nothing more.
 struct SettingsCheck: View {
+    @BodyTracking private var tracked
     let text: String
 
     init(_ text: String) { self.text = text }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: 4) {
             Image(systemName: "checkmark").fontWeight(.bold)
             Text(text)
@@ -396,11 +406,12 @@ struct SettingsCheck: View {
 
 /// A search field with a button that clears it; Escape clears it too.
 struct SettingsSearchField: View {
+    @BodyTracking private var tracked
     @Binding var text: String
     let prompt: String
     @FocusState private var focused: Bool
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: 6) {
             Image(systemName: "magnifyingglass").font(.system(size: 11, weight: .medium)).foregroundStyle(.tertiary)
             TextField(prompt, text: $text)
@@ -425,11 +436,12 @@ struct SettingsSearchField: View {
 }
 
 struct SettingsPageTitle: View {
+    @BodyTracking private var tracked
     let title: String
 
     init(_ title: String) { self.title = title }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Text(title)
             .font(.system(size: 15, weight: .semibold))
     } }
@@ -438,6 +450,7 @@ struct SettingsPageTitle: View {
 /// The bar above every page: its title, after the page it sits under if any, then what it edits and its actions on the
 /// right.
 struct SettingsPageHeader<Trailing: View>: View {
+    @BodyTracking private var tracked
     let title: String
     let parent: (title: String, open: () -> Void)?
     @ViewBuilder let trailing: Trailing
@@ -448,7 +461,7 @@ struct SettingsPageHeader<Trailing: View>: View {
         self.trailing = trailing()
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: 12) {
             if let parent {
                 HStack(spacing: 6) {
@@ -478,11 +491,12 @@ extension SettingsPageHeader where Trailing == EmptyView {
 
 /// The page a sub-page sits under, in its header: a click or ⌘[ goes back to it.
 private struct SettingsParentLink: View {
+    @BodyTracking private var tracked
     let title: String
     let open: () -> Void
     @State private var hovering = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button(action: open) {
             Text(title).font(.system(size: 15, weight: .semibold))
         }
@@ -495,6 +509,7 @@ private struct SettingsParentLink: View {
 }
 
 struct SettingsSegments<Value: Hashable>: View {
+    @BodyTracking private var tracked
     @Binding var selection: Value
     let options: [(Value, String)]
     /// Before the options' titles.
@@ -503,7 +518,7 @@ struct SettingsSegments<Value: Hashable>: View {
     var stretches = true
     @Namespace private var namespace
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: 1) {
             ForEach(options, id: \.0) { option, title in
                 let selected = option == selection
@@ -543,11 +558,12 @@ extension NSScroller {
 /// A page that scrolls, in a column at most `maxWidth` wide, whose width `content` gets. The column leaves the scroll bar's
 /// place free at all times, so nothing moves when the bar shows or hides.
 struct SettingsScrollView<Content: View>: View {
+    @BodyTracking private var tracked
     var maxWidth: CGFloat = 720
     var margin: CGFloat = 24
     @ViewBuilder let content: (CGFloat) -> Content
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         GeometryReader { proxy in
             let room = max(0, proxy.size.width - NSScroller.room)
             let width = max(0, min(room - 2 * margin, maxWidth))
@@ -562,11 +578,12 @@ struct SettingsScrollView<Content: View>: View {
 }
 
 struct SettingsCallout<Trailing: View>: View {
+    @BodyTracking private var tracked
     let systemImage: String
     let text: Text
     @ViewBuilder var trailing: Trailing
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: 10) {
             Image(systemName: systemImage).foregroundStyle(.secondary)
             text.font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -657,6 +674,7 @@ enum PackageOrigin: Equatable {
 }
 
 struct PackageOriginBadge: View {
+    @BodyTracking private var tracked
     /// `icon` keeps only the symbol, with the title as its tooltip, where the Store's wall has no room for the name.
     enum Style { case full, icon }
 
@@ -665,7 +683,7 @@ struct PackageOriginBadge: View {
     var title: String? = nil
     var style: Style = .full
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         switch style {
         case .full: badge
         case .icon: badge.help(title ?? source.title).accessibilityElement(children: .ignore).accessibilityLabel(title ?? source.title)

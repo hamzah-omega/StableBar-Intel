@@ -23,6 +23,7 @@ extension BarStore {
 }
 
 struct FillButton: View {
+    @BodyTracking private var tracked
     /// The width of each side's button, also the width of the controls that line up with them.
     static let sideWidth = 168.0
     let title: String
@@ -35,7 +36,7 @@ struct FillButton: View {
     var arrowEdge: Edge = .leading
     let set: (ConfigurationValue) -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         // A theme color that isn't one color, such as Glass's popup gradient, can't be one side of a light and dark pair.
         let isGradientToken = if case .token = FillChoice(value) { drawn?.isGradient == true } else { false }
         HStack(spacing: 6) {
@@ -50,13 +51,14 @@ struct FillButton: View {
 }
 
 struct TokenColorButton: View {
+    @BodyTracking private var tracked
     let title: String
     let color: HexColor
     let property: PropertySources
     let reset: (() -> Void)?
     let set: (ConfigurationValue) -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         SettingRow(title: title, property: property, reset: reset) {
             HStack(spacing: 6) { sides }
         }
@@ -74,7 +76,8 @@ struct TokenColorButton: View {
 
 /// Names the light and dark columns of the color rows below it in a group.
 struct LightDarkHeader: View {
-    var body: some View { Tracked {
+    @BodyTracking private var tracked
+    var body: some View { tracked {
         LabeledContent {
             HStack(spacing: 6) {
                 Label("Light", systemImage: "sun.max").frame(width: FillButton.sideWidth, alignment: .leading)
@@ -89,6 +92,7 @@ struct LightDarkHeader: View {
 }
 
 private struct SideButton: View {
+    @BodyTracking private var tracked
     let title: String
     /// This side's value, or the whole value when it's a gradient or None.
     let value: ConfigurationValue?
@@ -104,7 +108,7 @@ private struct SideButton: View {
     @State private var isPresented = false
     @State private var isHovered = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let fill = FillChoice(value)
         let label = label(fill)
         Button { isPresented.toggle() } label: {
@@ -252,6 +256,7 @@ private enum FillMode: String {
 }
 
 private struct FillPopover: View {
+    @BodyTracking private var tracked
     let title: String
     let value: ConfigurationValue?
     let tokens: [ThemeTokenColor]
@@ -294,14 +299,14 @@ private struct FillPopover: View {
         _written = State(initialValue: fill.configurationValue)
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading, spacing: 9) {
             Text(title).fontWeight(.semibold)
             if themeColor {
                 picker
                 Text("Saved in your configuration. Everything that uses \(title) follows.").font(.subheadline).foregroundStyle(.secondary)
             } else {
-                Picker("Fill", selection: Binding(get: { mode }, set: { if $0 != mode { switchMode(to: $0) } })) {
+                Picker("Fill", selection: Binding(reading: { mode }, set: { if $0 != mode { switchMode(to: $0) } })) {
                     ForEach(modes, id: \.self) { Text($0.rawValue).tag($0) }
                 }
                 .pickerStyle(.segmented)
@@ -447,7 +452,7 @@ private struct FillPopover: View {
                         .onEnded { _ in write() })
                     .help("Drag to turn. Shift snaps to 15°")
                 HStack(spacing: 3) {
-                    TextField("Angle", value: Binding(get: { gradient.angle }, set: { angle in
+                    TextField("Angle", value: Binding(reading: { gradient.angle }, set: { angle in
                         editGradient { $0.angle = (angle % 360 + 360) % 360 }
                         write()
                     }), format: .number)
@@ -569,6 +574,7 @@ private struct HSVA: Equatable {
 }
 
 private struct InlineColorPicker: View {
+    @BodyTracking private var tracked
     @Binding var color: HSVA
     let changed: (_ dragging: Bool) -> Void
     @State private var hex = ""
@@ -576,7 +582,7 @@ private struct InlineColorPicker: View {
 
     private var hexText: String { String(format: "#%06X", color.rgba >> 8) }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let opaque = Color(hue: color.hue, saturation: color.saturation, brightness: color.brightness)
         VStack(spacing: 9) {
             GeometryReader { proxy in
@@ -667,13 +673,14 @@ private struct InlineColorPicker: View {
 }
 
 private struct TokenChoice: View {
+    @BodyTracking private var tracked
     let token: ThemeTokenColor
     let tokens: [ThemeTokenColor]
     let isSelected: Bool
     let action: () -> Void
     @State private var isHovered = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button(action: action) {
             HStack(spacing: 7) {
                 FillChip(fill: .token(token.name), tokens: tokens)
@@ -693,13 +700,14 @@ private struct TokenChoice: View {
 }
 
 private struct ChipButton<Label: View>: View {
+    @BodyTracking private var tracked
     let title: String
     let cornerRadius: Double
     let action: () -> Void
     @ViewBuilder let label: Label
     @State private var isHovered = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button(action: action) {
             label
                 .overlay(RoundedRectangle(cornerRadius: cornerRadius + 2).pixelBorder(Color.accentColor, width: 2).padding(-2).opacity(isHovered ? 1 : 0))
@@ -712,6 +720,7 @@ private struct ChipButton<Label: View>: View {
 }
 
 private struct FillChip: View {
+    @BodyTracking private var tracked
     let fill: FillChoice
     let tokens: [ThemeTokenColor]
     var width = 18.0
@@ -719,7 +728,7 @@ private struct FillChip: View {
     var cornerRadius = 5.0
     @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         ZStack {
             Checkerboard()
             switch fill {
@@ -743,12 +752,13 @@ private struct FillChip: View {
 }
 
 private struct GradientSwatch: View {
+    @BodyTracking private var tracked
     let stops: [GradientChoice.Stop]
     let angle: Int
     let tokens: [ThemeTokenColor]
     @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let gradient = Gradient(stops: stops.sorted { $0.location < $1.location }.map {
             Gradient.Stop(color: HexColor($0.color.rgba(dark: colorScheme == .dark, tokens: tokens)).color, location: $0.location)
         })
@@ -765,7 +775,8 @@ private struct GradientSwatch: View {
 }
 
 private struct Checkerboard: View {
-    var body: some View { Tracked {
+    @BodyTracking private var tracked
+    var body: some View { tracked {
         Canvas { context, size in
             context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.white))
             var squares = Path()

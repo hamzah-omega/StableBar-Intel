@@ -2,6 +2,7 @@ import Perception
 import SwiftUI
 
 struct WidgetImage: View {
+    @BodyTracking private var tracked
     let path: String
     let fit: ImageFit
     var tinted = false
@@ -11,7 +12,7 @@ struct WidgetImage: View {
     @Environment(\.imageFolders) private var imageFolders
     @Environment(\.offscreenSnapshot) private var offscreen
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Group {
             if let image {
                 Image(nsImage: image).renderingMode(tinted ? .template : .original).resizable().aspectRatio(contentMode: fit == .fill ? .fill : .fit)

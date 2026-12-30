@@ -221,6 +221,7 @@ extension EnvironmentValues {
 /// Settings' picture of the bar, which edits it in place: click a widget or a pill's handle to select it, drag widgets
 /// into, out of and between pills, and turn on X-Ray to see why each pill holds what it does.
 struct BarPreview: View {
+    @BodyTracking private var tracked
     static let height: CGFloat = 104
 
     let store: BarStore
@@ -243,7 +244,7 @@ struct BarPreview: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.showsHandleBand) private var showsHandleBand
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let look = store.configuration?.onScreen(kind)
         GeometryReader { geometry in
             let band = showsHandleBand ? BarStageLayout.handleBand : 0
@@ -270,7 +271,7 @@ struct BarPreview: View {
                 }
                 .clipShape(UnevenRoundedRectangle(topLeadingRadius: 6, topTrailingRadius: 6))
             }
-            .overlayPreferenceValue(BarAnchorPreference.self) { anchors in
+            .overlayPreferenceValue(BarAnchorPreference.self) { anchors in Tracked {
                 GeometryReader { proxy in
                     if let look {
                         let frames = anchors.widgets.mapValues { proxy[$0.bounds] }
@@ -284,7 +285,7 @@ struct BarPreview: View {
                         }
                     }
                 }
-            }
+            } }
         }
         .frame(height: Self.height)
         .background(SettingsPalette.bezel)
@@ -305,6 +306,7 @@ struct BarPreview: View {
 
 /// What the stage draws over the bar: outlines, the pills' handles, X-Ray's tags and the cues of a drag.
 private struct BarStageOverlay: View {
+    @BodyTracking private var tracked
     let layout: BarStageLayout
     let look: Configuration
     let names: [String: String]
@@ -322,7 +324,7 @@ private struct BarStageOverlay: View {
 
     private var motion: Animation { reduceMotion ? .easeOut(duration: 0.12) : .snappy(duration: 0.2) }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let subject = drag.subject
         let selectedPillGroup = layout.widgets.first { $0.id == selected }?.group
         ZStack(alignment: .topLeading) {
@@ -446,11 +448,12 @@ private struct BarStageOverlay: View {
 
 /// A pill's handle: a tab above it with a dot in its origin's color and the group's name.
 private struct PillHandle: View {
+    @BodyTracking private var tracked
     let title: String
     let origin: GroupOrigin
     let selected: Bool
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let shape = UnevenRoundedRectangle(topLeadingRadius: 5, bottomLeadingRadius: 3, bottomTrailingRadius: 3, topTrailingRadius: 5)
         HStack(spacing: 4) {
             if selected {
@@ -472,11 +475,12 @@ private struct PillHandle: View {
 
 /// A small label on the wallpaper, readable on any picture.
 private struct Tag: View {
+    @BodyTracking private var tracked
     static let height: CGFloat = 13
 
     let text: String
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Text(text)
             .font(.system(size: 8.5, weight: .medium, design: .monospaced))
             .foregroundStyle(.white)
@@ -492,6 +496,7 @@ private struct Tag: View {
 
 /// What a drop would do, drawn as the pointer moves: the slot it lands in, the pill it joins, the widget it fuses with.
 private struct DragCues: View {
+    @BodyTracking private var tracked
     let layout: BarStageLayout
     let look: Configuration
     let titles: [String: String]
@@ -500,7 +505,7 @@ private struct DragCues: View {
     let dwell: GroupDragStateMachine.Dwell
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let moving = layout.moving(subject)
         let ready = dwell == .ready
         ZStack(alignment: .topLeading) {
@@ -666,7 +671,8 @@ private struct StageLabelRow: Layout {
 
 /// X-Ray's key to the pills' outlines.
 struct StageLegend: View {
-    var body: some View { Tracked {
+    @BodyTracking private var tracked
+    var body: some View { tracked {
         HStack(spacing: 9) {
             item(GroupOrigin(.user), "Your group")
             item(GroupOrigin(.theme(themeID: "", themeName: "", customized: false)), "Theme rule")
@@ -690,11 +696,12 @@ struct StageLegend: View {
 
 /// Springs up while several widgets are selected, to group them.
 private struct SelectionDock: View {
+    @BodyTracking private var tracked
     let count: Int
     let group: () -> Void
     let clear: () -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: 8) {
             Text("\(count) widgets selected").font(.system(size: 11.5, weight: .medium)).foregroundStyle(.secondary).fixedSize()
             Button(action: group) {
@@ -736,13 +743,13 @@ private struct BarPreviewInteraction<Content: View>: NSViewRepresentable {
     @ViewBuilder let content: () -> Content
 
     func makeNSView(context: Context) -> BarPreviewInteractionView {
-        let view = BarPreviewInteractionView(rootView: AnyView(content()))
+        let view = BarPreviewInteractionView(rootView: AnyView(Tracked { content() }))
         view.registerForDraggedTypes([WidgetDragSourceView.pasteboardType])
         return view
     }
 
     func updateNSView(_ view: BarPreviewInteractionView, context: Context) {
-        view.rootView = AnyView(content())
+        view.rootView = AnyView(Tracked { content() })
         view.session = session
         view.layout = layout
         view.names = names

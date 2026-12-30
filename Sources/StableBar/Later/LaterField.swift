@@ -115,13 +115,14 @@ struct LaterField: NSViewRepresentable {
 
 /// The field as an offscreen drawing or a preview shows it, where an `NSView` isn't drawn.
 struct LaterFieldPicture: View {
+    @BodyTracking private var tracked
     let draft: LaterStateMachine.Draft?
     let placeholder: String
     let fontSize: Double
     let foreground: Color
     let accent: Color
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let isEmpty = draft?.text.isEmpty != false
         Text(isEmpty ? AttributedString(placeholder) : text(draft!))
             .font(.system(size: fontSize))

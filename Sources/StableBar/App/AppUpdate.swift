@@ -299,13 +299,14 @@ final class AppUpdate: NSObject, SPUUserDriver, SPUUpdaterDelegate {
 /// The update tile's popup: what's new in the version on offer and the button that downloads it, then
 /// installs it, in the theme's popup style.
 struct UpdateDetails: View {
+    @BodyTracking private var tracked
     let update: AppUpdate
     let version: String
     let appearance: WidgetAppearance
     @State private var releases: [UpdateRelease] = []
     @State private var notesError = ""
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading, spacing: appearance.spacing) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("StableBar \(version)").fontWeight(.semibold)
@@ -384,10 +385,11 @@ struct UpdateDetails: View {
 }
 
 private struct ReleaseChanges: View {
+    @BodyTracking private var tracked
     let version: String
     let changes: [String]
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading, spacing: 6) {
             Text("Changes in \(version)").fontWeight(.semibold)
             ForEach(Array(changes.enumerated()), id: \.offset) { _, change in

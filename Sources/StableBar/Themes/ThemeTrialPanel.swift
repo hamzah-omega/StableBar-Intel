@@ -138,10 +138,11 @@ final class ThemeTrialPanel {
 }
 
 private struct ThemeTrialView: View {
+    @BodyTracking private var tracked
     let trial: ThemeTrial
     let changed: () -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(spacing: 12) {
             HStack(spacing: 12) {
                 Button { trial.previous(); changed() } label: { Image(systemName: "chevron.left") }

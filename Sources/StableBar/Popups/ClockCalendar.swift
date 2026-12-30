@@ -34,6 +34,7 @@ struct ClockMonth {
 }
 
 struct ClockCalendar: View {
+    @BodyTracking private var tracked
     let timeZone: String?
     var weekNumbers = false
     let appearance: WidgetAppearance
@@ -43,7 +44,7 @@ struct ClockCalendar: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.fixedDate) private var fixedDate
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         TimelineView(.periodic(from: .now, by: 60)) { context in
             let now = fixedDate ?? context.date
             let zone = timeZone.flatMap(TimeZone.init(identifier:)) ?? .autoupdatingCurrent

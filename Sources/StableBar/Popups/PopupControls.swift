@@ -10,6 +10,7 @@ struct ControlEditingPreference: PreferenceKey {
 }
 
 struct PopupSlider: View {
+    @BodyTracking private var tracked
     let title: String
     let value: Double
     let minimum: Double
@@ -18,24 +19,26 @@ struct PopupSlider: View {
     let appearance: WidgetAppearance
     let onChange: (Double) -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         PhysicalSteppedSlider(title: title, value: min(max(value, minimum), maximum), range: minimum...maximum, step: step,
                               appearance: appearance, onChange: onChange)
     } }
 }
 
 struct PopupToggle: View {
+    @BodyTracking private var tracked
     let title: String
     let value: Bool
     let appearance: WidgetAppearance
     let onChange: (Bool) -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         PhysicalCheckbox(title: title, isOn: value, appearance: appearance, onChange: onChange)
     } }
 }
 
 struct PopupInput: View {
+    @BodyTracking private var tracked
     let title: String
     let placeholder: String?
     let autofocus: Bool
@@ -49,7 +52,7 @@ struct PopupInput: View {
     @FocusState private var focused: Bool
     @Environment(\.barPreview) private var preview
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         if sendButton {
             // The block's style draws the field's shape, as an AI app's message field.
             HStack(alignment: .bottom, spacing: 8) {
@@ -98,6 +101,7 @@ struct PopupInput: View {
 /// that opens a panel to change them: the groups, and the starred presets, on the left, and on the right the chosen
 /// group's options and a bar of its levels. Choices show at once and run `onChange` with all three.
 struct PopupChooser: View {
+    @BodyTracking private var tracked
     let title: String
     let chosen: String
     let groups: [[String: String]]
@@ -169,7 +173,7 @@ struct PopupChooser: View {
         showsPanel.toggle()
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Group {
             if presets.isEmpty {
                 Button(action: togglePanel) {
@@ -452,13 +456,14 @@ private struct ChipRow: Layout {
 /// A starred preset in the chooser's label. The chooser draws the highlight behind the chosen one; `onFrame` reports
 /// where the chip sits in the coordinate space `space`.
 private struct ChooserChip<Label: View>: View {
+    @BodyTracking private var tracked
     let active: Bool
     let space: String
     let onFrame: (CGRect) -> Void
     let action: () -> Void
     @ViewBuilder let label: Label
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button(action: action) {
             label
                 .lineLimit(1)
@@ -475,12 +480,13 @@ private struct ChooserChip<Label: View>: View {
 
 /// A row in the chooser's panel that highlights on hover, and when `selected`, with a highlight that slides between rows.
 private struct ChooserRow<Label: View>: View {
+    @BodyTracking private var tracked
     let selected: Bool
     let highlight: Namespace.ID
     @ViewBuilder let label: Label
     let choose: () -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         label
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
@@ -511,6 +517,7 @@ struct LevelBarFill: Equatable {
 /// Levels side by side in a bar that fills up to the chosen one, its edge springing to each level. Click or drag along
 /// it to choose; the pointer previews the level under it.
 private struct LevelBar: View {
+    @BodyTracking private var tracked
     let title: String
     let levels: [[String: String]]
     let chosen: String
@@ -519,7 +526,7 @@ private struct LevelBar: View {
     @State private var hovered: Int?
     @State private var edge = Spring(0, role: .lead, epsilon: 0.05)
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let index = dragged ?? levels.firstIndex { $0["value"] == chosen } ?? 0
         GeometryReader { proxy in
             let geometry = SegmentGeometry(frames: levels.indices.map { frame($0, width: proxy.size.width) })
@@ -575,24 +582,26 @@ private struct LevelBar: View {
 }
 
 struct PopupSegmented: View {
+    @BodyTracking private var tracked
     let title: String
     let value: String
     let options: [PopupControlOption]
     let appearance: WidgetAppearance
     let onChange: (String) -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         PhysicalSegmented(title: title, options: options, selection: value, appearance: appearance, onChange: onChange)
     } }
 }
 
 struct PopupMenuRow: View {
+    @BodyTracking private var tracked
     let item: WidgetMenuItem
     let appearance: WidgetAppearance
     let runAction: (String) -> Void
     @FocusState private var focused: Bool
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Group {
             if let command = item.onClick {
                 Button { runAction(command) } label: { label }

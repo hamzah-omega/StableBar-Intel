@@ -3,6 +3,7 @@ import SwiftUI
 
 /// A group's name, saved on Return or when the field loses focus. A blank name goes back to `placeholder`.
 struct GroupNameField: View {
+    @BodyTracking private var tracked
     let placeholder: String
     let name: String
     @Binding var focusRequested: Bool
@@ -12,7 +13,7 @@ struct GroupNameField: View {
     @State private var text = ""
     @FocusState private var focused: Bool
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         field
             .labelsHidden()
             .focused($focused)

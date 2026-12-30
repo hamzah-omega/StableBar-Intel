@@ -182,6 +182,7 @@ private struct GrowLayout: Layout {
 /// A tile's details, which grow out of the tile when `open` turns on and shrink back into it when it turns off.
 /// The slot's own layout height follows the springs so cards below and the popup frame move in lockstep.
 struct ExpandingDetails<Content: View>: View {
+    @BodyTracking private var tracked
     fileprivate enum Origin {
         case tile(CGRect?)
         case topEdge
@@ -230,7 +231,7 @@ struct ExpandingDetails<Content: View>: View {
         return CGRect(x: slotFrame.minX, y: slotFrame.minY, width: slotFrame.width, height: naturalHeight)
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let resize = springResize
         Group {
             if growth.mounted { card }
@@ -349,24 +350,26 @@ struct ExpandingDetails<Content: View>: View {
 /// An inline disclosure section (such as display resolutions or audio devices) that expands and collapses on springs,
 /// clipped to its animated height so siblings never overlap its fading content.
 struct CollapsibleDetails<Content: View>: View {
+    @BodyTracking private var tracked
     let open: Bool
     var radius: Double = 8
     var topGap: Double = 0
     @ViewBuilder let content: () -> Content
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         ExpandingDetails(open: open, radius: radius, topGap: topGap, content: content)
     } }
 }
 
 /// Tilts a pressed tile toward the pointer on top of the press it already has.
 private struct TileTiltEffect: ViewModifier {
+    @BodyTracking private var tracked
     @State private var size = CGSize.zero
     @State private var x = Spring(0, role: .press, epsilon: 0.01)
     @State private var y = Spring(0, role: .press, epsilon: 0.01)
     @GestureState private var pressed = false
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         content
             .rotation3DEffect(.degrees(x.value), axis: (1, 0, 0), perspective: 0.5)
             .rotation3DEffect(.degrees(y.value), axis: (0, 1, 0), perspective: 0.5)

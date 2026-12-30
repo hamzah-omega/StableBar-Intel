@@ -9,10 +9,11 @@ extension EnvironmentValues {
 
 /// Settings › Support StableBar: StableBar's Ko-fi page and a star on GitHub.
 struct SupportView: View {
+    @BodyTracking private var tracked
     @Environment(\.starRequestSample) private var sample
     @State private var starRequest = StarRequest(defaults: nil)
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(spacing: 0) {
             SettingsPageHeader(CustomizationSection.support.rawValue)
             Divider()

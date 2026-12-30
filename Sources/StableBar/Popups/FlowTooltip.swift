@@ -424,6 +424,7 @@ private struct TongueBody: Shape {
 
 /// The bar's surface in its window, which draws nothing while setup covers the bar, as the bar itself.
 private struct FlowWindowView: View {
+    @BodyTracking private var tracked
     let editing: BarEditing
     let settings: BarSettings
     let display: Int
@@ -432,7 +433,7 @@ private struct FlowWindowView: View {
     let recolor: (ColorScheme?) -> Void
     @Environment(\.colorScheme) private var system
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         if editing.setupCoversDisplay != display {
             let menuBar = MenuBarAppearance.shared.schemes[display]
             surface.environment(\.colorScheme, settings.colorScheme(menuBar: menuBar, system: system))
@@ -442,6 +443,7 @@ private struct FlowWindowView: View {
 }
 
 struct FlowSurface: View {
+    @BodyTracking private var tracked
     /// Room around the strip for the glass's edge, which the window would otherwise cut off.
     static let margin: CGFloat = 24
 
@@ -459,7 +461,7 @@ struct FlowSurface: View {
     @Environment(\.accessibilityReduceTransparency) private var solid
     @Environment(\.colorScheme) private var scheme
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         // The glass lights its rim all around, so where the strip reaches the screen's edge it runs on past it out of sight.
         let past = EdgeInsets(top: room.top == 0 ? Self.margin : 0, leading: room.leading == 0 ? Self.margin : 0, bottom: 0,
                               trailing: room.trailing == 0 ? Self.margin : 0)

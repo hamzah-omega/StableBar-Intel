@@ -8,9 +8,10 @@ extension EnvironmentValues {
 }
 
 struct AboutView: View {
+    @BodyTracking private var tracked
     let update: AppUpdate?
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Form {
             Section {
                 HStack(spacing: 16) {
@@ -47,10 +48,11 @@ struct AboutView: View {
 /// This build's version and channel. A view of its own because Settings shows `AboutView.rows` without
 /// installing `AboutView`, which would leave its environment unread.
 private struct VersionRow: View {
+    @BodyTracking private var tracked
     let update: AppUpdate?
     @Environment(\.fixedVersion) private var fixedVersion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let version = fixedVersion ?? AppVersion()
         SettingRow(title: "StableBar \(version.version ?? "version unavailable")",
                    hint: version.build.map { "\(version.channel.rawValue) · build \($0)" } ?? version.channel.rawValue) {
@@ -63,6 +65,7 @@ private struct VersionRow: View {
 }
 
 private struct UpdateSettings: View {
+    @BodyTracking private var tracked
     let update: AppUpdate
     @AppStorage("updateTrack") private var track = "stable"
     @State private var checksAutomatically: Bool
@@ -74,7 +77,7 @@ private struct UpdateSettings: View {
         _installsAutomatically = State(initialValue: update.updater.automaticallyDownloadsUpdates)
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         if let version = update.version {
             SettingRow(title: "StableBar \(version) is available") {
                 Button(update.action, action: update.proceed).disabled(!update.canProceed)

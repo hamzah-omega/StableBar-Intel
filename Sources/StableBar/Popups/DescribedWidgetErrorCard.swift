@@ -3,6 +3,7 @@ import SwiftUI
 
 /// In the popup of a described widget that stopped: what went wrong, another try and a fix by the chosen writer.
 struct DescribedWidgetErrorCard: View {
+    @BodyTracking private var tracked
     let name: String
     let script: ScriptWidget
     let widget: WidgetConfiguration
@@ -15,7 +16,7 @@ struct DescribedWidgetErrorCard: View {
 
     private var writer: WidgetWriter { store.packageLibrary.described.choice.writer }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red)

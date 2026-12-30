@@ -4,6 +4,7 @@ import SwiftUI
 /// Open at login, which only works from an Applications folder. Elsewhere, StableBar's icon is dragged onto Applications,
 /// as in a disk image's window, and the move reopens setup here with the switch on.
 struct SetupLoginCard: View {
+    @BodyTracking private var tracked
     let session: SetupSession
     /// Puts setup under Finder, for Show in Finder.
     let reveal: () -> Void
@@ -33,7 +34,7 @@ struct SetupLoginCard: View {
     private var glass: GlassPalette { GlassPalette(colorScheme) }
     private var overFolder: Bool { dragging && hypot(drag.width - Self.reach, drag.height) < Self.icon * 0.75 }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Group {
             if session.system.isInApplications() { toggle } else { install }
         }
@@ -62,7 +63,7 @@ struct SetupLoginCard: View {
             .opacity(celebrated ? 1 : 0)
             .offset(x: celebrated || reduceMotion ? 0 : -10)
             Spacer(minLength: 12)
-            Toggle("Open at login", isOn: Binding(get: { session.opensAtLogin }, set: { session.openAtLogin = $0 }))
+            Toggle("Open at login", isOn: Binding(reading: { session.opensAtLogin }, set: { session.openAtLogin = $0 }))
                 .labelsHidden()
                 .toggleStyle(.switch)
                 .disabled(session.finished)

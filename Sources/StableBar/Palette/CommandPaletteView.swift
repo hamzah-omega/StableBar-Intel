@@ -6,6 +6,7 @@ import SwiftUI
 /// section-grouped list, live in-place switches, magnetic row scrubbing, specular rim lighting, wall-impact glow and a
 /// keycap legend.
 struct CommandPaletteView: View {
+    @BodyTracking private var tracked
     let palette: CommandPalette
     var focusOnAppear = true
     /// Leaves room around the card for its lift, tilt and wall squash; a still drawn offscreen draws the card alone.
@@ -20,7 +21,7 @@ struct CommandPaletteView: View {
     /// Reduce Motion or `bar.motion` set to none.
     private var reducesMotion: Bool { palette.motion.feel.reduced }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let motion = palette.motion
         let machine = palette.machine
 
@@ -114,6 +115,7 @@ struct CommandPaletteView: View {
 /// Applies the card's high-frequency 2D affine transforms, shadows and physical rim overlays so spring ticks during
 /// arrival, drag, throw, recoil or hover-light tracking never re-evaluate the card's search header or row list.
 private struct PaletteCardMotionShell<Content: View>: View {
+    @BodyTracking private var tracked
     let motion: PaletteMotion
     let look: PaletteLook
     let shape: RoundedRectangle
@@ -133,7 +135,7 @@ private struct PaletteCardMotionShell<Content: View>: View {
         self.content = content()
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let pose = motion.cardTransform
         let lift = motion.lift.value
         let foreground = look.foreground
@@ -173,10 +175,11 @@ private struct PaletteCardMotionShell<Content: View>: View {
 
 /// Observes only `motion.specularX` and `motion.lift` so continuous hover tracking redraws just the top rim sheen.
 private struct PaletteSpecularRimOverlay: View {
+    @BodyTracking private var tracked
     let motion: PaletteMotion
     let shape: RoundedRectangle
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let sheen = 0.18 + 0.14 * motion.lift.value
         let center = min(max(motion.specularX, 0.1), 0.9)
         let left = max(0, center - 0.28)
@@ -204,11 +207,12 @@ private struct PaletteSpecularRimOverlay: View {
 }
 
 private struct PaletteWallImpactOverlay: View {
+    @BodyTracking private var tracked
     let motion: PaletteMotion
     let shape: RoundedRectangle
     let accent: Color
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let glow = motion.impactGlow.value
         if let edge = motion.impactEdge, glow > 0.005 {
             let (start, end): (UnitPoint, UnitPoint) = switch edge {
@@ -233,10 +237,11 @@ private struct PaletteWallImpactOverlay: View {
 }
 
 private struct PaletteCenterMagnetOverlay: View {
+    @BodyTracking private var tracked
     let motion: PaletteMotion
     let accent: Color
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         if motion.snappedToCenter {
             VStack {
                 Capsule()
@@ -253,12 +258,13 @@ private struct PaletteCenterMagnetOverlay: View {
 }
 
 private struct PaletteBorderOverlay: View {
+    @BodyTracking private var tracked
     let motion: PaletteMotion
     let look: PaletteLook
     let shape: RoundedRectangle
     let contrast: ColorSchemeContrast
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let foreground = look.foreground
         if let border = look.border {
             shape.pixelBorder(contrast == .increased ? foreground : border.color,
@@ -273,10 +279,11 @@ private struct PaletteBorderOverlay: View {
 }
 
 private struct PaletteRefusalOverlay: View {
+    @BodyTracking private var tracked
     let motion: PaletteMotion
     let shape: RoundedRectangle
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let glow = motion.refusalGlow.value
         if glow > 0.005 {
             shape.pixelBorder(Color.red.opacity(0.55 * glow), width: 1.5)
@@ -288,6 +295,7 @@ private struct PaletteRefusalOverlay: View {
 // MARK: - Card content (observes no springs directly)
 
 private struct PaletteCardContent: View {
+    @BodyTracking private var tracked
     let palette: CommandPalette
     let machine: CommandPaletteStateMachine
     let isLoading: Bool
@@ -301,7 +309,7 @@ private struct PaletteCardContent: View {
     let focusOnAppear: Bool
     let icons: WorkspaceAppIcons
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(spacing: 0) {
             PaletteSearchHeader(
                 scope: machine.scope,
@@ -427,6 +435,7 @@ private struct PaletteCardContent: View {
 // MARK: - Search header
 
 private struct PaletteSearchHeader: View {
+    @BodyTracking private var tracked
     let scope: CommandPaletteStateMachine.Scope
     let query: String
     let chip: String?
@@ -440,7 +449,7 @@ private struct PaletteSearchHeader: View {
     let onQueryChange: (String) -> Void
     @FocusState private var focused: Bool
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let accent = look.accent
         let foreground = look.foreground
         let showClear = !query.isEmpty
@@ -462,7 +471,7 @@ private struct PaletteSearchHeader: View {
                     .overlay(Capsule().pixelBorder(accent.opacity(0.28)))
                     .transition(reducesMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.9)))
             }
-            TextField(placeholder, text: Binding(get: { query }, set: { onQueryChange($0) }))
+            TextField(placeholder, text: Binding(reading: { query }, set: { onQueryChange($0) }))
                 .textFieldStyle(.plain)
                 .font(look.font(size: 18))
                 .focused($focused)
@@ -505,13 +514,14 @@ private struct PaletteSearchHeader: View {
 // MARK: - Idle world clock strip
 
 private struct PaletteWorldClockStrip: View {
+    @BodyTracking private var tracked
     let fixedClockDate: Date?
     let meeting: HUDMeeting.Meeting?
     let look: PaletteLook
     let onCopyClock: (Int) -> Void
     let onJoin: (URL) -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         if let fixedClockDate {
             worldClockRow(at: fixedClockDate)
         } else {
@@ -596,6 +606,7 @@ private struct PaletteWorldClockStrip: View {
 // MARK: - Pinned hero answer card
 
 private struct PaletteHeroAnswerView: View {
+    @BodyTracking private var tracked
     let answer: PaletteAnswer
     let chip: Int
     let selected: Bool
@@ -604,7 +615,7 @@ private struct PaletteHeroAnswerView: View {
     let onCopyAnswer: (Int) -> Void
     @Environment(\.colorSchemeContrast) private var contrast
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let choices = answer.choices
         let activeChip = min(chip, max(choices.count - 1, 0))
         let chosenAnswer = answer.choosing(activeChip)
@@ -782,6 +793,7 @@ private final class PaletteScrollMetrics {
 }
 
 private struct PaletteResultsListView: View {
+    @BodyTracking private var tracked
     let palette: CommandPalette
     let machine: CommandPaletteStateMachine
     let layout: PaletteCardLayout.ListLayout
@@ -848,7 +860,7 @@ private struct PaletteResultsListView: View {
         return elements
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let start = machine.listStartIndex
         let listCount = max(machine.results.count - start, 0)
         let elements = listElements()
@@ -1004,6 +1016,7 @@ private struct PaletteResultsListView: View {
 // MARK: - Row with press sink & live switch
 
 private struct PaletteRowView: View, Equatable {
+    @BodyTracking private var tracked
     let result: RankedPaletteCommand
     let selected: Bool
     let pressed: Bool
@@ -1028,7 +1041,7 @@ private struct PaletteRowView: View, Equatable {
             && lhs.reducesMotion == rhs.reducesMotion
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let command = result.command
         let accent = look.accent
         let foreground = look.foreground
@@ -1176,6 +1189,7 @@ private struct PaletteRowView: View, Equatable {
 // MARK: - Keycap footer & magnetic grab handle
 
 private struct PaletteFooterView: View {
+    @BodyTracking private var tracked
     let selectedCommand: PaletteCommand?
     let scope: CommandPaletteStateMachine.Scope
     let resultCount: Int
@@ -1193,7 +1207,7 @@ private struct PaletteFooterView: View {
 
     @State private var footerHovered = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let actionLabel = replied ? "Copy" : offersSignIn ? "Sign in" : selectedCommand?.action ?? (scope == .clipboard ? "Paste" : "Run")
         let showsMove = resultCount > 1 && !replied
         let tabLabel = canCycleChips ? "Format" : scope == .clipboard ? "Filter"
@@ -1242,6 +1256,7 @@ private struct PaletteFooterView: View {
 }
 
 private struct PaletteFooterGripView: View {
+    @BodyTracking private var tracked
     let motion: PaletteMotion
     let accent: Color
     let foreground: Color
@@ -1250,7 +1265,7 @@ private struct PaletteFooterGripView: View {
     let showsMove: Bool
     let canCycleChips: Bool
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let gripActive = footerHovered || motion.isDragging
         let snapped = motion.snappedToCenter
         let gripWidth: CGFloat = snapped ? 48 : (gripActive ? 42 : 32)
@@ -1270,11 +1285,12 @@ private struct PaletteFooterGripView: View {
 }
 
 private struct PaletteKeycapHintView: View {
+    @BodyTracking private var tracked
     let key: String
     let label: String
     let look: PaletteLook
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let foreground = look.foreground
         HStack(spacing: 4) {
             Text(key)
@@ -1296,12 +1312,13 @@ private struct PaletteKeycapHintView: View {
 
 /// ⌘K's list of what the selected command does besides running, each with its shortcut.
 private struct PaletteActionsView: View {
+    @BodyTracking private var tracked
     let actions: [PaletteCommand.Action]
     let selection: Int
     let look: PaletteLook
     let onChoose: (String) -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         VStack(spacing: 2) {
             ForEach(Array(actions.enumerated()), id: \.element.id) { index, action in
@@ -1341,10 +1358,11 @@ private struct PaletteActionsView: View {
 
 /// A coding agent's answer to a question asked from the palette, which Return copies and ⌘Return pastes.
 private struct PaletteReplyView: View {
+    @BodyTracking private var tracked
     let reply: CommandPaletteStateMachine.Reply
     let look: PaletteLook
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading, spacing: 10) {
             Label(reply.agent, systemImage: "sparkles")
                 .font(look.font(size: 11, weight: .semibold))
@@ -1379,6 +1397,7 @@ private struct PaletteReplyView: View {
 
 /// The copy selected in the clipboard history, whole: its text, its image or its files.
 private struct PaletteClipboardPreview: View {
+    @BodyTracking private var tracked
     let entry: ClipboardHistoryStateMachine.Entry
     let look: PaletteLook
 
@@ -1392,7 +1411,7 @@ private struct PaletteClipboardPreview: View {
         }
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Group {
             switch entry.content {
             case let .text(text, _):

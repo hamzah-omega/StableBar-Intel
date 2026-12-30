@@ -4,6 +4,7 @@ import SwiftUI
 /// The floating notes card: the note's title and place in the list, the note itself, and the keys that work in it. It
 /// wears the command palette's look.
 struct FloatingNotesView: View {
+    @BodyTracking private var tracked
     let notes: FloatingNotes
     let palette: CommandPalette
     /// Off for a still drawn offscreen, which would otherwise draw the caret.
@@ -12,7 +13,7 @@ struct FloatingNotesView: View {
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.undoManager) private var undoManager
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let look = palette.look
         let machine = notes.machine
         let shape = RoundedRectangle(cornerRadius: look.cornerRadius, style: .continuous)
@@ -33,7 +34,7 @@ struct FloatingNotesView: View {
             .frame(height: 32)
             .background(WindowDragArea())
             Rectangle().fill(look.foreground.opacity(0.1)).frame(height: 1)
-            TextEditor(text: Binding(get: { notes.machine.note?.text ?? "" }, set: { notes.edit($0) }))
+            TextEditor(text: Binding(reading: { notes.machine.note?.text ?? "" }, set: { notes.edit($0) }))
                 .font(look.font(size: 14))
                 .scrollContentBackground(.hidden)
                 .focused($focused)

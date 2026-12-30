@@ -170,6 +170,7 @@ final class PopupResizeEdges: NSView {
 
 /// A popup's own shadow without the popup, for a window behind the popup's.
 struct PopupShadowView: View {
+    @BodyTracking private var tracked
     let cornerRadius: Double
     let color: Color
     let radius: Double
@@ -177,7 +178,7 @@ struct PopupShadowView: View {
     let y: Double
     let inset: CGFloat
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Canvas { context, size in
             let shape = RoundedRectangle(cornerRadius: cornerRadius).path(in: CGRect(origin: .zero, size: size).insetBy(dx: inset, dy: inset))
             var shadow = context
@@ -217,6 +218,7 @@ extension EnvironmentValues {
 /// A popup, or its shadow, drawn at the top of its window, or at the bottom when it opens upward, at `size`'s height and
 /// its shadow's inset around it, so the window can be taller than the popup while the popup's height animates.
 struct PopupCanvas<Content: View>: View {
+    @BodyTracking private var tracked
     let size: PopupSize
     let inset: CGFloat
     let upward: Bool
@@ -224,7 +226,7 @@ struct PopupCanvas<Content: View>: View {
     var followsSizeOnly = false
     @ViewBuilder let content: Content
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let fixedHeight = (!followsSizeOnly && size.liveMaxHeight != nil) ? nil : size.height.map { $0 + inset * 2 }
         content
             .frame(height: fixedHeight)

@@ -7,6 +7,7 @@ import SwiftUI
 /// `DefaultLayoutTests` compares default layouts with. Delete it with those tests when a change
 /// restyles default layouts on purpose.
 struct BuiltInLabel: View {
+    @BodyTracking private var tracked
     let content: WidgetContent
     let label: WidgetLabel
     var appIcon: NSImage?
@@ -14,7 +15,7 @@ struct BuiltInLabel: View {
     var samples: [Double]?
     let appearance: WidgetAppearance
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         switch content {
         case .activeApp:
             HStack(spacing: appearance.spacing) {
@@ -42,7 +43,7 @@ struct BuiltInLabel: View {
         ZStack {
             Text(" ").hidden()
             HStack(spacing: appearance.spacing) {
-                if let icon = label.icon { Image(systemName: icon).font(.system(size: appearance.iconSize)) }
+                if let icon = label.icon { Image(systemName: icon, variableValue: nil).font(.system(size: appearance.iconSize)) }
                 if !label.text.isEmpty { Text(label.text).lineLimit(1).monospacedDigit() }
             }
         }

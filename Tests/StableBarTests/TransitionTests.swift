@@ -162,10 +162,11 @@ func appWidgetsThatStayedInTheBarAnimateTheirResize(content: String) throws {
 }
 
 private struct Probe: View {
+    @BodyTracking private var tracked
     let seen: ProbeSeen
     @Environment(\.measuringBarWidths) private var measuring
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         seen.measuring = measuring
         return Color.clear.frame(width: 4 + Double(seen.change), height: 4).transaction { transaction in
             seen.animation = transaction.animation

@@ -353,13 +353,14 @@ final class ContextualHUD {
 
 /// The contextual HUD widget's buttons in the bar, sized to match neighboring pills with ease-in-out cubic transitions.
 struct ContextualHUDStripView: View {
+    @BodyTracking private var tracked
     let widget: WidgetConfiguration
     let appearance: WidgetAppearance
     let padding: EdgeInsets
     private var hud: ContextualHUD { .shared }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         if let strip = hud.strip {
             let shown = strip.items.filter(hud.shows)
             HStack(spacing: max(appearance.spacing, 3)) {
@@ -394,6 +395,7 @@ struct ContextualHUDStripView: View {
 }
 
 private struct ContextualHUDButton: View {
+    @BodyTracking private var tracked
     let item: ContextualHUDItem
     let widget: WidgetConfiguration
     let appearance: WidgetAppearance
@@ -402,7 +404,7 @@ private struct ContextualHUDButton: View {
     @State private var pulsing = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let look = hud.look(of: item)
         let isPrivacy = item == .builtIn(.privacy)
         let isOnAir = item == .builtIn(.onAir)
@@ -489,13 +491,14 @@ private struct ContextualHUDButton: View {
 
 /// The microphone's level as five bars rising with it, all dimmed while it's muted.
 struct MicrophoneLevelMeter: View {
+    @BodyTracking private var tracked
     let level: Double
     let muted: Bool
     let height: CGFloat
     let color: Color
     let reduceMotion: Bool
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(alignment: .center, spacing: 1.5) {
             ForEach(0..<5, id: \.self) { bar in
                 let lit = !muted && bar < Self.lit(level)

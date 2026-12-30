@@ -4,6 +4,7 @@ import SwiftUI
 /// Customize's heading for the selected theme, with its edits on the same row: how many there are, Save as Theme and
 /// Revert. Show Changes lists each one, then the look values of the main file that apply under every theme.
 struct ThemeEditsLine: View {
+    @BodyTracking private var tracked
     let editor: ConfigurationEditor
     let theme: ThemeChoice
     /// False while a linked theme is tried: its edits aren't the selected theme's.
@@ -16,7 +17,7 @@ struct ThemeEditsLine: View {
     private var edits: ThemeEdits { gallery.edits }
     private var name: String { theme.manifest.name }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let listed = showsEdits && !(edits.changes.isEmpty && edits.everyTheme.isEmpty)
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
@@ -106,13 +107,14 @@ struct ThemeEditsLine: View {
 
 /// Each edit under its section: its value, the theme's own value, a revert arrow and `actions`.
 private struct ThemeEditList<Actions: View>: View {
+    @BodyTracking private var tracked
     let store: BarStore
     let changes: [ThemeEdit]
     let theme: String
     let revert: (ThemeEdit) -> Void
     @ViewBuilder let actions: (ThemeEdit) -> Actions
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let sections = changes.reduce(into: [String]()) { if !$0.contains($1.section) { $0.append($1.section) } }
         let tokens = store.themeTokenColors
         Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 0) {
@@ -173,11 +175,12 @@ private struct ThemeEditList<Actions: View>: View {
 /// A value in one line: a theme color as its swatches and name, another color as each side's swatch and hex, anything
 /// else as short text. The whole value is in its help.
 struct ThemeEditValue: View {
+    @BodyTracking private var tracked
     let path: [String]
     let value: ConfigurationValue
     let tokens: [ThemeTokenColor]
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: 5) {
             if let sides = colorSides(value) {
                 if case let .string(text) = value, text.hasPrefix("@token.") {
@@ -229,13 +232,14 @@ struct ThemeEditValue: View {
 
 /// Asks before removing a theme's edits, and offers to keep them as a theme of their own.
 private struct RevertThemeSheet: View {
+    @BodyTracking private var tracked
     let edits: ThemeEdits
     let theme: String
     let saveFirst: () -> Void
     let revert: () -> Void
     @Environment(\.dismiss) private var dismiss
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let sections = edits.changes.reduce(into: [String]()) { if !$0.contains($1.section) { $0.append($1.section) } }
         VStack(alignment: .leading, spacing: 12) {
             Text("Revert \(theme)?").font(.headline)
@@ -278,13 +282,14 @@ struct SaveAsTheme: Identifiable {
 }
 
 private struct SaveAsThemeSheet: View {
+    @BodyTracking private var tracked
     let gallery: ThemeGallery
     let saving: SaveAsTheme
     let everyBar: Bool
     let close: () -> Void
     @State private var name = ""
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading, spacing: 16) {
             Text("Save as Theme").font(.headline)
             TextField("Name", text: $name).frame(width: 360)

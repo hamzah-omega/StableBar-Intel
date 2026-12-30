@@ -2,9 +2,10 @@ import Perception
 import SwiftUI
 
 struct LabsSettingsView: View {
+    @BodyTracking private var tracked
     let editor: ConfigurationEditor
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(spacing: 0) {
             if editor.labsFeature == .describeWidget { DescribeWidgetView(editor: editor) } else { settings }
         }
@@ -115,10 +116,11 @@ enum LabsFeature: CaseIterable {
 
 /// Labs › Sound: when the mixer ducks music under calls and other apps.
 struct SoundSettings: View {
+    @BodyTracking private var tracked
     let editor: ConfigurationEditor
     private var store: BarStore { editor.store }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let audio = (try? store.effectiveDocument["audio"]?.decoded([String: ConfigurationValue].self)) ?? [:]
         let ducking = StyleFields(store: store, path: "audio.ducking",
                                   values: (try? audio["ducking"]?.decoded([String: ConfigurationValue].self)) ?? [:],

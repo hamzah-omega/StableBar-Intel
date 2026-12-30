@@ -4,11 +4,12 @@ import SwiftUI
 /// The Later widget's settings: what the bar shows, what happens when something is due, the times that words such as
 /// tonight mean, how long History goes back, and whether Apple's on-device model reads what's typed.
 struct LaterSettings: View {
+    @BodyTracking private var tracked
     let editor: ConfigurationEditor
     @State private var clearing = false
     private var store: BarStore { editor.store }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let configuration = store.configuration!.later, history = Later.shared.history
         let fields = StyleFields(store: store, path: "later",
                                  values: (try? store.effectiveDocument["later"]?.decoded([String: ConfigurationValue].self)) ?? [:],
@@ -46,7 +47,7 @@ struct LaterSettings: View {
                                        set: @escaping (Value) -> Void) -> some View {
         SettingRow(title: name, hint: hint) {
             SettingsMenu(title: name, selectedTitle: title(current)) {
-                Picker(name, selection: Binding(get: { current }, set: { set($0) })) {
+                Picker(name, selection: Binding(reading: { current }, set: { set($0) })) {
                     ForEach(choices + (choices.contains(current) ? [] : [current]), id: \.self) { Text(title($0)).tag($0) }
                 }
                 .pickerStyle(.inline)
@@ -80,7 +81,7 @@ struct LaterSettings: View {
             if status == .turnedOff {
                 Button("Turn On…") { NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Siri-Settings.extension")!) }
             }
-            Toggle("Apple Intelligence", isOn: Binding(get: { isOn }, set: { fields.set(["appleIntelligence": .bool($0)]) }))
+            Toggle("Apple Intelligence", isOn: Binding(reading: { isOn }, set: { fields.set(["appleIntelligence": .bool($0)]) }))
                 .toggleStyle(.switch).labelsHidden().controlSize(.small)
                 .disabled(status == .unsupported)
         }

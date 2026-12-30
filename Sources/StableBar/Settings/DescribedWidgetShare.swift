@@ -9,10 +9,11 @@ extension UTType {
 
 /// A button that sends a version of a described widget to someone as a file.
 struct DescribedWidgetShareButton: View {
+    @BodyTracking private var tracked
     let version: DescribedWidgets.Version
     @State private var isOpen = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button { isOpen = true } label: { Image(systemName: "square.and.arrow.up") }
             .help("Share…")
             .accessibilityLabel("Share…")
@@ -22,6 +23,7 @@ struct DescribedWidgetShareButton: View {
 
 /// What the file holds and what stays on this Mac, with ways to send it.
 struct DescribedWidgetShare: View {
+    @BodyTracking private var tracked
     let version: DescribedWidgets.Version
     @State private var anchor = NSView()
 
@@ -30,7 +32,7 @@ struct DescribedWidgetShare: View {
 
     private var fileName: String { "\(version.manifest.name.replacing("/", with: "-")).stablebarwidget" }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading, spacing: 10) {
             Text("Share “\(version.manifest.name)”").font(.system(size: 13, weight: .semibold))
             VStack(alignment: .leading, spacing: 6) {

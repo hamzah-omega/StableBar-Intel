@@ -4,6 +4,7 @@ import SwiftUI
 
 /// Sets a time without typing one: a timer's length, or a reminder's day and time.
 struct LaterTimePicker: View {
+    @BodyTracking private var tracked
     let kind: LaterReading.Kind
     let when: LaterReading.When
     let repeats: LaterRepeat?
@@ -34,7 +35,7 @@ struct LaterTimePicker: View {
         _week = State(initialValue: max(days, 0) / 7)
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(spacing: 9) {
             if kind == .timer { timer } else { reminder }
             HStack(spacing: 4) {
@@ -155,13 +156,14 @@ struct LaterTimePicker: View {
 
 /// One of the picker's choices.
 private struct LaterChoice<Label: View>: View {
+    @BodyTracking private var tracked
     let isChosen: Bool
     let appearance: WidgetAppearance
     let choose: () -> Void
     @ViewBuilder let label: Label
     @State private var hovered = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
         Button {
             Haptic.detent()
@@ -184,6 +186,7 @@ private struct LaterChoice<Label: View>: View {
 
 /// A scale that slides under a fixed mark as it's dragged or scrolled, and comes to rest on a tick.
 private struct LaterRuler: View {
+    @BodyTracking private var tracked
     let ticks: Int
     var lowest = 0
     let position: Int
@@ -211,7 +214,7 @@ private struct LaterRuler: View {
         _offset = State(initialValue: Spring(Double(position), role: .follow, epsilon: 0.01))
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         // Read here, where it's tracked: a canvas draws later.
         let drawn = offset.value
         Canvas { context, size in
@@ -288,11 +291,12 @@ private struct LaterRuler: View {
 
 /// Takes scrolling over a view, instead of the popup under it.
 struct LaterScroll: ViewModifier {
+    @BodyTracking private var tracked
     let isHovered: Bool
     let onScroll: (NSEvent) -> Void
     @State private var monitor = LaterScrollMonitor()
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         // Each event starts from what the one before changed.
         monitor.onScroll = onScroll
         return content

@@ -3,6 +3,7 @@ import AppKit
 import SwiftUI
 
 struct MenuBarItemsSettings: View {
+    @BodyTracking private var tracked
     let store: BarStore
     let editor: ConfigurationEditor
     let widget: WidgetConfiguration
@@ -12,7 +13,7 @@ struct MenuBarItemsSettings: View {
     @State private var target: String?
     @Environment(\.macOSVersion) private var macOSVersion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let items = store.appMenu.menuBarItems
         let bar = cells(shown, items: items, source: MenuBarItemSource.shown)
         let row = items.filter { item in !(shown + hidden).references.contains { $0.matches(item) } }
@@ -122,13 +123,13 @@ struct MenuBarItemsSettings: View {
     private func details(_ cell: MenuBarItemSettingsCell) -> some View {
         Group {
             SettingRow(title: cell.title, hint: cell.running ? cell.app : "\(cell.app), not running") {
-                SettingsSegments(selection: Binding(get: { cell.source.placement }, set: { move(cell.source, to: $0, before: nil) }),
+                SettingsSegments(selection: Binding(reading: { cell.source.placement }, set: { move(cell.source, to: $0, before: nil) }),
                                  options: MenuBarItemPlacement.allCases.filter { !cell.isSymbol || $0 != .row }.map { ($0, $0.title) },
                                  stretches: false)
                     .fixedSize()
             }
             if cell.isSymbol {
-                TextDraft(text: Binding(get: { widget.icon ?? "" }, set: {
+                TextDraft(text: Binding(reading: { widget.icon ?? "" }, set: {
                     editor.set(["icon": $0.isEmpty ? .null : .string($0)], for: widget.id)
                 })) { symbol in
                     SettingRow(title: "Symbol", hint: "Any SF Symbol name") {
@@ -137,7 +138,7 @@ struct MenuBarItemsSettings: View {
                 }
             } else if case let .shown(position) = cell.source, case let .item(reference) = shown[position] {
                 SettingRow(title: "Show", hint: "As in the menu bar needs macOS 27 and Screen Recording; until then, its icon") {
-                    SettingsSegments(selection: Binding(get: { reference.display ?? widget.menuBarItemDisplay }, set: { display in
+                    SettingsSegments(selection: Binding(reading: { reference.display ?? widget.menuBarItemDisplay }, set: { display in
                         var next = reference
                         next.display = display == widget.menuBarItemDisplay ? nil : display
                         set(next, at: position)
@@ -145,7 +146,7 @@ struct MenuBarItemsSettings: View {
                     }), options: [(.icon, "Icon"), (.live, "As in the menu bar")], stretches: false)
                         .fixedSize()
                 }
-                TextDraft(text: Binding(get: { reference.icon ?? "" }, set: { symbol in
+                TextDraft(text: Binding(reading: { reference.icon ?? "" }, set: { symbol in
                     var next = reference
                     next.icon = symbol.isEmpty ? nil : symbol
                     set(next, at: position)

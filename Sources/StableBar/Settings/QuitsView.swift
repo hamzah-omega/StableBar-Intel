@@ -5,10 +5,11 @@ import SwiftUI
 /// Settings › Help › Status › Unexpected quits: the quits another app or macOS asked for in the last 30 days, outside a log out,
 /// restart or shut down, with the process that asked.
 struct QuitsView: View {
+    @BodyTracking private var tracked
     let crashes: CrashReports
     @State private var copiedID: QuitRecord.ID?
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Form {
             Section {
                 if crashes.quits.isEmpty {

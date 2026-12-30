@@ -5,6 +5,7 @@ import SwiftUI
 /// Labs › Command palette: whether the palette is on, its shortcut, the modifier pressed twice that opens it, where it
 /// searches, what it lists before you type, its web search and its clipboard history.
 struct CommandPaletteSettings: View {
+    @BodyTracking private var tracked
     typealias Target = ShortcutRecorderStateMachine.Target
 
     let editor: ConfigurationEditor
@@ -14,7 +15,7 @@ struct CommandPaletteSettings: View {
     @State private var icons = WorkspaceAppIcons()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let palette = fields("commandPalette", action: .commandPalette)
         let clipboard = StyleFields(store: store, path: "commandPalette.clipboard",
                                     values: (try? palette.values["clipboard"]?.decoded([String: ConfigurationValue].self)) ?? [:],
@@ -120,7 +121,7 @@ struct CommandPaletteSettings: View {
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .leading), count: 3), alignment: .leading, spacing: 6) {
                 ForEach(all, id: \.self) { source in
-                    Toggle(Self.title(source), isOn: Binding(get: { chosen.contains(source) }, set: { on in
+                    Toggle(Self.title(source), isOn: Binding(reading: { chosen.contains(source) }, set: { on in
                         saveSources(all.filter { $0 == source ? on : chosen.contains($0) }, inherited: inherited)
                     }))
                     .toggleStyle(.checkbox)
@@ -204,7 +205,7 @@ struct CommandPaletteSettings: View {
         let doublePress = fields.values["doublePress"].flatMap { try? $0.decoded(String.self) }.flatMap(DoublePressKey.init)
         return SettingRow(title: "Double-press", hint: conflict ?? (AXIsProcessTrusted() ? hint : hint + " Needs Accessibility access.")) {
             SettingsMenu(title: "Double-press", selectedTitle: doublePress?.title ?? "Off") {
-                Picker("Double-press", selection: Binding(get: { doublePress?.text ?? "" }, set: { saveDoublePress($0, target) })) {
+                Picker("Double-press", selection: Binding(reading: { doublePress?.text ?? "" }, set: { saveDoublePress($0, target) })) {
                     Text("Off").tag("")
                     Divider()
                     ForEach(doublePressChoices(including: doublePress), id: \.text) { Text($0.title).tag($0.text) }

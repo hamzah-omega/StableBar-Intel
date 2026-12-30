@@ -155,10 +155,11 @@ struct WorkspaceUnderline: Identifiable {
 }
 
 struct WorkspaceDecorationCanvas: View {
+    @BodyTracking private var tracked
     let underlines: [WorkspaceUnderline]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         ZStack(alignment: .topLeading) {
             Color.clear
             ForEach(underlines) { underline in
@@ -178,6 +179,7 @@ struct WorkspaceDecorationCanvas: View {
 }
 
 struct BarDecorations: View {
+    @BodyTracking private var tracked
     let anchors: BarAnchors
     let geometry: BarGeometry
     let scale: CGFloat
@@ -185,7 +187,7 @@ struct BarDecorations: View {
     @Environment(\.displayScale) private var pixelsPerPoint
     @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         GeometryReader { proxy in
             let visible = geometry.visibleRect(width: proxy.size.width)
             let underlines = anchors.underlines.keys.sorted().compactMap { id -> WorkspaceUnderline? in
@@ -212,15 +214,16 @@ struct BarDecorations: View {
 }
 
 struct BarDecorationLayer: ViewModifier {
+    @BodyTracking private var tracked
     let geometry: BarGeometry
     let scale: CGFloat
     let native: Bool
 
-    @ViewBuilder func body(content: Content) -> some View { Tracked {
+    @ViewBuilder func body(content: Content) -> some View { tracked {
         if geometry.outsideExtent > 0 {
-            content.overlayPreferenceValue(BarAnchorPreference.self) { anchors in
+            content.overlayPreferenceValue(BarAnchorPreference.self) { anchors in Tracked {
                 BarDecorations(anchors: anchors, geometry: geometry, scale: scale, native: native)
-            }
+            } }
         } else {
             content
         }

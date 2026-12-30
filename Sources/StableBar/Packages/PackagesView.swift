@@ -10,6 +10,7 @@ extension EnvironmentValues {
 }
 
 struct PackagesView: View {
+    @BodyTracking private var tracked
     let store: BarStore
     var selectedPackageID: String?
     var reviewing: WidgetPackageInspection?
@@ -77,7 +78,7 @@ struct PackagesView: View {
         }
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Group {
             if reviewing != nil {
                 review
@@ -117,7 +118,7 @@ struct PackagesView: View {
                 searchTarget = nil
             }
         }
-        .confirmationDialog("Review additional access", isPresented: Binding(get: { library.pendingUpdate != nil }, set: { if !$0 { library.pendingUpdate = nil } }),
+        .confirmationDialog("Review additional access", isPresented: Binding(reading: { library.pendingUpdate != nil }, set: { if !$0 { library.pendingUpdate = nil } }),
                             presenting: library.pendingUpdate) { draft in
             Button("Update package") {
                 Task {
@@ -326,7 +327,7 @@ struct PackagesView: View {
                 .frame(height: 24)
             }
             Spacer(minLength: 0)
-            SettingsSegments(selection: Binding(get: { layout }, set: { chosenLayout = $0 }), options: [(.grid, "Grid"), (.list, "List")],
+            SettingsSegments(selection: Binding(reading: { layout }, set: { chosenLayout = $0 }), options: [(.grid, "Grid"), (.list, "List")],
                              symbols: [.grid: "square.grid.2x2", .list: "list.bullet"], stretches: false)
                 .fixedSize()
         }
@@ -949,9 +950,10 @@ private final class StoreWork {
 
 /// An installed package's state beside its actions.
 struct StatusLabel: View {
+    @BodyTracking private var tracked
     let status: StoreStatus
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Group {
             switch status {
             case .onBar, .inUse: Label(status.text, systemImage: "checkmark").foregroundStyle(SettingsPalette.success)
@@ -982,12 +984,13 @@ enum StoreStatus: Equatable {
 
 /// One of the groups above the Store's wall.
 private struct StoreGroupChip: View {
+    @BodyTracking private var tracked
     let group: StoreGroup
     let selected: Bool
     let choose: () -> Void
     @State private var hovering = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button(action: choose) {
             VStack(spacing: 4) {
                 Image(systemName: group.symbol).font(.system(size: 15)).frame(height: 18)
@@ -1025,11 +1028,12 @@ extension WidgetPackageManifest {
 }
 
 struct PackageSettingsFields: View {
+    @BodyTracking private var tracked
     @Perception.Bindable var draft: PackageDraft
     var includesCredentials = true
     let set: (String, ConfigurationValue) -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         ForEach(draft.inspection.manifest.settingNames.filter {
             includesCredentials || draft.inspection.manifest.settings[$0]!.type != "secret"
         }, id: \.self) { name in
@@ -1040,18 +1044,18 @@ struct PackageSettingsFields: View {
                     let saved = draft.savedSecrets?.contains(name) == true && draft.secrets[name] == nil
                     LabeledContent(title) {
                         HStack {
-                            SecureField(title, text: Binding(get: { draft.secrets[name, default: ""] }, set: { draft.secrets[name] = $0 }),
+                            SecureField(title, text: Binding(reading: { draft.secrets[name, default: ""] }, set: { draft.secrets[name] = $0 }),
                                         prompt: Text(draft.savedSecrets == nil ? "Not checked" : saved ? "Saved" : "Not set"))
                                 .labelsHidden()
                             if saved { Button("Remove") { draft.secrets[name] = "" }.buttonStyle(.borderless) }
                         }
                     }
                 } else if let choices = setting.choices, case let .string(text) = draft.settings[name]! {
-                    Picker(title, selection: Binding(get: { text }, set: { set(name, .string($0)) })) {
+                    Picker(title, selection: Binding(reading: { text }, set: { set(name, .string($0)) })) {
                         ForEach(choices, id: \.self) { Text($0).tag($0) }
                     }
                 } else {
-                    PackageSettingField(title: title, value: Binding(get: { draft.settings[name]! }, set: { set(name, $0) }))
+                    PackageSettingField(title: title, value: Binding(reading: { draft.settings[name]! }, set: { set(name, $0) }))
                 }
                 if let description = setting.description { Text(description).font(.caption).foregroundStyle(.secondary) }
             }
@@ -1060,12 +1064,13 @@ struct PackageSettingsFields: View {
 }
 
 struct WidgetPackageSettings: View {
+    @BodyTracking private var tracked
     let store: BarStore
     let packageID: String
     let onManage: () -> Void
     private var library: PackageLibrary { store.packageLibrary }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading, spacing: 8) {
             if let draft = library.draft, draft.inspection.manifest.id == packageID, library.isActive(draft) {
                 let manifest = draft.inspection.manifest
@@ -1102,22 +1107,23 @@ struct WidgetPackageSettings: View {
 }
 
 private struct PackageSettingField: View {
+    @BodyTracking private var tracked
     let title: String
     @Binding var value: ConfigurationValue
     @FocusState private var focused: Bool
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         switch value {
         case let .string(text):
             LabeledContent(title) {
-                field(TextField(title, text: Binding(get: { text }, set: { value = .string($0) })))
+                field(TextField(title, text: Binding(reading: { text }, set: { value = .string($0) })))
             }
         case let .number(number):
             LabeledContent(title) {
-                field(TextField(title, value: Binding(get: { number }, set: { value = .number($0) }), format: .number))
+                field(TextField(title, value: Binding(reading: { number }, set: { value = .number($0) }), format: .number))
             }
         case let .bool(enabled):
-            Toggle(title, isOn: Binding(get: { enabled }, set: { value = .bool($0) }))
+            Toggle(title, isOn: Binding(reading: { enabled }, set: { value = .bool($0) }))
         default:
             EmptyView()
         }

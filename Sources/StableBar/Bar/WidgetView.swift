@@ -55,6 +55,7 @@ private func clockSchedule(_ format: String) -> PeriodicTimelineSchedule {
 }
 
 struct WidgetView: View {
+    @BodyTracking private var tracked
     let widget: WidgetConfiguration
     let defaults: WidgetStyle
     let popupDefaults: WidgetStyle
@@ -269,7 +270,7 @@ struct WidgetView: View {
                     animation: store.widgetScripts.scripts[widget.id]?.chrome.animation ?? widget.animation ?? defaultAnimation)
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let script = store.widgetScripts.scripts[widget.id]
         let chrome = script?.chrome
         let tooltip = script?.error ?? widget.tooltip ?? chrome?.tooltip
@@ -642,6 +643,7 @@ struct WidgetView: View {
 
 /// A widget's hover controls in their tooltip: its `hoverLayout`, or else Sound's volume slider.
 struct HoverControls: View {
+    @BodyTracking private var tracked
     let widget: WidgetConfiguration
     let store: BarStore
     /// The tooltip's style, with the widget's block states.
@@ -649,7 +651,7 @@ struct HoverControls: View {
     var motion = BlockMotion()
     let runAction: (BlockAction, [String: String]) -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Group {
             if let layout = widget.hoverLayout {
                 WidgetBlocks(widget: widget, store: store, style: style, block: layout, inline: false, motion: motion, runAction: runAction)
@@ -665,6 +667,7 @@ struct HoverControls: View {
 /// One of a widget's block trees drawn with its data: `block` when given, such as its overlay,
 /// otherwise its `layout`, otherwise the default layout of its type.
 struct WidgetBlocks: View {
+    @BodyTracking private var tracked
     let widget: WidgetConfiguration
     let store: BarStore
     let style: LayoutStyle
@@ -681,7 +684,7 @@ struct WidgetBlocks: View {
     @Environment(\.pointedWidget) private var pointedWidget
     @Environment(\.measuringBarWidths) private var measuring
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let script = store.widgetScripts.scripts[widget.id]
         let path = pointedWidget == widget.id && block == nil && !measuring ? BlockPath(root: widget.layout == nil ? .tile : .layout) : nil
         let temporaryFields = store.barPresentation.presentations[widget.id]?.temporaryFields
@@ -796,22 +799,24 @@ private extension WidgetConfiguration {
 }
 
 private struct WidgetScriptAccessibilityValue: ViewModifier {
+    @BodyTracking private var tracked
     let script: ScriptWidget
     let temporaryText: String?
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         let text = temporaryText ?? script.text
         content.accessibilityValue(text.isEmpty ? script.valuePercent : text)
     } }
 }
 
 private struct ActiveAppAnimation: ViewModifier {
+    @BodyTracking private var tracked
     let enabled: Bool
     let animation: WidgetAnimation
     let app: NSRunningApplication?
 
     @ViewBuilder
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         if enabled {
             content.animation(animation.value, value: app)
         } else {
@@ -835,13 +840,14 @@ struct Sparkline: Shape {
 }
 
 private struct AppMenuRow: View {
+    @BodyTracking private var tracked
     let widget: WidgetConfiguration
     let store: BarStore
     let defaults: WidgetStyle
     let appearance: WidgetAppearance
     let padding: EdgeInsets
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         AppMenuView(appMenu: store.appMenu, items: store.appMenu.items,
                     displayMode: widget.appMenuDisplayMode, appIcon: store.appMenu.menuOwnerIcon,
                     appearance: appearance, padding: padding,
@@ -854,6 +860,7 @@ private struct AppMenuRow: View {
 
 /// The Apple logo as a button, drawn like the Apple menu's logo, for clicks that don't open the menu and until the menu is read.
 private struct AppleLogoButton: View {
+    @BodyTracking private var tracked
     let logo: String
     let appearance: WidgetAppearance
     let padding: EdgeInsets
@@ -864,7 +871,7 @@ private struct AppleLogoButton: View {
     @State private var hovered = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button(action: action) {
             Image(systemName: logo).accessibilityLabel(label)
                 .foregroundStyle(hovered ? appearance.hoverForeground : appearance.foreground)

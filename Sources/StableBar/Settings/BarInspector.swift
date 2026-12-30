@@ -31,6 +31,7 @@ private extension WidgetTransition {
 }
 
 struct BarInspector: View {
+    @BodyTracking private var tracked
     @Perception.Bindable var editor: ConfigurationEditor
     let screen: ScreenKind
     @Environment(\.fixedDate) private var fixedDate
@@ -53,7 +54,7 @@ struct BarInspector: View {
     @State private var dockedAppOptions: String?
     private var store: BarStore { editor.store }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let widget = editor.barItem == .widget ? store.configuration?.onScreen(screen).widgets.first { $0.id == editor.selectedID } : nil
         let group = editor.barItem == .group ? editor.selectedGroup.flatMap { store.configuration?.onScreen(screen).groups[$0] != nil ? $0 : nil } : nil
         let studio = group.map { GroupStudio(editor: editor, group: $0, screen: screen, names: names, provenance: provenance) }
@@ -97,7 +98,7 @@ struct BarInspector: View {
                 .padding(.top, 2)
                 .padding(.bottom, 24)
             }
-            .keepsScrollPosition(Binding(get: { scrollPositions[key] }, set: { scrollPositions[key] = $0 }))
+            .keepsScrollPosition(Binding(reading: { scrollPositions[key] }, set: { scrollPositions[key] = $0 }))
             .id(key)
         }
         .task {
@@ -115,7 +116,7 @@ struct BarInspector: View {
         } }
         .sheet(isPresented: $editingWebPage) { Tracked { webPageSheet } }
         .confirmationDialog("Reset \(resetting.map { names[$0.id] ?? $0.id } ?? "")?",
-                            isPresented: Binding(get: { resetting != nil }, set: { if !$0 { resetting = nil } }), presenting: resetting) { widget in
+                            isPresented: Binding(reading: { resetting != nil }, set: { if !$0 { resetting = nil } }), presenting: resetting) { widget in
             Button("Reset") { editor.reset(widget) }
         } message: { widget in
             if case .quickToggles = widget.content, store.definedInMainFile(widget) {
@@ -209,7 +210,7 @@ struct BarInspector: View {
             }
             Divider()
             Section("Advanced") {
-                Picker("Presentation role", selection: Binding(get: { widget.role?.rawValue ?? "" }, set: {
+                Picker("Presentation role", selection: Binding(reading: { widget.role?.rawValue ?? "" }, set: {
                     if $0 != (widget.role?.rawValue ?? "") { editor.set(["role": $0.isEmpty ? .null : .string($0)], for: widget.id) }
                 })) {
                     Text("None").tag("")
@@ -380,7 +381,7 @@ struct BarInspector: View {
             SettingsGroup("Display") {
                 if let metrics, current != .custom {
                     SettingRow(title: "Shows") {
-                        Picker("Shows", selection: Binding(get: { metrics }, set: { metrics in
+                        Picker("Shows", selection: Binding(reading: { metrics }, set: { metrics in
                             editor.set(["layout": current.layout(for: metrics.sources)!], for: widget.id)
                         })) {
                             ForEach(WidgetSystemMetrics.allCases, id: \.self) { metrics in
@@ -391,7 +392,7 @@ struct BarInspector: View {
                     }
                 }
                 SettingRow(title: "Show") {
-                    Picker("Show", selection: Binding(get: { current }, set: { choice in
+                    Picker("Show", selection: Binding(reading: { current }, set: { choice in
                         if let layout = choice.layout(for: sources) { editor.set(["layout": layout], for: widget.id) }
                     })) {
                         ForEach(WidgetMetricDisplay.choices(for: source).filter { $0 != .custom || current == .custom }, id: \.self) { choice in
@@ -410,7 +411,7 @@ struct BarInspector: View {
             let current = WidgetLayoutChoice.current(editor.properties(for: widget.id)["layout"], in: layoutChoices, tokens: tokens)
             SettingsGroup("Display") {
                 SettingRow(title: "Show") {
-                    Picker("Show", selection: Binding(get: { current?.title ?? "" }, set: { title in
+                    Picker("Show", selection: Binding(reading: { current?.title ?? "" }, set: { title in
                         if let choice = layoutChoices.first(where: { $0.title == title }) { editor.set(["layout": choice.layout], for: widget.id) }
                     })) {
                         ForEach(layoutChoices, id: \.title) { choice in
@@ -445,7 +446,7 @@ struct BarInspector: View {
                     .groupRow()
                     clockFormats(widget, format: format).groupRow()
                     SettingRow(title: "Time zone") {
-                        Picker("Time zone", selection: Binding(get: { widget.timeZone ?? "" }, set: {
+                        Picker("Time zone", selection: Binding(reading: { widget.timeZone ?? "" }, set: {
                             editor.set(["timeZone": $0.isEmpty ? .null : .string($0)], for: widget.id)
                         })) {
                             Text("Follow this Mac").tag("")
@@ -457,7 +458,7 @@ struct BarInspector: View {
                         .labelsHidden().frame(width: 220)
                     }
                     SettingRow(title: "Week numbers", hint: "In the details popup's calendar") {
-                        Toggle("Week numbers", isOn: Binding(get: { widget.weekNumbers }, set: {
+                        Toggle("Week numbers", isOn: Binding(reading: { widget.weekNumbers }, set: {
                             editor.set(["weekNumbers": .bool($0)], for: widget.id)
                         }))
                         .toggleStyle(.switch).labelsHidden().controlSize(.small)
@@ -479,31 +480,31 @@ struct BarInspector: View {
             case .workspaces:
                 SettingsGroup("Workspaces") {
                     SettingRow(title: "Show empty workspaces", hint: "Also show workspaces with no windows") {
-                        Toggle("Show empty workspaces", isOn: Binding(get: { widget.workspace?.showEmpty == true }, set: {
+                        Toggle("Show empty workspaces", isOn: Binding(reading: { widget.workspace?.showEmpty == true }, set: {
                             editor.set(["workspace": .object(["showEmpty": $0 ? .bool(true) : .null])], for: widget.id)
                         }).animation(.snappy(duration: 0.2)))
                         .toggleStyle(.switch).labelsHidden().controlSize(.small)
                     }
                     SettingRow(title: "Show each window") {
-                        Toggle("Show each window", isOn: Binding(get: { widget.workspace?.windows == true }, set: {
+                        Toggle("Show each window", isOn: Binding(reading: { widget.workspace?.windows == true }, set: {
                             editor.set(["workspace": .object(["windows": .bool($0)])], for: widget.id)
                         }).animation(.snappy(duration: 0.2)))
                         .toggleStyle(.switch).labelsHidden().controlSize(.small)
                     }
                     SettingRow(title: "Mark the focused window", hint: "Works with AeroSpace, OmniWM, Rift, KiwiDesk and yabai") {
-                        Toggle("Mark the focused window", isOn: Binding(get: { widget.workspace?.focusedWindowStyle != nil }, set: {
+                        Toggle("Mark the focused window", isOn: Binding(reading: { widget.workspace?.focusedWindowStyle != nil }, set: {
                             editor.set(["workspace": .object(["focusedWindowStyle": $0 ? .object([:]) : .null])], for: widget.id)
                         }).animation(.snappy(duration: 0.2)))
                         .toggleStyle(.switch).labelsHidden().controlSize(.small)
                     }
                     SettingRow(title: "Magnify on hover", hint: "Zoom app icons like the Dock and show the app’s name below the bar") {
-                        Toggle("Magnify on hover", isOn: Binding(get: { widget.workspace?.magnification != nil }, set: {
+                        Toggle("Magnify on hover", isOn: Binding(reading: { widget.workspace?.magnification != nil }, set: {
                             editor.set(["workspace": .object(["magnification": $0 ? .number(1.5) : .null])], for: widget.id)
                         }).animation(.snappy(duration: 0.2)))
                         .toggleStyle(.switch).labelsHidden().controlSize(.small)
                     }
                     if let magnification = widget.workspace?.magnification {
-                        let percent = Binding(get: { magnification * 100 }, set: {
+                        let percent = Binding(reading: { magnification * 100 }, set: {
                             editor.set(["workspace": .object(["magnification": .number($0 / 100)])], for: widget.id)
                         })
                         NumberDraft(value: percent) { percent in
@@ -514,14 +515,14 @@ struct BarInspector: View {
                     }
                     SettingRow(title: "Preview windows on hover", hint: "Show a workspace’s windows when the pointer rests on it, and click one to focus it"
                                + (store.workspaceStore.source.capturesWindows ? ". Without Screen Recording, they show as app icons" : "")) {
-                        Toggle("Preview windows on hover", isOn: Binding(get: { widget.workspace?.previews == true }, set: {
+                        Toggle("Preview windows on hover", isOn: Binding(reading: { widget.workspace?.previews == true }, set: {
                             editor.set(["workspace": .object(["previews": $0 ? .bool(true) : .null])], for: widget.id)
                             if $0, store.workspaceStore.source.capturesWindows, !CGPreflightScreenCaptureAccess() { requestScreenRecording() }
                         }).animation(.snappy(duration: 0.2)))
                         .toggleStyle(.switch).labelsHidden().controlSize(.small)
                     }
                     SettingRow(title: "Dock badges", hint: "Mark the apps whose Dock icon has a badge, such as unread messages") {
-                        Picker("Dock badges", selection: Binding(get: { widget.workspace?.badges?.rawValue ?? "" }, set: {
+                        Picker("Dock badges", selection: Binding(reading: { widget.workspace?.badges?.rawValue ?? "" }, set: {
                             editor.set(["workspace": .object(["badges": $0.isEmpty ? .null : .string($0)])], for: widget.id)
                         })) {
                             Text("Off").tag("")
@@ -548,7 +549,7 @@ struct BarInspector: View {
                         }
                     }
                     if widget.workspace?.windows == true {
-                        let length = Binding(get: { Double(widget.workspace?.titleLength ?? 0) }, set: {
+                        let length = Binding(reading: { Double(widget.workspace?.titleLength ?? 0) }, set: {
                             editor.set(["workspace": .object(["titleLength": .number($0)])], for: widget.id)
                         })
                         NumberDraft(value: length) { length in
@@ -562,7 +563,7 @@ struct BarInspector: View {
             case let .appMenu(expandOnHover, displayMode):
                 SettingsGroup("App menus") {
                     SettingRow(title: "App title", hint: "Show the menu-owning app’s name or icon") {
-                        Picker("App title", selection: Binding(get: { displayMode }, set: {
+                        Picker("App title", selection: Binding(reading: { displayMode }, set: {
                             editor.set(["displayMode": .string($0.rawValue)], for: widget.id)
                         })) {
                             Text("Name").tag(AppMenuDisplayMode.name)
@@ -571,7 +572,7 @@ struct BarInspector: View {
                         .labelsHidden().controlSize(.small)
                     }
                     SettingRow(title: "Expand on hover", hint: "Show only the selected app title until the pointer is over the widget") {
-                        Toggle("Expand on hover", isOn: Binding(get: { expandOnHover }, set: {
+                        Toggle("Expand on hover", isOn: Binding(reading: { expandOnHover }, set: {
                             editor.set(["expandOnHover": .bool($0)], for: widget.id)
                         }))
                         .toggleStyle(.switch).labelsHidden().controlSize(.small)
@@ -581,7 +582,7 @@ struct BarInspector: View {
             case let .menuBarItems(_, _, itemDisplay, _, hidden, columns):
                 SettingsGroup("Menu bar items") {
                     SettingRow(title: "Show items", hint: "As in the menu bar needs macOS 27 and Screen Recording; until then, their icons") {
-                        SettingsSegments(selection: Binding(get: { itemDisplay }, set: { display in
+                        SettingsSegments(selection: Binding(reading: { itemDisplay }, set: { display in
                             editor.set(["itemDisplay": display == .icon ? .null : .string(display.rawValue)], for: widget.id)
                             if display == .live, !CGPreflightScreenCaptureAccess() { requestScreenRecording() }
                         }), options: [(.icon, "Icon"), (.live, "As in the menu bar")], stretches: false)
@@ -590,7 +591,7 @@ struct BarInspector: View {
                     MenuBarItemsSettings(store: store, editor: editor, widget: widget, shown: widget.shownMenuBarItems, hidden: hidden)
                 }
                 SettingsGroup("Row") {
-                    let count = Binding(get: { Double(columns ?? 0) }, set: {
+                    let count = Binding(reading: { Double(columns ?? 0) }, set: {
                         let value = Int($0.rounded())
                         editor.set(["columns": value < 1 ? .null : .number(Double(value))], for: widget.id)
                     })
@@ -684,7 +685,7 @@ struct BarInspector: View {
                 .buttonStyle(.borderless)
                 if showsOptions {
                     SettingRow(title: "Placement") {
-                        Picker("Placement", selection: Binding(get: { settings.placement }, set: { placement in
+                        Picker("Placement", selection: Binding(reading: { settings.placement }, set: { placement in
                             change(settings.app) { $0.placement = placement }
                         })) {
                             Text("Under its icon").tag(DockedAppSettings.Placement.pill)
@@ -693,7 +694,7 @@ struct BarInspector: View {
                         .labelsHidden().frame(width: 220)
                     }
                     ForEach([("Width", \DockedAppSettings.width), ("Height", \DockedAppSettings.height)], id: \.0) { title, path in
-                        let value = Binding(get: { settings[keyPath: path] ?? 0 }, set: { size in
+                        let value = Binding(reading: { settings[keyPath: path] ?? 0 }, set: { size in
                             change(settings.app, typing: true) { $0[keyPath: path] = size < 200 ? nil : size.rounded() }
                         })
                         NumberDraft(value: value) { value in
@@ -703,13 +704,13 @@ struct BarInspector: View {
                         }
                     }
                     SettingRow(title: "Tuck when another app comes forward") {
-                        Toggle("Tuck when another app comes forward", isOn: Binding(get: { settings.autoTuck }, set: { on in
+                        Toggle("Tuck when another app comes forward", isOn: Binding(reading: { settings.autoTuck }, set: { on in
                             change(settings.app) { $0.autoTuck = on }
                         }))
                         .toggleStyle(.switch).labelsHidden().controlSize(.small)
                     }
                     SettingRow(title: "Tuck on Escape", hint: "Leave it off for apps that use Escape, such as Terminal") {
-                        Toggle("Tuck on Escape", isOn: Binding(get: { settings.tuckOnEscape }, set: { on in
+                        Toggle("Tuck on Escape", isOn: Binding(reading: { settings.tuckOnEscape }, set: { on in
                             change(settings.app) { $0.tuckOnEscape = on }
                         }))
                         .toggleStyle(.switch).labelsHidden().controlSize(.small)
@@ -800,7 +801,7 @@ struct BarInspector: View {
             if EssentialsPopup.kind(for: widget, providerType: store.configuration?.providerType(of: widget)) != nil,
                widget.popup == nil, widget.popupName == nil {
                 SettingRow(title: "Details popup", hint: "Custom click actions take precedence") {
-                    Toggle("Details popup", isOn: Binding(get: { widget.details }, set: {
+                    Toggle("Details popup", isOn: Binding(reading: { widget.details }, set: {
                         editor.set(["details": .bool($0)], for: widget.id)
                     }))
                     .toggleStyle(.switch).labelsHidden().controlSize(.small)
@@ -815,14 +816,14 @@ struct BarInspector: View {
             }
             if let popup = widget.popup {
                 SettingRow(title: "Open its popup on hover") {
-                    Toggle("Open its popup on hover", isOn: Binding(get: { popup.openOnHover }, set: {
+                    Toggle("Open its popup on hover", isOn: Binding(reading: { popup.openOnHover }, set: {
                         editor.set(["popup": .object(["openOnHover": .bool($0)])], for: widget.id)
                     }))
                     .toggleStyle(.switch).labelsHidden().controlSize(.small)
                 }
             } else if case let .menuBarItems(openOnHover, _, _, _, _, _) = widget.content {
                 SettingRow(title: "Open on hover", hint: "When off, a click opens the list") {
-                    Toggle("Open on hover", isOn: Binding(get: { openOnHover }, set: {
+                    Toggle("Open on hover", isOn: Binding(reading: { openOnHover }, set: {
                         editor.set(["openOnHover": .bool($0)], for: widget.id)
                     }))
                     .toggleStyle(.switch).labelsHidden().controlSize(.small)
@@ -831,14 +832,14 @@ struct BarInspector: View {
             if case let .menuBarItems(_, rightClickInMenuBar, _, _, _, _) = widget.content {
                 SettingRow(title: "Right-click items as in the menu bar",
                            hint: "Needs macOS 27 or later. When off, a right-click opens the item") {
-                    Toggle("Right-click items as in the menu bar", isOn: Binding(get: { rightClickInMenuBar }, set: {
+                    Toggle("Right-click items as in the menu bar", isOn: Binding(reading: { rightClickInMenuBar }, set: {
                         editor.set(["rightClickInMenuBar": .bool($0)], for: widget.id)
                     }))
                     .toggleStyle(.switch).labelsHidden().controlSize(.small)
                 }
             }
             SettingRow(title: "Tooltip") {
-                TextDraft(text: Binding(get: { widget.tooltip ?? "" }, set: {
+                TextDraft(text: Binding(reading: { widget.tooltip ?? "" }, set: {
                     editor.set(["tooltip": $0.isEmpty ? .null : .string($0)], for: widget.id)
                 })) {
                     TextField("Tooltip", text: $0, prompt: Text("The widget’s own"))
@@ -850,7 +851,7 @@ struct BarInspector: View {
         groupSection(widget)
         SettingsGroup("Position") {
             SettingRow(title: "Bar position", hint: "Or drag it in the list") {
-                SettingsSegments(selection: Binding(get: { widget.position }, set: { if $0 != widget.position { move(widget.id, to: $0) } }),
+                SettingsSegments(selection: Binding(reading: { widget.position }, set: { if $0 != widget.position { move(widget.id, to: $0) } }),
                                  options: WidgetPlacement.destinations.map { ($0, $0.title) }, stretches: false)
                     .fixedSize()
             }
@@ -934,7 +935,7 @@ struct BarInspector: View {
             SettingRow(title: "When clicked", hint: explanation) {}
         case .appleMenu(let click):
             SettingRow(title: "When clicked", hint: click == .menu ? "Needs Accessibility access" : nil) {
-                Picker("When clicked", selection: Binding(get: { click }, set: {
+                Picker("When clicked", selection: Binding(reading: { click }, set: {
                     editor.set(["click": .string($0.rawValue)], for: widget.id)
                 })) {
                     ForEach(AppleMenuClick.allCases, id: \.self) { Text($0.title).tag($0) }
@@ -951,7 +952,7 @@ struct BarInspector: View {
                     }
                     .controlSize(.small)
                 }
-                Picker("When clicked", selection: Binding(get: { current }, set: { choice in
+                Picker("When clicked", selection: Binding(reading: { current }, set: { choice in
                     guard choice != current else { return }
                     switch choice {
                     case .nothing: setClick(.nothing, widget: widget)
@@ -1020,7 +1021,7 @@ struct BarInspector: View {
 
     private func string(_ key: String, for widget: WidgetConfiguration, fallback: String = "") -> Binding<String> {
         let value = if case let .string(value) = editor.properties(for: widget.id)[key] { value } else { fallback }
-        return Binding(get: { value }, set: { if $0 != value { editor.set([key: .string($0)], for: widget.id) } })
+        return Binding(reading: { value }, set: { if $0 != value { editor.set([key: .string($0)], for: widget.id) } })
     }
 
     private func unset(_ properties: [String: ConfigurationValue]) {

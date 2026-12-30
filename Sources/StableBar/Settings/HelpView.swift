@@ -8,9 +8,10 @@ enum HelpSelection: Hashable {
 
 /// Settings › Help: the guide's questions, Send feedback, links to the guide and setup, and Status.
 struct HelpView: View {
+    @BodyTracking private var tracked
     @Perception.Bindable var editor: ConfigurationEditor
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(spacing: 0) {
             SettingsPageHeader(CustomizationSection.help.rawValue)
             Divider()
@@ -65,10 +66,11 @@ struct HelpView: View {
 
 /// Settings › Help › Questions: the guide's Questions page, searchable, one answer open at a time.
 private struct QuestionsView: View {
+    @BodyTracking private var tracked
     @Perception.Bindable var editor: ConfigurationEditor
     @State private var search = ""
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let shown = HelpQuestion.all.filter { $0.matches(search) }
         ScrollViewReader { proxy in
             Form {
@@ -76,7 +78,7 @@ private struct QuestionsView: View {
                     SettingsSearchField(text: $search, prompt: "Search questions")
                     ForEach(shown) { question in
                         DisclosureGroup(question.question, isExpanded: Binding(
-                            get: { editor.expandedQuestion == question.id },
+                            reading: { editor.expandedQuestion == question.id },
                             set: { editor.expandedQuestion = $0 ? question.id : nil })) {
                             HelpAnswer(markdown: question.answer)
                         }
@@ -108,9 +110,10 @@ private struct QuestionsView: View {
 
 /// An answer from the Questions page: paragraphs, one-line bullet lists and fenced code, with inline Markdown.
 private struct HelpAnswer: View {
+    @BodyTracking private var tracked
     let markdown: String
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(Array(markdown.components(separatedBy: "\n\n").enumerated()), id: \.offset) { _, block in
                 if block.hasPrefix("```") {

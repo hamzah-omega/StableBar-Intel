@@ -9,6 +9,7 @@ extension EnvironmentValues {
 /// The Quick toggles widget's panel, in cards like the Sound details' and in the theme's colors. A tile this Mac can't use
 /// hides.
 struct QuickTogglesDetails: View {
+    @BodyTracking private var tracked
     let tiles: [QuickTile]
     let style: WidgetStyle
     let context: BlockContext
@@ -46,7 +47,7 @@ struct QuickTogglesDetails: View {
         _lastPickedColor = State(initialValue: toggles.pickedColor)
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let shown = tiles.filter(isShown)
         VStack(alignment: .leading, spacing: 10) {
             ForEach(groups(of: shown), id: \.self) { group in
@@ -737,6 +738,7 @@ struct QuickTogglesDetails: View {
 
 /// A display's current resolution and a spring chevron that opens the other modes.
 private struct ResolutionButton: View {
+    @BodyTracking private var tracked
     let label: String
     let expanded: Bool
     let action: () -> Void
@@ -749,7 +751,7 @@ private struct ResolutionButton: View {
         _turn = State(initialValue: Spring(expanded ? 180 : 0, role: .press, epsilon: 0.1))
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button(action: action) {
             HStack(spacing: 3) {
                 Text(verbatim: label).monospacedDigit()
@@ -767,6 +769,7 @@ private struct ResolutionButton: View {
 
 /// A wide toggle's name and what it's doing, which opens its details, with a chevron that says so.
 private struct PillLabel: View {
+    @BodyTracking private var tracked
     let title: String
     let status: String
     var statusSuffix: (text: String, color: Color)? = nil
@@ -792,7 +795,7 @@ private struct PillLabel: View {
         _turn = State(initialValue: Spring(expanded ? 180 : 0, role: .press, epsilon: 0.1))
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button(action: action) {
             HStack(spacing: 4) {
                 VStack(alignment: .leading, spacing: 1) {
@@ -832,6 +835,7 @@ private struct PillLabel: View {
 /// A setting as a switch: its symbol and one-line name, tinted with the theme's accent while it's on. A tint keeps the
 /// name in the theme's text color, which a light accent such as yellow would wash out.
 private struct Chip: View {
+    @BodyTracking private var tracked
     let tile: QuickTile
     let on: Bool
     let radius: Double
@@ -839,7 +843,7 @@ private struct Chip: View {
     let action: () -> Void
     @State private var hovered = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button(action: action) {
             HStack(spacing: 5) {
                 Image(systemName: tile.symbol).font(.system(size: 12, weight: .semibold)).frame(width: 14)
@@ -865,6 +869,7 @@ private struct Chip: View {
 /// A tool's round button, which never stays on: a checkmark shows for a moment once it's done. It shows only its symbol,
 /// and its name in StableBar's tooltip.
 private struct ToolButton: View {
+    @BodyTracking private var tracked
     let tile: QuickTile
     let done: Bool
     let busy: Bool
@@ -872,7 +877,7 @@ private struct ToolButton: View {
     let hover: (String, NSView, Bool) -> Void
     let action: () -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button(action: action) {
             RoundFace(symbol: done ? "checkmark" : tile.symbol, active: false, size: 34, appearance: appearance)
                 .opacity(busy ? 0.4 : 1)
@@ -888,12 +893,13 @@ private struct ToolButton: View {
 /// Shows `text` in StableBar's tooltip under the view while the pointer rests on it, as the bar's widgets do: an app
 /// that's never in front gets no system tooltips.
 struct BarTooltip: ViewModifier {
+    @BodyTracking private var tracked
     let text: String
     /// Shows or hides a tooltip under a view.
     let hover: (String, NSView, Bool) -> Void
     @State private var anchor = NSView()
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         content
             .background(MenuAnchor(view: anchor))
             .onHover { hover(text, anchor, $0) }
@@ -904,10 +910,11 @@ struct BarTooltip: ViewModifier {
 /// A spinner drawn by SwiftUI. AppKit's, like any AppKit view in the panel, would draw what comes after it in layers of
 /// their own, which move apart from their cards as the panel grows and shrinks.
 private struct Spinner: View {
+    @BodyTracking private var tracked
     var size = 10.0
     @Environment(\.fixedDate) private var fixedDate
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         TimelineView(.animation(paused: fixedDate != nil)) { context in
             Circle().trim(from: 0, to: 0.7)
                 .stroke(style: StrokeStyle(lineWidth: max(size / 7, 1.2), lineCap: .round))
@@ -921,6 +928,7 @@ private struct Spinner: View {
 
 /// Keep awake's duration choices with a spring pill that leads with its front edge and can be dragged across durations.
 private struct KeepAwakeDurationControl: View {
+    @BodyTracking private var tracked
     let choices: [(title: String, label: String, until: KeepAwakeState.Until)]
     let chosen: KeepAwakeState.Until?
     let radius: Double
@@ -947,7 +955,7 @@ private struct KeepAwakeDurationControl: View {
         chosen.flatMap { until in choices.firstIndex { $0.until == until } }
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let press = PressSink.look(amount: model.press.value, depth: 0.05, feel: SpringClock.shared.feel)
         let inner = max(radius - 2, 0)
         HStack(spacing: 2) {
@@ -1050,6 +1058,7 @@ private struct KeepAwakeDurationControl: View {
 /// A network in the Wi-Fi details: its signal in a circle, filled with the accent for the network joined, its name, and
 /// whether it's secured or saved. A click joins it.
 private struct NetworkRow: View {
+    @BodyTracking private var tracked
     let network: WiFiNetwork
     let current: Bool
     let joining: Bool
@@ -1057,7 +1066,7 @@ private struct NetworkRow: View {
     let appearance: WidgetAppearance
     let select: () -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         if current {
             row.accessibilityElement(children: .combine).accessibilityValue("Connected")
         } else {
@@ -1094,6 +1103,7 @@ private struct NetworkRow: View {
 /// A Bluetooth device row modeled on System Settings' My Devices: status and battery sit directly under the name
 /// while a Connect or Disconnect button stays visible at rest.
 private struct BluetoothDeviceRow: View {
+    @BodyTracking private var tracked
     let device: BluetoothDevice
     let pending: Bool
     let disabled: Bool
@@ -1105,7 +1115,7 @@ private struct BluetoothDeviceRow: View {
     @State private var hovered = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let pillRadius = min(radius, 6)
         let actionLabel = device.connected ? "Disconnect" : "Connect"
         let pillForeground: Color = if hovered && !disabled {
@@ -1212,11 +1222,12 @@ private struct BluetoothDeviceRow: View {
 
 /// A button filled with the theme's accent, for what a question confirms.
 struct AccentButton: View {
+    @BodyTracking private var tracked
     let title: String
     let appearance: WidgetAppearance
     let action: () -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button(action: action) {
             Text(title).font(.system(size: 12, weight: .medium)).foregroundStyle(appearance.accentText)
                 .padding(.horizontal, 10).padding(.vertical, 4)

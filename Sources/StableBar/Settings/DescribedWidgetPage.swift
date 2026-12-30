@@ -3,6 +3,7 @@ import SwiftUI
 
 /// A described widget: how it looks, every change asked for, what it runs, and whether it's on the bar.
 struct DescribedWidgetPage: View {
+    @BodyTracking private var tracked
     let editor: ConfigurationEditor
     /// Oldest first; none yet while a new widget is being written.
     let versions: [DescribedWidgets.Version]
@@ -57,7 +58,7 @@ struct DescribedWidgetPage: View {
         holdsOption && !asksForChange && active?.manifest.version != shown?.manifest.version ? active : nil
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let motion: Animation = reduceMotion ? .easeOut(duration: 0.15) : .snappy(duration: 0.25)
         VStack(spacing: 0) {
             SettingsPageHeader(shown?.manifest.name ?? described.building.name ?? "New widget",
@@ -124,7 +125,7 @@ struct DescribedWidgetPage: View {
             chosen = version.version
             if request.error != nil { readsScript = true }
         }
-        .confirmationDialog("Review additional access", isPresented: Binding(get: { !additions.isEmpty }, set: { if !$0 { additions = [] } })) {
+        .confirmationDialog("Review additional access", isPresented: Binding(reading: { !additions.isEmpty }, set: { if !$0 { additions = [] } })) {
             Button(versions.first { $0.manifest.version == reviewed?.inspection.manifest.version }.map(putOnBar) ?? "") {
                 if let reviewed { Task { await add(reviewed) } }
             }
@@ -133,7 +134,7 @@ struct DescribedWidgetPage: View {
         }
         .confirmsDeleting($deleting, in: library) { editor.describedPage = nil }
         .confirmationDialog(deletingVersion.map { "Delete version \($0.number)?" } ?? "",
-                            isPresented: Binding(get: { deletingVersion != nil }, set: { if !$0 { deletingVersion = nil } }),
+                            isPresented: Binding(reading: { deletingVersion != nil }, set: { if !$0 { deletingVersion = nil } }),
                             presenting: deletingVersion) { version in
             Button("Delete version", role: .destructive) { Task { await described.deleteVersion(version.manifest) } }
         } message: { _ in
@@ -148,9 +149,9 @@ struct DescribedWidgetPage: View {
             let isIdle = described.machine.request == nil
             StoreStage(content: stageContent, look: look, caption: caption)
                 .environment(\.pointedWidget, isIdle && compared == nil ? id : nil)
-                .overlayPreferenceValue(PointedBlocks.self) { blocks in
+                .overlayPreferenceValue(PointedBlocks.self) { blocks in Tracked {
                     if let shown { DescribedWidgetParts(blocks: blocks, files: shown.files, writer: described.choice.writer, preview: preview, finish: { finish($0, of: shown, asking: $1) }) }
-                }
+                } }
         }
     }
 
@@ -467,14 +468,14 @@ struct DescribedWidgetPage: View {
         HStack(spacing: 16) {
             if case let .script(_, interval?) = widget.content {
                 let least = DescribedWidgets.leastInterval(of: "script", hosts: active!.manifest.hosts), current = max(interval, least)
-                Picker("Refresh", selection: Binding(get: { current }, set: { editor.set(["interval": .number($0)], for: widget.id) })) {
+                Picker("Refresh", selection: Binding(reading: { current }, set: { editor.set(["interval": .number($0)], for: widget.id) })) {
                     ForEach(Set([1, 5, 10, 30, 60, 300, 900, 1800, 3600, current]).filter { $0 >= least }.sorted(), id: \.self) {
                         Text("Every \(Self.duration($0))").tag($0)
                     }
                 }
                 .fixedSize()
             }
-            Picker("Place", selection: Binding(get: { widget.position }, set: { move(widget.id, to: $0) })) {
+            Picker("Place", selection: Binding(reading: { widget.position }, set: { move(widget.id, to: $0) })) {
                 ForEach(WidgetPlacement.destinations, id: \.self) { Text($0.title).tag($0) }
             }
             .fixedSize()
@@ -581,6 +582,7 @@ struct DescribedWidgetPage: View {
 }
 
 private struct DescribedWidgetVersionRow: View {
+    @BodyTracking private var tracked
     let version: DescribedWidgets.Version
     /// The version it changed, when that isn't the one before.
     let base: DescribedWidgets.Version?
@@ -596,7 +598,7 @@ private struct DescribedWidgetVersionRow: View {
 
     private var request: DescribedWidgetRequest { version.request }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Button(action: show) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {

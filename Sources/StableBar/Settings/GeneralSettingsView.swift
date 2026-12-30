@@ -7,6 +7,7 @@ extension EnvironmentValues {
 }
 
 struct GeneralSettingsView: View {
+    @BodyTracking private var tracked
     let editor: ConfigurationEditor
     private var store: BarStore { editor.store }
     @Environment(\.macOSVersion) private var macOSVersion
@@ -16,7 +17,7 @@ struct GeneralSettingsView: View {
     @State private var managerGap: ManagerGap?
     @State private var positionScreen: ScreenKind?
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let section = editor.section
         VStack(spacing: 0) {
             SettingsPageHeader(section.rawValue) {
@@ -70,7 +71,7 @@ struct GeneralSettingsView: View {
         SettingsGroup("Updates") {
             AboutView(update: store.update).rows
             SettingRow(title: "Notify about package updates", hint: "Show a dismissible button in the bar. Checks hourly.") {
-                Toggle("Notify about package updates", isOn: Binding(get: { store.packageLibrary.notifiesAboutUpdates },
+                Toggle("Notify about package updates", isOn: Binding(reading: { store.packageLibrary.notifiesAboutUpdates },
                                                                     set: { store.packageLibrary.notifiesAboutUpdates = $0 }))
                     .labelsHidden().toggleStyle(.switch).controlSize(.small)
             }
@@ -239,32 +240,35 @@ struct GeneralSettingsView: View {
 
 /// Keeps a shared configuration's saved value visible even where notification clearance isn't available.
 struct NotificationClearanceSettings: View {
+    @BodyTracking private var tracked
     let bar: StyleFields
     let macOSVersion: MacOSVersion
 
     var hint: String { macOSVersion.supportsNotificationClearance ? "macOS 26 and later" : "Needs macOS 26 or later." }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         bar.toggle("Keep notifications clear of the bar", "keepNotificationsClear", default: false, hint: hint)
             .disabled(!macOSVersion.supportsNotificationClearance)
     } }
 }
 
 struct SettingsSectionTitle: View {
+    @BodyTracking private var tracked
     let title: String
 
     init(_ title: String) { self.title = title }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Text(title).font(.system(size: 11.5, weight: .semibold)).foregroundStyle(.secondary)
     } }
 }
 
 private struct MotionPicker: View {
+    @BodyTracking private var tracked
     @Binding var selection: String
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .trailing, spacing: 5) {
             // Where the five segments would leave the row's title no room, the menu other choices use takes their place.
             ViewThatFits(in: .horizontal) {

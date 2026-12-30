@@ -286,6 +286,7 @@ struct RollingFontSpec: Hashable, Sendable {
 /// The backing SwiftUI `Text` sizes the view and provides VoiceOver text, and stays visible for
 /// `ImageRenderer` and offscreen snapshots where `NSViewRepresentable` isn't live.
 struct RollingText: View {
+    @BodyTracking private var tracked
     let text: String
     let fontSpec: RollingFontSpec
     let foreground: Color
@@ -297,7 +298,7 @@ struct RollingText: View {
     @State private var live = false
     @Environment(\.offscreenSnapshot) private var offscreen
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let base = Group {
             if fontSpec.monospacedDigits {
                 Text(text).lineLimit(1).monospacedDigit()

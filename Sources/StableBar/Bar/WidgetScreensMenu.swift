@@ -3,12 +3,13 @@ import AppKit
 import SwiftUI
 
 struct WidgetScreensMenu: View {
+    @BodyTracking private var tracked
     let store: BarStore
     let widget: WidgetConfiguration
     let screen: ScreenKind
     let set: ([String: ConfigurationValue]) -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let displays = NSScreen.screens.map(BarDisplay.init)
         let shown = ScreenKind.allCases.filter { widget.enabled && $0.shows(widget.display, among: displays, activeID: store.appWatcher.activeDisplayID) }
         let choice = widget.enabled ? WidgetScreenChoice(widget.display) : nil
@@ -32,7 +33,7 @@ struct WidgetScreensMenu: View {
     } }
 
     private func item(_ title: String, isOn: Bool, action: @escaping () -> Void) -> some View {
-        Toggle(title, isOn: Binding(get: { isOn }, set: { _ in action() }))
+        Toggle(title, isOn: Binding(reading: { isOn }, set: { _ in action() }))
     }
 
     private func show(_ properties: [String: ConfigurationValue]) {

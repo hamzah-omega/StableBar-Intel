@@ -10,6 +10,7 @@ extension EnvironmentValues {
 /// devices, what plays in the Store's Now playing package, and the mixer, which sets each app's volume, mute, output,
 /// boost and leveling, and replays the last seconds of the apps that keep them. Every color comes from the theme.
 struct SoundDetails: View {
+    @BodyTracking private var tracked
     let style: WidgetStyle
     let fields: [String: String]
     let context: BlockContext
@@ -20,7 +21,7 @@ struct SoundDetails: View {
     @State private var showsInputs = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading, spacing: 10) {
             device(input: false, fields: fields, volume: context.values["volume"], devices: context.lists["devices"] ?? [],
                    showsDevices: $showsOutputs)
@@ -253,17 +254,17 @@ struct SoundDetails: View {
                     mixer.setMuted(!effectiveMuted, of: app.id)
                 }
                 Menu {
-                    Picker("Output", selection: Binding(get: { setting.output }, set: { mixer.setOutput($0, of: app.id) })) {
+                    Picker("Output", selection: Binding(reading: { setting.output }, set: { mixer.setOutput($0, of: app.id) })) {
                         Text("Default Output").tag(String?.none)
                         ForEach(state.outputs, id: \.uid) { device in
                             Text(device.name).tag(String?.some(device.uid))
                         }
                     }
                     .pickerStyle(.inline).labelsHidden()
-                    Toggle("Level Loudness", isOn: Binding(get: { setting.normalize }, set: { mixer.setNormalize($0, of: app.id) }))
+                    Toggle("Level Loudness", isOn: Binding(reading: { setting.normalize }, set: { mixer.setNormalize($0, of: app.id) }))
                     // On and fixed while the configuration keeps the app's sound, which the menu can't turn off.
                     Toggle("Keep Last \(Int(state.rewindSeconds.rounded())) Seconds for Replay",
-                           isOn: Binding(get: { state.rewinds(app.id) }, set: { mixer.setRewind($0, of: app.id) }))
+                           isOn: Binding(reading: { state.rewinds(app.id) }, set: { mixer.setRewind($0, of: app.id) }))
                         .disabled(state.rewindApps.contains(app.id))
                 } label: {
                     RoundFace(symbol: "hifispeaker.fill", active: setting.output != nil || setting.normalize,
@@ -391,6 +392,7 @@ struct SoundDetails: View {
 
 /// A button like Control Center's, as round as the theme's corners, filled with its accent while what it turns on is on.
 struct RoundButton: View {
+    @BodyTracking private var tracked
     let symbol: String
     let active: Bool
     let label: String
@@ -399,7 +401,7 @@ struct RoundButton: View {
     let appearance: WidgetAppearance
     let action: () -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button(action: action) { RoundFace(symbol: symbol, active: active, size: size, iconRotation: iconRotation, appearance: appearance) }
             .buttonStyle(PressButtonStyle(depth: 0.08)).help(label).accessibilityLabel(label)
             .modifier(FocusRing(cornerRadius: min(appearance.cornerRadius, 14)))
@@ -409,6 +411,7 @@ struct RoundButton: View {
 /// Replays an app's last seconds: filled with the accent once there's sound to play, and drawn faintly before, rather
 /// than dimmed as a disabled control, which a dark theme's card made unreadable.
 struct ReplayButton: View {
+    @BodyTracking private var tracked
     let seconds: Int
     let ready: Bool
     let appName: String
@@ -416,7 +419,7 @@ struct ReplayButton: View {
     let action: () -> Void
     @State private var hovered = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let shape = RoundedRectangle(cornerRadius: min(appearance.cornerRadius, 12), style: .continuous)
         Button(action: action) {
             HStack(spacing: 4) {
@@ -442,6 +445,7 @@ struct ReplayButton: View {
 
 /// What a round button shows, which lightens under the pointer.
 struct RoundFace: View {
+    @BodyTracking private var tracked
     let symbol: String
     let active: Bool
     var size: Double = 28
@@ -462,7 +466,7 @@ struct RoundFace: View {
         _turn = State(initialValue: Spring(iconRotation, role: .press, epsilon: 0.1))
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let shape = RoundedRectangle(cornerRadius: min(appearance.cornerRadius, size / 2))
         // The accent grows from the middle on a spring; reduced, it only fades.
         let filled = fill.value, reduced = SpringClock.shared.feel.reduced
@@ -505,6 +509,7 @@ enum NowPlayingArtworkCache {
 
 /// Album artwork that settles slightly smaller while paused and grows back to full size on playback.
 private struct NowPlayingArtwork: View {
+    @BodyTracking private var tracked
     let path: String?
     let playing: Bool
     let radius: Double
@@ -519,7 +524,7 @@ private struct NowPlayingArtwork: View {
         _scale = State(initialValue: Spring(playing ? 1 : 0, role: .morph, epsilon: 0.002))
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let travel = SpringClock.shared.feel.travel
         let factor = 1 - 0.1 * (1 - scale.value) * travel
         Group {
@@ -567,6 +572,7 @@ struct PlayPauseShape: Shape {
 
 /// A play/pause button whose triangle morphs into pause's bars on a spring, responding immediately on click.
 private struct PlayPauseMediaButton: View {
+    @BodyTracking private var tracked
     let playing: Bool
     let size: Double
     let appearance: WidgetAppearance
@@ -584,7 +590,7 @@ private struct PlayPauseMediaButton: View {
 
     private var shown: Bool { optimistic ?? playing }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let label = shown ? "Pause" : "Play"
         let value = SpringClock.shared.feel.reduced ? (shown ? 1.0 : 0.0) : morph.value
         Button {
@@ -641,6 +647,7 @@ private struct PlayPauseMediaButton: View {
 
 /// A previous or next button, without a background until the pointer is over it, that nudges in its direction on click.
 private struct MediaButton: View {
+    @BodyTracking private var tracked
     let command: NowPlaying.Command
     let symbol: String
     let label: String
@@ -650,7 +657,7 @@ private struct MediaButton: View {
     @State private var nudge = Spring(0, role: .press, epsilon: 0.02)
     @Environment(\.isEnabled) private var isEnabled
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button {
             if nudgeDirection != 0, !SpringClock.shared.feel.reduced { nudge.kick(nudgeDirection * 90) }
             Task { try? await NowPlaying.send(command) }
@@ -669,12 +676,13 @@ private struct MediaButton: View {
 
 /// A link in the theme's accent, underlined under the pointer.
 struct SoundLink: View {
+    @BodyTracking private var tracked
     let title: String
     let appearance: WidgetAppearance
     let action: () -> Void
     @State private var hovered = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button(action: action) {
             Text(title).font(.system(size: 12, weight: .medium)).foregroundStyle(appearance.accent).underline(hovered)
                 .padding(.vertical, 2).padding(.horizontal, 4).contentShape(Rectangle())
@@ -688,6 +696,7 @@ struct SoundLink: View {
 /// A device or choice row in a details card: a click selects it with a drawn checkmark, and the enclosing list glides
 /// its hover lens beneath the pointer.
 struct SoundDeviceRow: View {
+    @BodyTracking private var tracked
     let name: String
     var symbol: String? = nil
     let selected: Bool
@@ -696,7 +705,7 @@ struct SoundDeviceRow: View {
     let appearance: WidgetAppearance
     let select: () -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button {
             if !selected { Haptic.pop() }
             select()

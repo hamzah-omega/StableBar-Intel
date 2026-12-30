@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Edits a widget's or a profile's properties as JSON. `apply` returns the editor's error, nil once applied.
 struct JSONSheet: View {
+    @BodyTracking private var tracked
     let title: String
     let apply: ([String: ConfigurationValue]) -> String?
     let close: () -> Void
@@ -18,7 +19,7 @@ struct JSONSheet: View {
         _text = State(initialValue: text)
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading, spacing: 12) {
             Text(title).font(.headline)
             JSONEditor(text: $text, controller: controller)

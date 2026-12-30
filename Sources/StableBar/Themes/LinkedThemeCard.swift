@@ -2,6 +2,7 @@ import Perception
 import SwiftUI
 
 struct LinkedThemeCard: View {
+    @BodyTracking private var tracked
     let candidate: ThemeLinkCandidate
     let editor: ConfigurationEditor
     var screen: ScreenKind? = nil
@@ -12,7 +13,7 @@ struct LinkedThemeCard: View {
     private var name: String { candidate.choice.manifest.name }
     private var trying: Bool { candidate.state == .trying }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 Image(systemName: "link")
@@ -119,10 +120,11 @@ struct LinkedThemeCard: View {
 }
 
 struct LinkedThemeErrorCard: View {
+    @BodyTracking private var tracked
     let message: String
     let dismiss: () -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: 10) {
             Text(message).font(.callout).foregroundStyle(.red).textSelection(.enabled)
             Spacer(minLength: 10)
@@ -134,7 +136,8 @@ struct LinkedThemeErrorCard: View {
 }
 
 struct LinkedThemeCardStyle: ViewModifier {
-    func body(content: Content) -> some View { Tracked {
+    @BodyTracking private var tracked
+    func body(content: Content) -> some View { tracked {
         content
             .background(SettingsPalette.group, in: RoundedRectangle(cornerRadius: 11))
             .overlay(RoundedRectangle(cornerRadius: 11).pixelBorder(Color.accentColor.opacity(0.45)))

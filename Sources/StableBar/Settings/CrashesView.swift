@@ -4,12 +4,13 @@ import SwiftUI
 
 /// Settings › Help › Status › Crashes: StableBar's crashes from the last 30 days, from the reports macOS keeps on this Mac.
 struct CrashesView: View {
+    @BodyTracking private var tracked
     let crashes: CrashReports
     @State private var newIDs: Set<String> = []
     @State private var shownID: String?
     @State private var copiedID: String?
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Form {
             Section {
                 if crashes.reports.isEmpty {
@@ -46,7 +47,7 @@ struct CrashesView: View {
                     if copiedID == report.id {
                         Text("Report copied. Paste it into a GitHub issue.").font(.callout).foregroundStyle(.secondary)
                     }
-                    DisclosureGroup("Report", isExpanded: Binding(get: { shownID == report.id }, set: { shownID = $0 ? report.id : nil })) {
+                    DisclosureGroup("Report", isExpanded: Binding(reading: { shownID == report.id }, set: { shownID = $0 ? report.id : nil })) {
                         ScrollView([.vertical, .horizontal]) {
                             Text(report.markdown).font(.system(size: 11.5, design: .monospaced)).textSelection(.enabled)
                                 .frame(maxWidth: .infinity, alignment: .topLeading)

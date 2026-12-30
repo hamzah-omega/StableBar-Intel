@@ -378,10 +378,11 @@ import Testing
 }
 
 private struct CounterHostContent: View {
+    @BodyTracking private var tracked
     let model: CounterModel
     let spec = RollingFontSpec(name: "system", size: 13, weight: "regular", monospacedDigits: true)
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         RollingText(text: model.text, fontSpec: spec, foreground: .white, alignment: .trailing,
                     transition: .numeric, animation: WidgetAnimation(curve: .smooth, duration: 0.35))
             .font(.system(size: 13))
@@ -557,10 +558,11 @@ private final class LayoutCountingHostingView<Content: View>: NSHostingView<Cont
 
     let model = CounterModel()
     struct Probe: View {
+        @BodyTracking private var tracked
         let model: CounterModel
         let inButton: Bool
         let spec = RollingFontSpec(name: "system", size: 13, weight: "regular", monospacedDigits: true)
-        var body: some View { Tracked {
+        var body: some View { tracked {
             let label = RollingText(text: model.text, fontSpec: spec, foreground: .white, alignment: .trailing,
                                     transition: .numeric, animation: WidgetAnimation())
                 .font(.system(size: 13))
@@ -680,9 +682,10 @@ private final class LayoutCountingHostingView<Content: View>: NSHostingView<Cont
     let model = CounterModel()
     model.text = "Ready"
     struct Probe: View {
+        @BodyTracking private var tracked
         let model: CounterModel
         let spec = RollingFontSpec(name: "system", size: 13, weight: "regular", monospacedDigits: false)
-        var body: some View { Tracked {
+        var body: some View { tracked {
             RollingText(text: model.text, fontSpec: spec, foreground: .white, alignment: .leading,
                         transition: .roll, animation: WidgetAnimation(curve: .smooth, duration: 0.25))
                 .font(.system(size: 13))

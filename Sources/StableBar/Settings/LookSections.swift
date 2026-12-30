@@ -28,6 +28,7 @@ struct WidgetsLookSection {
 }
 
 struct GroupsLookSection: View {
+    @BodyTracking private var tracked
     let editor: ConfigurationEditor
     let style: StyleFields
     let flared: Bool
@@ -37,7 +38,7 @@ struct GroupsLookSection: View {
 
     var paths: [String] { [style.path] }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         LookSection(title: title, editor: editor, paths: paths) { rows }
     } }
 
@@ -91,12 +92,13 @@ struct PopupsLookSection {
 /// A section's rows in the bar editor, with its count of the selected theme's edits under `paths`, the `StyleFields` paths
 /// the rows edit, and Reset while there are some. The Theme page shows the same `rows` in sections it opens and closes.
 private struct LookSection<Content: View>: View {
+    @BodyTracking private var tracked
     let title: String
     let editor: ConfigurationEditor
     let paths: [String]
     @ViewBuilder let content: Content
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let changes = editor.lookChanges(under: paths)
         SettingsGroup(title, detail: changeCount(changes.count), reset: editor.reset(changes, everyBar: false)) {
             content

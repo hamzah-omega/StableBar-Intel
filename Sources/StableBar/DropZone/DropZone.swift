@@ -1127,10 +1127,11 @@ final class DropZoneOverlayView: NSView {
 }
 
 struct DropZoneOverlayContent: View {
+    @BodyTracking private var tracked
     private var zone: DropZone { .shared }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: DropZoneLayout.gap) {
             ForEach(zone.targets, id: \.id) { target in
                 let slot = DropSlot.target(target.id)
@@ -1192,12 +1193,13 @@ struct DropZoneOverlayContent: View {
 
 /// The Shelf widget's pill: a tray with how many items wait on the shelf, tucked away while masked.
 struct DropShelfPillView: View {
+    @BodyTracking private var tracked
     let appearance: WidgetAppearance
     let padding: EdgeInsets
     private var shelf: DropShelfStore { .shared }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         if !shelf.isMasked {
             HStack(spacing: 4) {
                 Image(systemName: shelf.items.isEmpty ? "tray" : "tray.full")
@@ -1284,6 +1286,7 @@ private final class DropShelfEdgeTabView: NSView {
 }
 
 struct DropShelfEdgeTabContent: View {
+    @BodyTracking private var tracked
     let state: DropShelfEdgeTabState
     var onOpen: () -> Void = {}
     private var shelf: DropShelfStore { .shared }
@@ -1291,7 +1294,7 @@ struct DropShelfEdgeTabContent: View {
     @State private var hovered = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let active = hovered || state.targeted
         let underNotch = state.style == .underNotch
         Button {

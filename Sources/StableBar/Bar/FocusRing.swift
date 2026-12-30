@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Shows keyboard focus as macOS does, with a ring around the view that `ring` draws.
 struct FocusRing<Ring: View>: ViewModifier {
+    @BodyTracking private var tracked
     let ring: Ring
     @FocusState private var focused: Bool
 
@@ -10,7 +11,7 @@ struct FocusRing<Ring: View>: ViewModifier {
         self.ring = ring()
     }
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         content
             .focused($focused)
             .overlay { if focused { ring } }
@@ -27,10 +28,11 @@ extension FocusRing where Ring == FocusRingShape<RoundedRectangle> {
 /// A 2-point ring along `shape` in the tint, which a popup sets to the theme's accent, reaching `outset` points past the
 /// view: 4 leaves a gap around a control's own outline, and 0 keeps it inside a row, whose neighbors leave no room.
 struct FocusRingShape<S: InsettableShape>: View {
+    @BodyTracking private var tracked
     let shape: S
     var outset = 4.0
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         shape.pixelBorder(.tint, width: 2).padding(-outset)
     } }
 }

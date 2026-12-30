@@ -2,6 +2,7 @@ import Perception
 import SwiftUI
 
 struct BarView: View {
+    @BodyTracking private var tracked
     static let moreWidgetsID = "StableBar.moreWidgets"
     /// `center`: the button sits wherever widgets overflow, so it alone doesn't let the space past a side's end reach it.
     static let moreWidgetsUnit = BarUnit(id: "widget:\(moreWidgetsID).button", widgets: [try! ConfigurationValue.object([
@@ -57,7 +58,7 @@ struct BarView: View {
 
     private var sampleAppMenus: [String] { preview ? stageAppMenus : store.barEditing.setupAppMenus }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let bar = store.configuration?.bar(on: ScreenKind(display))
         let menuBar = menuBarScheme ?? (offscreen ? nil : MenuBarAppearance.shared.schemes[display.id])
         let scheme = bar?.colorScheme(menuBar: menuBar, system: colorScheme) ?? colorScheme
@@ -125,9 +126,10 @@ struct BarView: View {
 
 /// The line `bar.divider` draws between two units, once it has a background.
 struct BarDividerLine: View {
+    @BodyTracking private var tracked
     let divider: WidgetStyle
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         RoundedRectangle(cornerRadius: divider.cornerRadius ?? 0)
             .fill(divider.background!.shapeStyle)
             .frame(width: divider.width ?? 1, height: divider.height ?? 16)
@@ -136,6 +138,7 @@ struct BarDividerLine: View {
 }
 
 struct PlacedUnits: View {
+    @BodyTracking private var tracked
     let store: BarStore
     let display: BarDisplay
     let nativeDecorations: Bool
@@ -174,7 +177,7 @@ struct PlacedUnits: View {
         _focusedWidget = focusedWidget
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         GeometryReader { geometry in
             let growth = Dictionary(uniqueKeysWithValues: units.map { unit in
                 (unit.id, max((measuredWidths[unit.id] ?? 0) - (restingWidths[unit.id] ?? 0), 0))
@@ -306,12 +309,13 @@ final class BarRestingWidths {
 /// Hidden copy of the bar's units that measures widths, isolated from `PlacedUnits`'s layout state
 /// so width updates don't re-evaluate the measuring subtree.
 struct BarMeasuringOverlay: View {
+    @BodyTracking private var tracked
     let units: [BarUnit]
     let config: Configuration
     let store: BarStore
     let displayID: Int
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: 0) {
             ForEach(units + [BarView.moreWidgetsUnit]) { unit in
                 BarUnitView(unit: unit, config: config, store: store, display: displayID)
@@ -343,20 +347,22 @@ struct BarMeasuringOverlay: View {
 }
 
 private struct BarEditStart: View {
+    @BodyTracking private var tracked
     let store: BarStore
     let display: BarDisplay
     let widths: [String: CGFloat]
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         BarEditView(store: store, display: display, widths: widths)
     } }
 }
 
 private struct BarContextMenu: View {
+    @BodyTracking private var tracked
     let store: BarStore
     let display: Int
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Group {
             Label { Text("StableBar") } icon: { if let heading = MenuIcon.heading { Image(nsImage: heading) } }
             if store.barEditing.isAvailable { item(store.barEditing.menuTitle, store.barEditing.menuIcon, action: store.barEditing.toggle) }
@@ -386,13 +392,14 @@ private struct BarContextMenu: View {
 
 /// Edit Widget… and the bar's menu, unless the widget's `rightClick` action takes the click.
 struct WidgetContextMenu: View {
+    @BodyTracking private var tracked
     let widget: WidgetConfiguration
     let store: BarStore
     let display: Int
     /// For a menu that lists other commands first.
     var dividerAbove = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         if store.barEditing.allowsWidgetActions, widget.actions?.rightClick == nil,
            store.configuration?.widgets.contains(where: { $0.id == widget.id }) == true {
             if dividerAbove { Divider() }
@@ -404,6 +411,7 @@ struct WidgetContextMenu: View {
 }
 
 private struct MoreWidgetsButton: View {
+    @BodyTracking private var tracked
     let units: [BarUnit]
     let config: Configuration
     let store: BarStore
@@ -411,7 +419,7 @@ private struct MoreWidgetsButton: View {
     let id: String
     @State private var anchor = NSView()
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button {
             store.popup.showWidgets(defaults: config.popupDefaults.popupStyle(over: config.defaults), store: store, anchor: anchor) {
                 HStack(spacing: config.bar.spacing) {

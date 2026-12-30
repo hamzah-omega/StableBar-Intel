@@ -6,6 +6,7 @@ import SwiftUI
 /// recommends servicing. It is sized from the icon size and drawn in the text color, with a red
 /// fill when it runs low on battery power.
 struct BatteryGlyph: View {
+    @BodyTracking private var tracked
     enum Power: Equatable {
         case battery, charging, plugged
     }
@@ -42,7 +43,7 @@ struct BatteryGlyph: View {
     private var nubWidth: Double { max(1.5, height * 0.15) }
     var size: CGSize { CGSize(width: bodyWidth + 0.5 + nubWidth, height: height) }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Canvas { context, _ in draw(in: &context) }
             .frame(width: size.width, height: size.height)
             .accessibilityElement()

@@ -149,6 +149,7 @@ struct LaterSchedule: TimelineSchedule {
 
 /// The Later widget on the bar: what's due, else the next timer as a ring that empties, else a quiet bookmark.
 struct LaterPillView: View {
+    @BodyTracking private var tracked
     let appearance: WidgetAppearance
     let colors: AgentStatusColors
     let padding: EdgeInsets
@@ -157,7 +158,7 @@ struct LaterPillView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var later: Later { sample ?? .shared }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let due = later.items.filter(\.rang)
         let shown = later.shown
         HStack(spacing: 5) {
@@ -198,11 +199,12 @@ struct LaterPillView: View {
 
 /// Draws `content` again each time the time left of `item` reads differently.
 private struct LaterCountdown<Content: View>: View {
+    @BodyTracking private var tracked
     let item: LaterItem
     @ViewBuilder let content: (Date) -> Content
     @Environment(\.fixedDate) private var fixedDate
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         if let still = item.pausedAt ?? fixedDate {
             content(still)
         } else {
@@ -212,11 +214,12 @@ private struct LaterCountdown<Content: View>: View {
 }
 
 private struct LaterRing: View {
+    @BodyTracking private var tracked
     let value: Double
     let size: Double
     let color: Color
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         ProgressRing(value: value, animation: WidgetAnimation(curve: .smooth, duration: 0.4), color: color,
                      track: AnyShapeStyle(color.opacity(0.22)), lineWidth: max(size * 0.16, 1.5), gap: 0)
             .frame(width: size, height: size)
@@ -225,11 +228,12 @@ private struct LaterRing: View {
 
 /// The widget takes in something newly kept: it swells slightly and glides back to rest, or fades with Reduce Motion on.
 private struct LaterLanding: ViewModifier {
+    @BodyTracking private var tracked
     let count: Int
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var swell = 0.0
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         content
             .scaleEffect(reduceMotion ? 1 : 1 + swell * 0.1)
             .opacity(reduceMotion ? 1 - swell * 0.5 : 1)
@@ -246,6 +250,7 @@ private struct LaterLanding: ViewModifier {
 
 /// The Later widget's popup: a composer, then what's due, what comes up and the ideas.
 struct LaterDetails: View {
+    @BodyTracking private var tracked
     /// Everything in the popup moves on the curve its edge does, so nothing slides against it.
     nonisolated static let motion = WidgetAnimation(curve: .smooth, duration: 0.34)
 
@@ -289,7 +294,7 @@ struct LaterDetails: View {
     private var ideas: [LaterItem] { items.filter { $0.due == nil }.reversed() }
     private var listed: [LaterItem] { showsHistory ? [] : due + coming + ideas }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading, spacing: 10) {
             LaterComposer(draft: later.draft, later: later, appearance: appearance, radius: radius, isFocused: isTyping && selected == nil, keep: keep) { field }
             if showsHistory {
@@ -522,6 +527,7 @@ private extension AnyTransition {
 
 /// Sentences to try while nothing is kept, with what each becomes.
 private struct LaterExamples: View {
+    @BodyTracking private var tracked
     let context: LaterContext
     let appearance: WidgetAppearance
     let radius: Double
@@ -529,7 +535,7 @@ private struct LaterExamples: View {
     @Environment(\.fixedDate) private var fixedDate
     @State private var hovered: String?
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let now = fixedDate ?? .now
         VStack(alignment: .leading, spacing: 2) {
             ForEach(["2hr", "tom 9 invoice", "every friday 16h timesheet", "Migrate app to Rust"], id: \.self) { text in
@@ -559,6 +565,7 @@ private struct LaterExamples: View {
 
 /// What's done, the latest first under its day, to keep again or copy.
 private struct LaterHistory: View {
+    @BodyTracking private var tracked
     let done: [LaterDone]
     /// How long they're kept.
     let days: Int
@@ -568,7 +575,7 @@ private struct LaterHistory: View {
     let restore: (LaterDone) -> Void
     @Environment(\.fixedDate) private var fixedDate
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let now = fixedDate ?? .now
         let groups = Dictionary(grouping: done) { Calendar.autoupdatingCurrent.startOfDay(for: $0.date) }.sorted { $0.key > $1.key }
         if groups.isEmpty {
@@ -595,6 +602,7 @@ private struct LaterHistory: View {
 }
 
 private struct LaterHistoryRow: View {
+    @BodyTracking private var tracked
     let done: LaterDone
     let appearance: WidgetAppearance
     let hover: WidgetAppearance
@@ -602,7 +610,7 @@ private struct LaterHistoryRow: View {
     let restore: (LaterDone) -> Void
     @State private var hovered = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let size = appearance.fontSize
         HStack(spacing: 9) {
             Image(systemName: "checkmark").font(.system(size: size - 3, weight: .semibold)).opacity(0.45).frame(width: 17)
@@ -642,6 +650,7 @@ private struct LaterHistoryRow: View {
 /// Something kept: click its circle once it's done, its time for the time picker, or the rest to open it. What the
 /// pointer brings out has its room already, so nothing moves under it.
 private struct LaterRow: View {
+    @BodyTracking private var tracked
     let item: LaterItem
     /// What's being changed while it's open.
     let edit: LaterStateMachine.Edit?
@@ -663,7 +672,7 @@ private struct LaterRow: View {
 
     private var size: Double { appearance.fontSize }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let shape = RoundedRectangle(cornerRadius: radius - 1, style: .continuous), active = hovered || isSelected || edit != nil
         HStack(alignment: .top, spacing: 9) {
             doneButton
@@ -818,7 +827,7 @@ private struct LaterRow: View {
     // MARK: Open
 
     private func title(_ edit: LaterStateMachine.Edit) -> some View {
-        TextField("Title", text: Binding { edit.title } set: { title in change { $0.title = title } }, axis: .vertical)
+        TextField("Title", text: Binding(reading: { edit.title }, set: { title in change { $0.title = title } }), axis: .vertical)
             .textFieldStyle(.plain)
             .font(.system(size: size, weight: .semibold))
             .lineLimit(1...4)

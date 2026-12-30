@@ -228,11 +228,12 @@ final class WorkspaceDragLift {
 }
 
 private struct WorkspaceDragLiftView: View {
+    @BodyTracking private var tracked
     let model: WorkspaceDragLift.Model
     /// This panel's frame in AppKit screen coordinates.
     let screen: CGRect
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         ZStack(alignment: .topLeading) {
             if let image = model.image {
                 let center = CGPoint(x: model.center.x - screen.minX, y: screen.maxY - model.center.y)
@@ -254,6 +255,7 @@ private struct WorkspaceDragLiftView: View {
 /// the icon, which shrinks with it from the square around it, and the two cross-fade over the last part. Both keep
 /// `anchor` in place, under the pointer.
 private struct WorkspaceDragImage: View, Animatable {
+    @BodyTracking private var tracked
     let image: NSImage
     let icon: NSImage?
     var size: CGSize
@@ -267,7 +269,7 @@ private struct WorkspaceDragImage: View, Animatable {
         set { (size.animatableData, iconSize.animatableData, minimized) = (newValue.first.first, newValue.first.second, newValue.second) }
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let fit = min(iconSize.width / size.width, iconSize.height / size.height)
         let shrink = fades ? 1 : 1 + (fit - 1) * minimized
         let last = min(max((minimized - 0.6) / 0.35, 0), 1)

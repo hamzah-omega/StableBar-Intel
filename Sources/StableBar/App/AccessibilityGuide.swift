@@ -115,9 +115,10 @@ private func windows(of pid: pid_t) -> [CGRect] {
 
 /// The tile to drag into the list, through macOS 27.2.
 struct AccessibilityGuideView: View {
+    @BodyTracking private var tracked
     let close: () -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Label("Drag StableBar into the list above", systemImage: "arrow.up").font(.headline)

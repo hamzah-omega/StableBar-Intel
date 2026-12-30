@@ -6,6 +6,7 @@ import SwiftUI
 /// sets the volume as it moves. On the right of the bar the widget grows to the left, so the slider opens there and the
 /// icon stays under the pointer; elsewhere it opens to the right.
 struct SoundWidgetView: View {
+    @BodyTracking private var tracked
     let widget: WidgetConfiguration
     let store: BarStore
     let monitor: Int
@@ -28,7 +29,7 @@ struct SoundWidgetView: View {
     /// Whether the slider opens before the icon: on the right of the bar, which grows to the left.
     static func opensBeforeIcon(_ position: WidgetPosition) -> Bool { position == .right }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let volume = store.widgetScripts.scripts[widget.id]?.value("volume")
         let expanded = volume != nil && (barExpansion.map { $0 == .granted } ?? (store.barPresentation.presentations[widget.id]?.expandedDisplays.contains(monitor) == true))
         let appearance = WidgetAppearance(style.inherited, defaults: WidgetStyle())
@@ -62,6 +63,7 @@ struct SoundWidgetView: View {
 
 /// The Sound widget's volume slider, which sets the volume as it moves, with the volume beside it.
 struct VolumeSlider: View {
+    @BodyTracking private var tracked
     let widget: WidgetConfiguration
     let store: BarStore
     let style: LayoutStyle
@@ -76,7 +78,7 @@ struct VolumeSlider: View {
     private static let slider = PopupBlock(content: .slider(title: "Volume", source: "volume", minimum: 0, maximum: 1,
                                                           step: 0.01, endStop: nil, action: .set(.volume)))
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         if let volume = store.widgetScripts.scripts[widget.id]?.value("volume") {
             let shown = level ?? volume
             let appearance = WidgetAppearance(style.inherited, defaults: WidgetStyle())
@@ -101,7 +103,7 @@ struct VolumeSlider: View {
                 } else {
                     // A line of text tall, so opening the slider doesn't make the widget taller.
                     Text(" ").hidden().frame(width: width).overlay {
-                        Slider(value: Binding(get: { shown }, set: { set($0) }), in: 0...1) { editing in
+                        Slider(value: Binding(reading: { shown }, set: { set($0) }), in: 0...1) { editing in
                             dragging = editing
                             if !editing { level = nil }
                         }

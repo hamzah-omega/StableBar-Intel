@@ -4,10 +4,11 @@ import SwiftUI
 /// Labs › Drop zone: whether dragging to the top of the screen opens the overlay, and defaults for image, PDF, video
 /// and shelf behavior.
 struct DropZoneSettings: View {
+    @BodyTracking private var tracked
     let editor: ConfigurationEditor
     private var store: BarStore { editor.store }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let values = (try? store.effectiveDocument["dropZone"]?.decoded([String: ConfigurationValue].self)) ?? [:]
         let zone = StyleFields(store: store, path: "dropZone", values: values,
                                set: { editor.change(ConfigurationEdit(action: .dropZone, properties: $0)) },
@@ -27,7 +28,7 @@ struct DropZoneSettings: View {
         let formatHint = DropImageConverter.canWrite(currentFormat) ? nil : "This Mac’s ImageIO encoder can’t write \(currentFormat.displayName) images."
         SettingRow(title: "Image format", hint: formatHint) {
             SettingsMenu(title: "Image format", selectedTitle: currentFormat.displayName) {
-                Picker("Image format", selection: Binding(get: { currentFormat }, set: { format in
+                Picker("Image format", selection: Binding(reading: { currentFormat }, set: { format in
                     editor.change(ConfigurationEdit(action: .dropZone, properties: ["image": .object(["format": .string(format.rawValue)])]))
                 })) {
                     ForEach(supported, id: \.self) { format in
@@ -42,7 +43,7 @@ struct DropZoneSettings: View {
                      hint: "Larger images shrink to this. Converted images never keep their metadata, such as where a photo was taken.")
         let currentPDF = (try? shelf.values["pdfQuality"]?.decoded(DropShelfSettings.PDFQuality.self)) ?? .balanced
         SettingRow(title: "PDF compression") {
-            Picker("PDF compression", selection: Binding(get: { currentPDF }, set: { preset in
+            Picker("PDF compression", selection: Binding(reading: { currentPDF }, set: { preset in
                 editor.change(ConfigurationEdit(action: .dropZone, properties: ["shelf": .object(["pdfQuality": .string(preset.rawValue)])]))
             })) {
                 ForEach(DropShelfSettings.PDFQuality.allCases, id: \.self) { preset in
@@ -54,7 +55,7 @@ struct DropZoneSettings: View {
         }
         let currentVideo = (try? shelf.values["videoPreset"]?.decoded(DropShelfSettings.VideoPreset.self)) ?? .hd1080
         SettingRow(title: "Video compression") {
-            Picker("Video compression", selection: Binding(get: { currentVideo }, set: { preset in
+            Picker("Video compression", selection: Binding(reading: { currentVideo }, set: { preset in
                 editor.change(ConfigurationEdit(action: .dropZone, properties: ["shelf": .object(["videoPreset": .string(preset.rawValue)])]))
             })) {
                 ForEach(DropShelfSettings.VideoPreset.allCases, id: \.self) { preset in

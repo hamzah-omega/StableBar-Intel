@@ -40,6 +40,7 @@ struct WorkspaceStretch {
 }
 
 struct WorkspaceMagnification: ViewModifier {
+    @BodyTracking private var tracked
     enum Part {
         case icon
         case label
@@ -52,7 +53,7 @@ struct WorkspaceMagnification: ViewModifier {
     @State private var frame = CGRect.zero
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    @ViewBuilder func body(content: Content) -> some View { Tracked {
+    @ViewBuilder func body(content: Content) -> some View { tracked {
         let stretched = Stretched(part: part, frame: frame, pointer: magnifier.pointer, maximum: maximum,
                                   amount: magnifier.isActive ? 1 : 0)
         let animation: Animation? = reduceMotion ? nil : .smooth(duration: 0.25)
@@ -70,6 +71,7 @@ struct WorkspaceMagnification: ViewModifier {
 }
 
 private struct Stretched: ViewModifier, Animatable {
+    @BodyTracking private var tracked
     let part: WorkspaceMagnification.Part
     let frame: CGRect
     let pointer: CGFloat
@@ -81,7 +83,7 @@ private struct Stretched: ViewModifier, Animatable {
         set { amount = newValue }
     }
 
-    @ViewBuilder func body(content: Content) -> some View { Tracked {
+    @ViewBuilder func body(content: Content) -> some View { tracked {
         let stretch = WorkspaceStretch(pointer: pointer, maximum: maximum, amount: amount)
         switch part {
         case .icon:
@@ -104,6 +106,7 @@ private struct Stretched: ViewModifier, Animatable {
 }
 
 struct AppNameTooltip: ViewModifier {
+    @BodyTracking private var tracked
     let name: String
     let magnifier: WorkspaceMagnifier
     let spacing: CGFloat
@@ -111,7 +114,7 @@ struct AppNameTooltip: ViewModifier {
     @State private var anchor = NSView()
     @State private var frame = CGRect.zero
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         let over = magnifier.isActive && abs(magnifier.pointer - frame.midX) <= (frame.width + spacing) / 2
         content
             .background(MenuAnchor(view: anchor))

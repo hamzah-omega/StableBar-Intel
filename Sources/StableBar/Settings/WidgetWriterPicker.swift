@@ -3,10 +3,11 @@ import SwiftUI
 
 /// Who writes widgets, with which model and how much it thinks. Opens the panel that changes them.
 struct WidgetWriterButton: View {
+    @BodyTracking private var tracked
     let choice: WidgetWriterChoice
     @State private var isOpen = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button { isOpen = true } label: {
             HStack(spacing: 6) {
                 if let problem = choice.writer.problem(choice.status(of: choice.writer)) {
@@ -35,15 +36,16 @@ struct WidgetWriterButton: View {
 
 /// The assistants, and the models and thinking of the one that shows. It stays open, so they're chosen one after another.
 struct WidgetWriterPanel: View {
+    @BodyTracking private var tracked
     let choice: WidgetWriterChoice
     /// One that's missing shows what it needs without being chosen.
     @State var shown: WidgetWriter
     @State private var hovered: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading, spacing: 12) {
-            SettingsSegments(selection: Binding(get: { shown }, set: { show($0) }), options: WidgetWriter.allCases.map { ($0, $0.shortName) },
+            SettingsSegments(selection: Binding(reading: { shown }, set: { show($0) }), options: WidgetWriter.allCases.map { ($0, $0.shortName) },
                              symbols: Dictionary(uniqueKeysWithValues: WidgetWriter.allCases.filter { $0.problem(choice.status(of: $0)) != nil }
                                  .map { ($0, "exclamationmark.triangle") }))
             Group {
@@ -91,7 +93,7 @@ struct WidgetWriterPanel: View {
             }
             if let effort = choice.effort(of: shown, with: model) {
                 section("Thinking") {
-                    SettingsSegments(selection: Binding(get: { effort }, set: { choice.choose(shown, model: model, effort: $0) }),
+                    SettingsSegments(selection: Binding(reading: { effort }, set: { choice.choose(shown, model: model, effort: $0) }),
                                      options: model.efforts.map { ($0, $0.name) })
                 }
                 Text("More thinking takes longer and uses more of your plan.").font(.caption).foregroundStyle(.secondary)
@@ -133,12 +135,13 @@ struct WidgetWriterPanel: View {
 
 /// Why an assistant can't write, and what to do about it.
 private struct WidgetWriterProblem: View {
+    @BodyTracking private var tracked
     let tool: AgentTool
     let assistants: Assistants
     let text: String
     @State private var error: String?
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(spacing: 8) {
             Text(text).lineLimit(8).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
             AssistantFixButton(tool: tool, assistants: assistants, error: $error)

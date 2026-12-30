@@ -5,6 +5,7 @@ import SwiftUI
 /// AppKit supplies the drag-end callback on every supported macOS version,
 /// including Escape and drops outside the window.
 struct WidgetDragRow<Content: View>: View {
+    @BodyTracking private var tracked
     let session: WidgetDragSession
     let widgetID: String?
     /// The group the row drags as a whole, with `widgetID` its first member.
@@ -19,7 +20,7 @@ struct WidgetDragRow<Content: View>: View {
     var doubleClick: (() -> Void)?
     @ViewBuilder let content: () -> Content
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         // The sidebar determines wrapping and row height. A hosting view's intrinsic width can extend past the scroll bar.
         content().overlay { DragSurface(row: self) }
     } }

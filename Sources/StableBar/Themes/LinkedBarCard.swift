@@ -2,6 +2,7 @@ import Perception
 import SwiftUI
 
 struct LinkedBarCard: View {
+    @BodyTracking private var tracked
     let candidate: BarLinkCandidate
     let editor: ConfigurationEditor
     var screen: ScreenKind? = nil
@@ -12,7 +13,7 @@ struct LinkedBarCard: View {
     private var trying: Bool { candidate.state == .trying }
     private var chosen: Bool { candidate.appliesLook || candidate.replacesWidgets }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 Image(systemName: "menubar.rectangle")
@@ -67,7 +68,7 @@ struct LinkedBarCard: View {
         .task { await candidate.loadStore() }
         // With a review, Use this bar finishes after it, so the card goes when the bar is used rather than when the button returns.
         .onChanged(of: candidate.state) { if candidate.state == .used { dismiss() } }
-        .sheet(isPresented: Binding(get: { !candidate.reviews.isEmpty }, set: { _ in })) {
+        .sheet(isPresented: Binding(reading: { !candidate.reviews.isEmpty }, set: { _ in })) {
             BarLinkReview(candidate: candidate, store: store)
                 .frame(width: 540, height: 540)
         }
@@ -140,7 +141,7 @@ struct LinkedBarCard: View {
     }
 
     private func row(_ widget: BarLinkCandidate.Widget) -> some View {
-        Toggle(isOn: Binding(get: { widget.source != .unlisted && !candidate.unticked.contains(widget.id) },
+        Toggle(isOn: Binding(reading: { widget.source != .unlisted && !candidate.unticked.contains(widget.id) },
                              set: { if $0 { candidate.unticked.remove(widget.id) } else { candidate.unticked.insert(widget.id) } })) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(widget.name)
@@ -196,6 +197,7 @@ struct LinkedBarCard: View {
 /// The Store's review of every package the shared bar's ticked widgets need that runs commands or needs permissions,
 /// hosts, tools or secrets, with one button that adds them all.
 struct BarLinkReview: View {
+    @BodyTracking private var tracked
     let candidate: BarLinkCandidate
     let store: BarStore
     @State private var library: PackageLibrary
@@ -208,7 +210,7 @@ struct BarLinkReview: View {
         _library = State(initialValue: PackageLibrary(store: store, reviewing: true))
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let trial = if case .tryOnBar? = candidate.pending { true } else { false }
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 4) {

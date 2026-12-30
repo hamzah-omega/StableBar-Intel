@@ -2,9 +2,10 @@ import Perception
 import SwiftUI
 
 struct ProfileEditingBanner: View {
+    @BodyTracking private var tracked
     let editor: ConfigurationEditor
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         if let name = editor.editingProfile {
             HStack(spacing: 8) {
                 Image(systemName: "pencil").foregroundStyle(SettingsPalette.profile)

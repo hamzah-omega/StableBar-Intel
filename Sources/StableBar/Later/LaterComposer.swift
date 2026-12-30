@@ -5,6 +5,7 @@ import SwiftUI
 /// Where something is written down: the field, then buttons for a timer, a reminder and a project, which fill in as the
 /// sentence says them. It keeps its height while a sentence takes shape, so nothing moves under what's being typed.
 struct LaterComposer<Field: View>: View {
+    @BodyTracking private var tracked
     let draft: LaterStateMachine.Draft?
     let later: Later
     let appearance: WidgetAppearance
@@ -14,7 +15,7 @@ struct LaterComposer<Field: View>: View {
     @ViewBuilder let field: Field
     @Environment(\.fixedDate) private var fixedDate
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous), now = fixedDate ?? .now
         let parts = draft?.parts ?? [], found = draft?.found
         VStack(alignment: .leading, spacing: 9) {
@@ -125,6 +126,7 @@ extension AnyTransition {
 
 /// A timer or a reminder: the one that's set says when, and the other is a click away, unless a project needs its room.
 struct LaterWhenChips: View {
+    @BodyTracking private var tracked
     let reading: LaterReading
     /// When Apple Intelligence takes it to be for.
     var suggestion: LaterReading.When?
@@ -134,7 +136,7 @@ struct LaterWhenChips: View {
     let pick: (LaterReading.Kind) -> Void
     let choose: (LaterReading.When?, LaterReading.Kind?) -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let when = reading.when
         ForEach([LaterReading.Kind.timer, .reminder], id: \.self) { each in
             if each == reading.kind, let when {
@@ -172,13 +174,14 @@ struct LaterWhenChips: View {
 
 /// The capsule around a time, a project or what sets one.
 struct LaterChip<Content: View>: View {
+    @BodyTracking private var tracked
     let appearance: WidgetAppearance
     var tint: Color?
     var isDashed = false
     @ViewBuilder let content: Content
     @State private var hovered = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: 4) { content }
             .lineLimit(1)
             .fixedSize(horizontal: false, vertical: true)
@@ -199,6 +202,7 @@ struct LaterChip<Content: View>: View {
 
 /// When something is due. It moves as it's dragged sideways or scrolled over, and a click opens the time picker.
 struct LaterTimeChip: View {
+    @BodyTracking private var tracked
     let when: LaterReading.When
     var repeats: LaterRepeat?
     let now: Date
@@ -217,7 +221,7 @@ struct LaterTimeChip: View {
     @State private var atEnd = false
     @State private var pushback = Spring(0, role: .snap, epsilon: 0.05)
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let label = label ?? LaterTime.label(when, now: now)!
         Group {
             if isPill {
@@ -290,12 +294,13 @@ struct LaterTimeChip: View {
 }
 
 struct LaterClearButton: View {
+    @BodyTracking private var tracked
     let fontSize: Double
     let name: String
     let clear: () -> Void
     @State private var hovered = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button {
             Haptic.pop()
             clear()
@@ -314,6 +319,7 @@ struct LaterClearButton: View {
 
 /// The project something is filed under, or a # to file it. A click offers the known ones and a new one.
 struct LaterProjectButton: View {
+    @BodyTracking private var tracked
     let project: String?
     let later: Later
     let fontSize: Double
@@ -325,7 +331,7 @@ struct LaterProjectButton: View {
     let onChange: (String?) -> Void
     @State private var choosing = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         LaterChip(appearance: appearance) {
             Button { choosing.toggle() } label: {
                 HStack(spacing: 3) {
@@ -353,12 +359,13 @@ struct LaterProjectButton: View {
 }
 
 private struct LaterProjectList: View {
+    @BodyTracking private var tracked
     let project: String?
     let later: Later
     let choose: (String?) -> Void
     @State private var newName = ""
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading, spacing: 2) {
             ForEach(later.knownProjects, id: \.self) { name in
                 LaterListRow(title: name, symbol: name == project ? "checkmark" : "folder",
@@ -384,6 +391,7 @@ private struct LaterProjectList: View {
 }
 
 private struct LaterListRow: View {
+    @BodyTracking private var tracked
     let title: String
     let symbol: String
     /// Takes the row off the list, with a × under the pointer.
@@ -391,7 +399,7 @@ private struct LaterListRow: View {
     let choose: () -> Void
     @State private var hovered = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: 4) {
             Button(action: choose) {
                 HStack(spacing: 8) {

@@ -123,11 +123,12 @@ enum MarkdownBlock: Equatable {
 
 /// Markdown drawn block by block: paragraphs, headings, blockquotes, lists, code and tables.
 struct MarkdownBlocks: View {
+    @BodyTracking private var tracked
     let markdown: String
     /// How many blockquotes this text sits in.
     var quoteDepth = 0
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(Array(MarkdownBlock.blocks(markdown, quoteDepth: quoteDepth).enumerated()), id: \.offset) { _, block in
                 switch block {

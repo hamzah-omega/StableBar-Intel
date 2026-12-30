@@ -43,6 +43,7 @@ extension WidgetContent {
 }
 
 struct WidgetsView: View {
+    @BodyTracking private var tracked
     @Perception.Bindable var editor: ConfigurationEditor
     @State private var setup: WidgetSetup
     @State private var dragSession = WidgetDragSession()
@@ -73,7 +74,7 @@ struct WidgetsView: View {
     private var showsXRay: Bool { editor.xray || (editor.showsValueSources && optionHeld) }
     private var springy: Animation { reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.3, dampingFraction: 0.78) }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let names = WidgetDisplayName.names(for: widgets, packageNames: store.widgetPackageNames, providers: store.configuration?.providers ?? [:])
         let provenance = provenanceCache.provenance(of: store)
         let displays = NSScreen.screens.map(BarDisplay.init)
@@ -644,7 +645,7 @@ struct WidgetsView: View {
     }
 
     private func addPopover(shown: Bool) -> Binding<Bool> {
-        Binding(get: { adding != nil && shown }, set: { if !$0 { adding?.cancel(); adding = nil } })
+        Binding(reading: { adding != nil && shown }, set: { if !$0 { adding?.cancel(); adding = nil } })
     }
 
     private var profileWidgets: Set<String> {
@@ -749,13 +750,14 @@ struct WidgetsView: View {
 }
 
 private struct GroupCardHeader: View {
+    @BodyTracking private var tracked
     let title: String
     let collapsedCount: Int?
     let origin: GroupOrigin
     let selected: Bool
     let targeted: Bool
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: 7) {
             Text(title).font(.system(size: 13, weight: .semibold))
             if let collapsedCount {
@@ -807,10 +809,11 @@ private struct GroupCardHeader: View {
 
 /// Follows ⌥, such as to show X-Ray while value sources show.
 struct OptionKeyWatch: ViewModifier {
+    @BodyTracking private var tracked
     @Binding var held: Bool
     @State private var monitor: Any?
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         if #available(macOS 15, *) {
             content.onModifierKeysChanged(mask: .option) { _, keys in held = keys.contains(.option) }
         } else {
@@ -832,11 +835,12 @@ struct OptionKeyWatch: ViewModifier {
 
 /// A section's title in a Settings list.
 struct ListTitle: View {
+    @BodyTracking private var tracked
     let title: String
 
     init(_ title: String) { self.title = title }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Text(title)
             .font(.system(size: 11, weight: .semibold))
             .foregroundStyle(.tertiary)
@@ -847,6 +851,7 @@ struct ListTitle: View {
 }
 
 struct ListRow<Content: View>: View {
+    @BodyTracking private var tracked
     let selected: Bool
     /// One of several widgets picked together with ⌘ or ⇧, to group them.
     var picked = false
@@ -856,7 +861,7 @@ struct ListRow<Content: View>: View {
     @ViewBuilder let content: (Bool) -> Content
     @State private var hovering = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: 0) {
             content(hovering)
             if let eye {
@@ -896,6 +901,7 @@ struct ListRow<Content: View>: View {
 }
 
 struct WidgetRowLabel: View {
+    @BodyTracking private var tracked
     var symbol: String?
     var text: String?
     let name: String
@@ -907,7 +913,7 @@ struct WidgetRowLabel: View {
     var lineLimit = 1
     var compact = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let iconSize: CGFloat = compact ? 22 : 24
         HStack(spacing: 8) {
             Image(systemName: "line.3.horizontal")

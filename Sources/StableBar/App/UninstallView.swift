@@ -4,6 +4,7 @@ import SwiftUI
 
 /// Settings › General › Uninstall: puts back what StableBar changed on this Mac, removes it and quits.
 struct UninstallSettings: View {
+    @BodyTracking private var tracked
     let store: BarStore
     @State private var uninstall: UninstallController
 
@@ -12,7 +13,7 @@ struct UninstallSettings: View {
         _uninstall = State(initialValue: UninstallController(store: store))
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         SettingRow(title: "Uninstall StableBar",
                    hint: UninstallSystem.isAvailable ? "Put back the macOS settings StableBar changed, remove what it added, then move it to the Trash."
                        : "Uninstall works from StableBar.app.") {
@@ -21,7 +22,7 @@ struct UninstallSettings: View {
         }
         // The sheet reads the flow from the controller as it draws: a value captured for its content would be the one
         // from before the button read this Mac.
-        .sheet(isPresented: Binding(get: { uninstall.flow.isPresented }, set: { if !$0 { uninstall.send(.cancel) } })) {
+        .sheet(isPresented: Binding(reading: { uninstall.flow.isPresented }, set: { if !$0 { uninstall.send(.cancel) } })) {
             UninstallSheet(controller: uninstall)
         }
     } }
@@ -77,6 +78,7 @@ final class UninstallController {
 }
 
 struct UninstallSheet: View {
+    @BodyTracking private var tracked
     let controller: UninstallController
     @State private var options: UninstallOptions
 
@@ -87,7 +89,7 @@ struct UninstallSheet: View {
 
     private var snapshot: UninstallSnapshot { controller.flow.snapshot }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let phase = controller.flow.phase
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 14) {

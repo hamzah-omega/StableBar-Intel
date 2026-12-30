@@ -2,6 +2,7 @@ import Perception
 import SwiftUI
 
 struct PopupView: View {
+    @BodyTracking private var tracked
     let popup: PopupConfiguration
     let style: WidgetStyle
     let store: BarStore
@@ -23,7 +24,7 @@ struct PopupView: View {
 
     var presentationStyle: WidgetStyle { style.resolved(for: StyleStates(mode: mode)) }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let script = store.widgetScripts.scripts[widget.id]
         let states = StyleStates(mode: mode)
         let appearance = WidgetAppearance(presentationStyle, defaults: WidgetStyle(spacing: PopupConfiguration.blockSpacing))
@@ -126,12 +127,12 @@ struct PopupView: View {
             }
             .padding(.horizontal, appearance.paddingHorizontal)
             .padding(.vertical, appearance.paddingVertical)
-            .backgroundPreferenceValue(PopupSpringResizePreference.self) { spring in
+            .backgroundPreferenceValue(PopupSpringResizePreference.self) { spring in Tracked {
                 GeometryReader { proxy in
                     Color.clear.preference(key: PopupHeightPreference.self,
                                            value: PopupHeightMetric(height: proxy.size.height, spring: spring))
                 }
-            }
+            } }
             .environment(\.popupFillsHeight, fillsHeight)
             .environment(\.popupNavigation, navigation)
             // With an animation of its own, a popup also animates what its data changes, as it animates its height.
@@ -171,12 +172,13 @@ struct PopupView: View {
 
 /// `popup` as `widget` opens it from the bar: as wide as its style asks, and as tall as its `height` or its content.
 struct OpenedPopup: View {
+    @BodyTracking private var tracked
     let popup: PopupConfiguration
     let widget: WidgetConfiguration
     let store: BarStore
     @Environment(\.screenKind) private var screenKind
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let look = store.configuration!.look(on: screenKind)
         PopupView(popup: popup, style: popup.baseStyle(widget: widget, defaults: look.popupDefaults.popupStyle(over: look.defaults)),
                   store: store, widget: widget)
@@ -186,12 +188,13 @@ struct OpenedPopup: View {
 }
 
 struct PopupBackground: ViewModifier {
+    @BodyTracking private var tracked
     let style: WidgetStyle
     let glass: GlassSettings
     let backgrounds: PopupBackgrounds
     @Environment(\.colorSchemeContrast) private var contrast
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         let appearance = WidgetAppearance(style, defaults: WidgetStyle())
         let hidden = backgrounds.hidden
         content
@@ -249,12 +252,13 @@ func popupStateAccents(_ style: WidgetStyle, mode: ModePresentation) -> [String:
 
 /// A pinnable popup's pin button, and its close button while it's pinned.
 private struct PinControls: View {
+    @BodyTracking private var tracked
     let pinned: Bool
     let foreground: Color
     let togglePin: () -> Void
     let close: () -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: 0) {
             if pinned {
                 CornerButton(symbol: "xmark", label: "Close", foreground: foreground, action: close)
@@ -269,6 +273,7 @@ private struct PinControls: View {
 }
 
 struct CornerButton: View {
+    @BodyTracking private var tracked
     let symbol: String
     let label: String
     let foreground: Color
@@ -276,7 +281,7 @@ struct CornerButton: View {
     @State private var hovered = false
     @FocusState private var focused: Bool
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button(action: action) {
             Image(systemName: symbol)
                 .replacesSymbol()

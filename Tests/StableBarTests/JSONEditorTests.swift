@@ -327,11 +327,12 @@ struct JSONSyntaxProblemTests {
 }
 
 private struct ShownEditor: View {
+    @BodyTracking private var tracked
     let shown: Shown
     @State private var text = "{\"a\": 1}"
     @State private var controller = JSONEditorController()
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         if shown.value { JSONEditor(text: $text, controller: controller) }
     } }
 }

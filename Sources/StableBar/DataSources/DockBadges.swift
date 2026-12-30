@@ -147,12 +147,13 @@ final class DockBadges {
 
 /// The badge at an app icon's top trailing corner, sized to the icon: a dot, or the Dock's label in a capsule.
 struct DockBadge: View {
+    @BodyTracking private var tracked
     let style: DockBadgeStyle
     let label: String
     /// The icon's height, 14 points by default.
     let iconHeight: CGFloat
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let scale = iconHeight / 14
         Group {
             if let text = style.text(for: label) {

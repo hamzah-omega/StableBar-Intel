@@ -755,9 +755,10 @@ enum SceneRenderer {
 
     /// The stand-in Mac's desktop, which shows once the tour's backdrop fades at Done: its wallpaper, as the tour draws it.
     private struct SetupDesktop: View {
+        @BodyTracking private var tracked
         let backdrop: SetupBackdrop
 
-        var body: some View { Tracked {
+        var body: some View { tracked {
             if let images = backdrop.images {
                 Image(decorative: images.sharp, scale: 1).resizable()
             }
@@ -769,10 +770,11 @@ enum SceneRenderer {
     /// tour covers both and draws its own copy of the bar. The tour places the bar from the same configuration and the
     /// same menu bar, so the two agree.
     private struct SetupChrome: View {
+        @BodyTracking private var tracked
         let session: SetupSession
         let store: BarStore
 
-        var body: some View { Tracked {
+        var body: some View { tracked {
             let menuBar = session.menuBarHides ? 0 : setupMenuBarHeight
             let settings = store.configuration?.onScreen(ScreenKind(display)).bar
             ZStack(alignment: .top) {
@@ -874,7 +876,7 @@ enum SceneRenderer {
         return BarView(store: store, display: display)
             .environment(\.screenKind, .monitor)
             .frame(height: geometry.panelHeight)
-            .overlayPreferenceValue(BarAnchorPreference.self) { anchors in
+            .overlayPreferenceValue(BarAnchorPreference.self) { anchors in Tracked {
                 GeometryReader { proxy in
                     if let anchor = anchors.widgets[id] {
                         open
@@ -884,7 +886,7 @@ enum SceneRenderer {
                             .offset(x: center(proxy[anchor.bounds]), y: edge)
                     }
                 }
-            }
+            } }
             .frame(maxHeight: .infinity, alignment: upward ? .bottom : .top)
     }
 

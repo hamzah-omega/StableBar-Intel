@@ -10,12 +10,13 @@ extension EnvironmentValues {
 /// Adds `fill` to the backdrop of the content. Given the `text` drawn there, the content keeps the bar's appearance
 /// unless that text reads below 3:1 on the backdrop and reads better in the other appearance.
 struct FollowsBackground: ViewModifier {
+    @BodyTracking private var tracked
     let fill: BackgroundFill?
     var text: HexColor?
     @Environment(\.backdrop) private var backdrop
     @Environment(\.colorScheme) private var colorScheme
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         let color = backdrop.map { backdrop in
             fill.map { blend(colorScheme == .dark ? $0.firstColor.dark : $0.firstColor.light, over: backdrop) } ?? backdrop
         }

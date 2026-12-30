@@ -398,6 +398,7 @@ final class DropShelfHostView: NSView {
 
 /// The shelf's items: thumbnails, metadata, quick actions, multi-select, batch drag-out, paste, pin, and undo.
 struct DropShelfView: View {
+    @BodyTracking private var tracked
     private var shelf: DropShelfStore { .shared }
     private var zone: DropZone { .shared }
     private var runner: DropShelfActionRunner { .shared }
@@ -419,7 +420,7 @@ struct DropShelfView: View {
         shelf.items.count >= 2 || !runner.selectedIDs.isEmpty || runner.batchStatus != nil
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let size = DropShelfPanel.size(itemCount: shelf.items.count,
                                        hasFooter: showsFooter,
                                        hasUndo: shelf.undoState != nil,
@@ -1620,7 +1621,8 @@ struct DropShelfView: View {
 
 /// Subtle checkerboard pattern drawn behind transparent image cutouts.
 private struct TransparencyCheckerboard: View {
-    var body: some View { Tracked {
+    @BodyTracking private var tracked
+    var body: some View { tracked {
         Canvas { context, size in
             let cell: CGFloat = 5
             let cols = Int(ceil(size.width / cell))
@@ -1637,11 +1639,12 @@ private struct TransparencyCheckerboard: View {
 
 /// Native multi-item drag handle pill in the shelf footer ("Drag All (N)" / "Drag N Selected").
 private struct ShelfMultiDragPill: View {
+    @BodyTracking private var tracked
     let title: String
     let items: [ShelfItem]
     let onCompleted: ([ShelfItem]) -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: 5) {
             Image(systemName: "square.stack.3d.up")
                 .font(.system(size: 11, weight: .semibold))

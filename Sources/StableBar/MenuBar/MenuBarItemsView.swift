@@ -2,6 +2,7 @@ import Perception
 import SwiftUI
 
 struct MenuBarItemsView: View {
+    @BodyTracking private var tracked
     let widget: WidgetConfiguration
     let store: BarStore
     let display: Int
@@ -13,7 +14,7 @@ struct MenuBarItemsView: View {
     let toggleRow: (NSView) -> Void
     let hoverRow: (Bool, NSView) -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let shown = widget.shownMenuBarItems
         let openAnchor = store.barPresentation.presentations[widget.id]?.popupAnchor
         HStack(spacing: 0) {
@@ -110,12 +111,13 @@ struct MenuBarItemsView: View {
 }
 
 struct MenuBarItemCommands: View {
+    @BodyTracking private var tracked
     let source: MenuBarItemSource
     let shownCount: Int
     let isSymbol: Bool
     let move: (MenuBarItemPlacement, Int?) -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         if case let .shown(position) = source {
             Button("Move Left") { move(.bar, position - 1) }.disabled(position == 0)
             Button("Move Right") { move(.bar, position + 2) }.disabled(position == shownCount - 1)
@@ -128,6 +130,7 @@ struct MenuBarItemCommands: View {
 }
 
 private struct MenuBarItemCell<Label: View>: View {
+    @BodyTracking private var tracked
     let appearance: WidgetAppearance
     let padding: EdgeInsets
     let openAnchor: ObjectIdentifier?
@@ -141,7 +144,7 @@ private struct MenuBarItemCell<Label: View>: View {
     @State private var anchor = NSView()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let highlighted = openAnchor.map { $0 == ObjectIdentifier(anchor) } ?? hovered
         let button = Button { click(anchor) } label: {
             ZStack {

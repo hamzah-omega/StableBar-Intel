@@ -86,6 +86,7 @@ private final class NotificationObservation: @unchecked Sendable {
 
 /// Settings' choice of workspace manager: the window managers found on this Mac, then macOS Spaces.
 struct WorkspaceManagerSettings: View {
+    @BodyTracking private var tracked
     let editor: ConfigurationEditor
     @State private var finder = WorkspaceManagerFinder()
     @Environment(\.workspaceManagersSample) private var sample
@@ -95,14 +96,14 @@ struct WorkspaceManagerSettings: View {
         [Supported managers](https://github.com/stablebox/StableBar/blob/main/docs/widgets.md#workspace-managers)
         """)) ?? AttributedString("Only window managers found on this Mac are listed.")
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let source = editor.store.configuration?.workspaceSource ?? .aerospace
         let sections = WorkspaceManagerOption.sections(found: finder.scan.found, configured: source)
         let selected = sections.joined().first { $0.source == source } ?? .spaces
         LabeledContent {
             HStack(spacing: 8) {
                 SettingsMenu(title: "Workspace manager", selectedTitle: selected.title) {
-                    Picker("Workspace manager", selection: Binding(get: { source }, set: {
+                    Picker("Workspace manager", selection: Binding(reading: { source }, set: {
                         if $0 != source { editor.change(ConfigurationEdit(action: .workspaceSource, name: $0.rawValue)) }
                     })) {
                         ForEach(sections.indices, id: \.self) { index in

@@ -494,12 +494,13 @@ final class BarShare {
 
 /// StableBar's logo, name and website, as Share My Bar draws them in a corner of the image.
 struct BarShareBadge: View {
+    @BodyTracking private var tracked
     /// From the image's edges to the badge, whose own `padding` leaves room for its shadow.
     nonisolated static let inset: CGFloat = 12
     nonisolated static let padding: CGFloat = 12
     private static let wordmark = Font(shantellSans("shantell-sans-display", size: 22))
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: 10) {
             Image(nsImage: StableBarIcon.image).resizable().frame(width: 44, height: 44)
             VStack(alignment: .leading, spacing: 1) {
@@ -521,6 +522,7 @@ struct BarShareBadge: View {
 }
 
 struct BarShareView: View {
+    @BodyTracking private var tracked
     @Perception.Bindable var share: BarShare
     @State var showsLink = false
     @State var showsDetails = false
@@ -539,7 +541,7 @@ struct BarShareView: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var anchor = NSView()
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(spacing: 12) {
             HStack(alignment: .top) {
                 screenMenu
@@ -900,7 +902,8 @@ struct BarShareView: View {
 
 /// A card above Share My Bar's toolbar.
 private struct ShareCard: ViewModifier {
-    func body(content: Content) -> some View { Tracked {
+    @BodyTracking private var tracked
+    func body(content: Content) -> some View { tracked {
         content
             .padding(14)
             .frame(width: 360, alignment: .leading)
@@ -913,12 +916,13 @@ private struct ShareCard: ViewModifier {
 /// What Share My Bar shrinks into while a post is open in the browser: the image to drag into the post, the networks to
 /// post it on as well, and buttons back to the panel and to close.
 struct BarShareDock: View {
+    @BodyTracking private var tracked
     let share: BarShare
     var expand: () -> Void = {}
     var close: () -> Void = {}
     @State private var dropped = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: 14) {
             if let image = share.image, let drawn = share.drawn {
                 let fit = BarShareView.fit(drawn.size, in: CGSize(width: 134, height: 48))
@@ -968,10 +972,11 @@ struct BarShareDock: View {
 
 /// A network's round button: its logo, or its name where the app's resources aren't bundled, as in tests.
 private struct NetworkButton: View {
+    @BodyTracking private var tracked
     let network: BarShareNetwork
     let action: () -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button(action: action) {
             if let logo = network.logo {
                 Image(nsImage: logo).renderingMode(.template).resizable().frame(width: 16, height: 16).frame(width: 40)
@@ -1049,13 +1054,14 @@ struct WindowDragArea: NSViewRepresentable {
 
 /// A row of "What it shares": the look, a widget the link carries, or what stays on this Mac.
 private struct SharedRow: View {
+    @BodyTracking private var tracked
     let symbol: String
     let name: String
     var store = false
     var detail: String?
     var dimmed = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: 10) {
             Image(systemName: symbol)
                 .font(.system(size: 12))

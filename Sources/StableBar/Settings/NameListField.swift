@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Saves when editing ends rather than as you type, so a comma typed before the next name stays in the field.
 struct NameListField: View {
+    @BodyTracking private var tracked
     let title: String
     let prompt: String
     let names: [String]
@@ -10,7 +11,7 @@ struct NameListField: View {
     @State private var text = ""
     @FocusState private var focused: Bool
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         TextField(title, text: $text, prompt: Text(prompt))
             .labelsHidden()
             .frame(width: 220)

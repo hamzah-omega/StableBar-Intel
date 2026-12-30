@@ -3,6 +3,7 @@ import AppKit
 import SwiftUI
 
 struct AppearanceView: View {
+    @BodyTracking private var tracked
     @Perception.Bindable var editor: ConfigurationEditor
     let pictures: StorePictures
     @State private var advanced: AdvancedSheet?
@@ -23,7 +24,7 @@ struct AppearanceView: View {
         return Set([gallery.selectedKey] + own.map(\.key))
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(spacing: 0) {
             SettingsPageHeader(editor.appearanceTab == .themes ? CustomizationSection.appearance.rawValue : editor.appearanceTab.title,
                                parent: editor.appearanceTab == .themes ? nil
@@ -153,7 +154,7 @@ struct AppearanceView: View {
             }
             let saved = [source.saved, wallpaperSource.saved].compactMap { $0 }
             RevertSettingButton(title: "Appearance", property: source, reset: saved.isEmpty ? nil : { saved.forEach(reset) })
-            let selection = Binding(get: { choice }, set: { next in
+            let selection = Binding(reading: { choice }, set: { next in
                 guard next != choice else { return }
                 var properties: [String: ConfigurationValue] = ["appearance": next.appearance.map { .string($0.rawValue) } ?? .null]
                 if next.appearance == nil, wallpaper != (next == .wallpaper) { properties["followsWallpaper"] = .bool(next == .wallpaper) }
@@ -367,6 +368,7 @@ enum AdvancedSheet: String, Identifiable {
 }
 
 struct ThemeAdvancedSheet: View {
+    @BodyTracking private var tracked
     let editor: ConfigurationEditor
     let sheet: AdvancedSheet
     let screen: ScreenKind?
@@ -378,7 +380,7 @@ struct ThemeAdvancedSheet: View {
 
     private var store: BarStore { editor.store }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(spacing: 0) {
             Form {
                 switch sheet {
@@ -485,6 +487,7 @@ private extension ConfigurationEditor {
 }
 
 struct EditingMenu: View {
+    @BodyTracking private var tracked
     @Perception.Bindable var editor: ConfigurationEditor
     @Binding var screen: ScreenKind?
 
@@ -501,7 +504,7 @@ struct EditingMenu: View {
         return parts.joined(separator: ", ")
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Menu {
             Section("Screens") {
                 let connected = Set(NSScreen.screens.map { ScreenKind(BarDisplay(screen: $0)) })
@@ -524,7 +527,7 @@ struct EditingMenu: View {
             }
             if !themeProfiles.isEmpty {
                 Section("Profile") {
-                    Picker("Profile", selection: Binding(get: { editor.editingProfile ?? "" }, set: {
+                    Picker("Profile", selection: Binding(reading: { editor.editingProfile ?? "" }, set: {
                         if $0 != (editor.editingProfile ?? "") { $0.isEmpty ? editor.endProfileEditing() : editor.editBar(for: $0) }
                     })) {
                         Text("No profile").tag("")
@@ -543,11 +546,12 @@ struct EditingMenu: View {
 }
 
 struct EditingScopeLine: View {
+    @BodyTracking private var tracked
     let editor: ConfigurationEditor
     @Binding var screen: ScreenKind?
     let kept: String
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         if let screen {
             ScopeLine(text: "Editing \(screen.phrase) only. Other screens keep their \(kept).", action: "Edit All Screens") { self.screen = nil }
         } else if editor.hasSetups, !editor.themeChangesEveryBar {
@@ -559,12 +563,13 @@ struct EditingScopeLine: View {
 }
 
 private struct CustomizeTile: View {
+    @BodyTracking private var tracked
     let tab: AppearanceTab
     let detail: String
     let open: () -> Void
     @State private var hovering = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Button(action: open) {
             HStack(spacing: 10) {
                 Group {
@@ -594,11 +599,12 @@ private struct CustomizeTile: View {
 
 /// A tinted line saying what the page edits when it's less than everything, with the way back.
 private struct ScopeLine: View {
+    @BodyTracking private var tracked
     let text: String
     let action: String
     let perform: () -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: 10) {
             Text(text)
             Spacer(minLength: 8)

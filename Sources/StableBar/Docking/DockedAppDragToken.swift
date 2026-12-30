@@ -76,10 +76,11 @@ final class DockedAppDragToken {
 }
 
 private struct DockedAppDragTokenView: View {
+    @BodyTracking private var tracked
     let model: DockedAppDragToken.Model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let torn = model.torn
         let puffing = model.puffing
         let opacity = puffing ? 0 : torn ? 1 : model.shown ? 0.22 + 0.38 * model.pull : 0
@@ -116,9 +117,10 @@ private struct DockedAppDragTokenView: View {
 
 /// Wisps flung out from where an undocked app's icon was let go.
 private struct DockedAppPuff: View {
+    @BodyTracking private var tracked
     @State private var spread = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         ZStack {
             ForEach(0..<9, id: \.self) { index in
                 let angle = Double(index) / 9 * 2 * .pi + 0.3

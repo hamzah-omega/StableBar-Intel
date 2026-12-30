@@ -1490,10 +1490,11 @@ func popupDrawsItsOwnShadowInAWindowBehindIt(shadowColor: String?) async throws 
 
 /// A list block drawn as a popup draws its content: inside a scroll view, animating its data changes.
 private struct TurnsPopup: View {
+    @BodyTracking private var tracked
     let turns: Turns
     let block: PopupBlock
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         ScrollView {
             PopupBlockView(block: block, inheritedStyle: WidgetStyle(fontSize: 13), fields: [:],
                            context: BlockContext(lists: ["turns": turns.rows], open: { _ in }, runAction: { _, _ in }))

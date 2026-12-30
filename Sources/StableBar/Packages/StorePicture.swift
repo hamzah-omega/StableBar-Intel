@@ -60,13 +60,14 @@ struct StorePictureScale: Equatable {
 
 /// An item's picture as it was drawn, or a quiet plate in its place until it is.
 struct StorePictureView: View {
+    @BodyTracking private var tracked
     let picture: StorePictures.Picture
     let size: StorePictureSize
     let scale: StorePictureScale
     /// How far it's lifted off the wall, from 0 to 1, which its shadow shows.
     let lift: CGFloat
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         VStack(spacing: scale.gap) {
             if let tile = size.tile { part(picture.images?.tile, size: tile, scale: scale.tile, radius: tile.height / 2) }
             if let popup = size.popup {
@@ -115,6 +116,7 @@ struct StorePictureView: View {
 /// A card of the Store or the theme gallery: an item's picture on a stage, and under it its name, what `caption` puts beside that
 /// and what it does. Its edge brightens under the pointer.
 struct StoreCard<Caption: View>: View {
+    @BodyTracking private var tracked
     let picture: StorePictures.Picture
     let name: String
     let detail: String?
@@ -129,7 +131,7 @@ struct StoreCard<Caption: View>: View {
 
     static var radius: CGFloat { 16 }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let size = picture.size!
         let inset = size.inset
         VStack(alignment: .leading, spacing: 0) {
@@ -172,6 +174,7 @@ struct StoreCard<Caption: View>: View {
 
 /// A row of the Store's list: an item's tile on a small stage, its name and what it does, and at the end what `offer` puts there.
 struct StoreRow<Marks: View, Offer: View>: View {
+    @BodyTracking private var tracked
     let picture: StorePictures.Picture
     let name: String
     let detail: String?
@@ -184,7 +187,7 @@ struct StoreRow<Marks: View, Offer: View>: View {
     @ViewBuilder let marks: Marks
     @ViewBuilder let offer: Offer
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let size = picture.size!
         let plate = StoreRowPlate.size(size)
         HStack(spacing: 12) {
@@ -295,12 +298,13 @@ struct StoreWidgetScene {
 
 /// A theme as its picture shows it: a piece of its bar with the System popup open, over whatever is behind it.
 struct StoreThemeScene: View {
+    @BodyTracking private var tracked
     static let size = CGSize(width: 480, height: 360)
 
     let theme: ThemePreview
     let scheme: ColorScheme
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         ThemeScene(theme: theme, scheme: scheme)
             .frame(width: Self.size.width, height: Self.size.height)
             .storeSamples(scheme)

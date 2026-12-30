@@ -207,10 +207,11 @@ struct BarEditAddAnchor: NSViewRepresentable {
 }
 
 private struct BarEditPopoverSurface: View {
+    @BodyTracking private var tracked
     let popover: BarEditAddPopover
     @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let shape = BarEditPopoverShape(arrowX: popover.arrowX)
         shape.fill(.regularMaterial)
             .overlay { shape.stroke(colorScheme == .dark ? Color.white.opacity(0.18) : .black.opacity(0.12), lineWidth: 0.5) }

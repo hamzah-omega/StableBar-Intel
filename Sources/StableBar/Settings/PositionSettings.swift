@@ -2,13 +2,14 @@ import Perception
 import SwiftUI
 
 struct PositionSettings<Global: View>: View {
+    @BodyTracking private var tracked
     let editor: ConfigurationEditor
     @Binding var screen: ScreenKind?
     @ViewBuilder let global: Global
 
     private var store: BarStore { editor.store }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let bar = editor.fields(["bar"], on: screen, values: editor.values("bar", on: screen))
         let position = (screen.map { store.configuration?.bar(on: $0) } ?? store.configuration?.bar)?.position ?? .top
         VStack(alignment: .leading, spacing: 0) {

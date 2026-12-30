@@ -3,6 +3,7 @@ import SwiftUI
 
 /// The same controls edit global defaults or an individual workspace widget through shared edits.
 struct WorkspacePresentationFields: View {
+    @BodyTracking private var tracked
     let store: BarStore
     let path: String
     var defaultsPath: String?
@@ -11,7 +12,7 @@ struct WorkspacePresentationFields: View {
     let set: ([String: ConfigurationValue]) -> Void
     let unset: ([String: ConfigurationValue]) -> Void
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let root = StyleFields(store: store, path: path, defaultsPath: defaultsPath, widgetID: widgetID,
                                values: values, set: set, unset: unset)
         let indicator = fields("indicatorStyle")

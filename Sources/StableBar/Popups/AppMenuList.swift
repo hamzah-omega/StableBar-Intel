@@ -2,6 +2,7 @@ import Perception
 import SwiftUI
 
 struct AppMenuList: View {
+    @BodyTracking private var tracked
     let menu: OpenAppMenu
     let appearance: WidgetAppearance
     let openSubmenu: (AXUIElement?, NSView) -> OpenAppMenu?
@@ -9,7 +10,7 @@ struct AppMenuList: View {
     @State private var keyWidth: CGFloat = 0
     @State private var flagsMonitors: [Any] = []
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let rows = menu.rows
         let checks = rows.contains(where: \.isChecked)
         let iconColumns = iconColumns(rows)
@@ -92,6 +93,7 @@ private struct MenuKeyWidth: PreferenceKey {
 }
 
 private struct AppMenuRow: View {
+    @BodyTracking private var tracked
     let entry: AppMenuEntry
     let checks: Bool
     let iconColumn: Bool
@@ -105,7 +107,7 @@ private struct AppMenuRow: View {
     @FocusState private var focused: Bool
     @State private var anchor = NSView()
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Group {
             // Tab skips a disabled entry. `focusable(true)` would give an enabled one a second stop.
             if entry.isEnabled { button } else { button.focusable(false) }
@@ -156,10 +158,11 @@ private struct AppMenuRow: View {
 /// A shortcut as macOS menus show it: 🌐 for fn and the modifiers, then the key centered in a column as wide as the
 /// menu's widest key, so the modifiers end at the same place on every row. Submenu chevrons center in the same column.
 private struct MenuShortcutLabel: View {
+    @BodyTracking private var tracked
     let shortcut: MenuShortcut
     let keyWidth: CGFloat
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         HStack(spacing: 0) {
             if shortcut.function { Image(systemName: "globe").imageScale(.small) }
             Text(shortcut.modifiers)

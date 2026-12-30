@@ -11,11 +11,11 @@ struct BarEditDragSource<Content: View>: NSViewRepresentable {
     @ViewBuilder let content: () -> Content
 
     func makeNSView(context: Context) -> BarEditDragSourceView {
-        BarEditDragSourceView(rootView: AnyView(content()))
+        BarEditDragSourceView(rootView: AnyView(Tracked { content() }))
     }
 
     func updateNSView(_ view: BarEditDragSourceView, context: Context) {
-        view.rootView = AnyView(content())
+        view.rootView = AnyView(Tracked { content() })
         view.editing = editing
         view.widgetID = widgetID
         view.name = name
@@ -104,13 +104,13 @@ struct BarEditDropTarget<Content: View>: NSViewRepresentable {
     @ViewBuilder let content: () -> Content
 
     func makeNSView(context: Context) -> BarEditDropTargetView {
-        let view = BarEditDropTargetView(rootView: AnyView(content()), sizingOptions: [])
+        let view = BarEditDropTargetView(rootView: AnyView(Tracked { content() }), sizingOptions: [])
         view.registerForDraggedTypes([BarEditDragSourceView.pasteboardType])
         return view
     }
 
     func updateNSView(_ view: BarEditDropTargetView, context: Context) {
-        view.rootView = AnyView(content())
+        view.rootView = AnyView(Tracked { content() })
         view.editing = editing
         view.displayID = displayID
         view.spans = spans

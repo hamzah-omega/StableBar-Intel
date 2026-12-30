@@ -16,13 +16,14 @@ extension InsettableShape {
 }
 
 private struct PixelBorder<Outline: InsettableShape, Content: ShapeStyle>: View {
+    @BodyTracking private var tracked
     let shape: Outline
     let content: Content
     let style: StrokeStyle
     @Environment(\.pixelLength) private var pixel
     @Environment(\.offscreenSnapshot) private var offscreen
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         var style = style
         if style.lineWidth > 0 {
             if !offscreen {

@@ -66,10 +66,11 @@ private func difference(_ first: [UInt8], _ second: [UInt8]) -> Int {
 
 /// Reports the version its environment fixes each time it draws.
 private struct FixedVersionProbe: View {
+    @BodyTracking private var tracked
     let report: @MainActor (AppVersion?) -> Void
     @Environment(\.fixedVersion) private var fixedVersion
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let _ = report(fixedVersion)
         Color.clear
     } }

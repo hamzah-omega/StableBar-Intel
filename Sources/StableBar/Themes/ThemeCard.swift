@@ -3,6 +3,7 @@ import SwiftUI
 
 /// A theme in Appearance's gallery, drawn as the Store draws it.
 struct ThemeCard: View {
+    @BodyTracking private var tracked
     let title: String
     let entry: StoreWallEntry
     let width: CGFloat
@@ -20,7 +21,7 @@ struct ThemeCard: View {
     @State private var hovering = false
     @State private var confirmingDelete = false
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         Group {
             if isStore {
                 card
@@ -82,6 +83,7 @@ struct ThemeCard: View {
 }
 
 struct ThemeSampleBar: View {
+    @BodyTracking private var tracked
     let look: Configuration
     /// The widgets to draw with sample data, in their places, instead of `sampleWidgets`. They join the look's groups by
     /// its members, and leave their own, which the look may not have.
@@ -119,7 +121,7 @@ struct ThemeSampleBar: View {
         workspace = try? look.workspaceDefaults.merging(nil)
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         row
             .background(background, in: RoundedRectangle(cornerRadius: barStyle.cornerRadius ?? 0))
             .overlay { BarBorder(style: barStyle) }
@@ -292,10 +294,11 @@ struct ThemeSampleBar: View {
 }
 
 private struct ThemeSampleTile: ViewModifier {
+    @BodyTracking private var tracked
     let style: WidgetStyle
     var verticalPadding = true
 
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         let appearance = WidgetAppearance(style, defaults: WidgetStyle())
         content
             .font(appearance.font)

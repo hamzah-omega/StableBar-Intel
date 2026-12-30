@@ -3,6 +3,7 @@ import ServiceManagement
 import SwiftUI
 
 struct SetupTourView: View {
+    @BodyTracking private var tracked
     @Perception.Bindable var session: SetupSession
     /// The display setup shows on, which decides where its bar sits.
     let display: BarDisplay
@@ -167,7 +168,7 @@ struct SetupTourView: View {
         return scheme == .dark ? .dark : .light
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         GeometryReader { proxy in
             let size = proxy.size
             let bar = barFrame(in: size)
@@ -1222,6 +1223,7 @@ func shantellSans(_ file: String, size: Double) -> CTFont {
 /// A theme tile's picture: the top right of the screen in the theme, with the chosen preset's widgets. Choosing a theme
 /// changes only which tile is selected, so the pictures aren't drawn again.
 private struct SetupThemeSample: View, Equatable {
+    @BodyTracking private var tracked
     let preview: ThemePreview?
     let appearance: BarAppearance
     let widgets: [[String: ConfigurationValue]]?
@@ -1235,7 +1237,7 @@ private struct SetupThemeSample: View, Equatable {
             && lhs.wallpaper === rhs.wallpaper && lhs.size == rhs.size && lhs.width == rhs.width
     }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         ZStack(alignment: .topTrailing) {
             if let wallpaper {
                 Image(decorative: wallpaper, scale: 1).resizable().frame(width: size.width, height: size.height)
@@ -1280,6 +1282,7 @@ extension GlassPalette {
 }
 
 struct SetupTile<Label: View>: View {
+    @BodyTracking private var tracked
     let selected: Bool
     var focusChanged: (Bool) -> Void = { _ in }
     let action: () -> Void
@@ -1293,7 +1296,7 @@ struct SetupTile<Label: View>: View {
 
     private var motion: SetupMotion { SetupMotion(reduceMotion: reduceMotion) }
 
-    var body: some View { Tracked {
+    var body: some View { tracked {
         let glass = GlassPalette(colorScheme)
         return Button {
             clearingFocus = true

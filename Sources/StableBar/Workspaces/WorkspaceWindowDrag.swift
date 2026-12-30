@@ -183,11 +183,11 @@ struct WorkspaceWindowDragSource<Content: View>: NSViewRepresentable {
     @ViewBuilder let content: () -> Content
 
     func makeNSView(context: Context) -> WorkspaceWindowDragSourceView {
-        WorkspaceWindowDragSourceView(rootView: AnyView(content()), sizingOptions: size == nil ? .standardBounds : [])
+        WorkspaceWindowDragSourceView(rootView: AnyView(Tracked { content() }), sizingOptions: size == nil ? .standardBounds : [])
     }
 
     func updateNSView(_ view: WorkspaceWindowDragSourceView, context: Context) {
-        view.rootView = AnyView(content().environment(\.self, context.nestedEnvironment))
+        view.rootView = AnyView(Tracked { content() }.environment(\.self, context.nestedEnvironment))
         view.store = store
         view.windows = windows
         view.showsAppIcon = showsAppIcon
@@ -299,6 +299,7 @@ class WorkspaceWindowDragSourceView: WidgetHostingView, NSDraggingSource {
 }
 
 struct WorkspaceWindowDrop: ViewModifier {
+    @BodyTracking private var tracked
     let store: WorkspaceStore
     let workspace: String
     /// The size the cell draws its apps' icons at.
@@ -306,7 +307,7 @@ struct WorkspaceWindowDrop: ViewModifier {
     let enabled: Bool
 
     @ViewBuilder
-    func body(content: Content) -> some View { Tracked {
+    func body(content: Content) -> some View { tracked {
         if enabled && store.source.supportsWindowMoves {
             WorkspaceWindowDropTarget(store: store, workspace: workspace, iconSize: iconSize) { content }
         } else {
@@ -324,11 +325,11 @@ private struct WorkspaceWindowDropTarget<Content: View>: NSViewRepresentable {
     @ViewBuilder let content: () -> Content
 
     func makeNSView(context: Context) -> WorkspaceWindowDropTargetView {
-        WorkspaceWindowDropTargetView(rootView: AnyView(content()))
+        WorkspaceWindowDropTargetView(rootView: AnyView(Tracked { content() }))
     }
 
     func updateNSView(_ view: WorkspaceWindowDropTargetView, context: Context) {
-        view.rootView = AnyView(content().environment(\.self, context.nestedEnvironment))
+        view.rootView = AnyView(Tracked { content() }.environment(\.self, context.nestedEnvironment))
         view.store = store
         view.workspace = workspace
         view.iconSize = iconSize
