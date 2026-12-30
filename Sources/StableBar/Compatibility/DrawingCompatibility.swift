@@ -104,5 +104,8 @@ extension SCContentFilter {
     if #available(macOS 14, *), !Fallbacks.forced {
         return try? await SCScreenshotManager.captureImage(contentFilter: filter, configuration: configuration)
     }
-    return CGWindowListCreateImage(.null, .optionIncludingWindow, window.windowID, [.boundsIgnoreFraming, .bestResolution])
+    let id = window.windowID
+    return try? await BlockingWork.run {
+        CGWindowListCreateImage(.null, .optionIncludingWindow, id, [.boundsIgnoreFraming, .bestResolution])
+    }
 }

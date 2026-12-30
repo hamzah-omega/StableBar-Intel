@@ -8,3 +8,5 @@ From https://github.com/pointfreeco/swift-perception, under its MIT license (`LI
   can be tested on a newer macOS.
 - `SwiftUI/BodyTracking.swift` is new: it tracks a view's body in that view, and bindings as they're made.
 - `Bindable`'s bindings read their value as they're made, for the same reason.
+- `PerceptionRegistrar` has no overloads for `Observable` subjects: they skipped `STABLEBAR_FORCE_PERCEPTION` where the
+  code targets macOS 14, as tests do.

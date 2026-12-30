@@ -198,57 +198,6 @@ extension PerceptionRegistrar: Hashable {
     @usableFromInline var observationRegistrar: ObservationRegistrar {
       rawValue as! ObservationRegistrar
     }
-
-    /// Registers access to a specific property for observation.
-    ///
-    /// - Parameters:
-    ///   - subject: An instance of an observable type.
-    ///   - keyPath: The key path of an observed property.
-    public func access<Subject: Observable, Member>(
-      _ subject: Subject,
-      keyPath: KeyPath<Subject, Member>
-    ) {
-      observationRegistrar.access(subject, keyPath: keyPath)
-    }
-
-    /// A property observation called before setting the value of the subject.
-    ///
-    /// - Parameters:
-    ///     - subject: An instance of an observable type.
-    ///     - keyPath: The key path of an observed property.
-    public func willSet<Subject: Observable, Member>(
-      _ subject: Subject,
-      keyPath: KeyPath<Subject, Member>
-    ) {
-      observationRegistrar.willSet(subject, keyPath: keyPath)
-    }
-
-    /// A property observation called after setting the value of the subject.
-    ///
-    /// - Parameters:
-    ///   - subject: An instance of an observable type.
-    ///   - keyPath: The key path of an observed property.
-    public func didSet<Subject: Observable, Member>(
-      _ subject: Subject,
-      keyPath: KeyPath<Subject, Member>
-    ) {
-      observationRegistrar.didSet(subject, keyPath: keyPath)
-    }
-
-    /// Identifies mutations to the transactions registered for observers.
-    ///
-    /// This method calls ``willSet(_:keyPath:)`` before the mutation. Then it
-    /// calls ``didSet(_:keyPath:)`` after the mutation.
-    /// - Parameters:
-    ///   - of: An instance of an observable type.
-    ///   - keyPath: The key path of an observed property.
-    public func withMutation<Subject: Observable, Member, T>(
-      of subject: Subject,
-      keyPath: KeyPath<Subject, Member>,
-      _ mutation: () throws -> T
-    ) rethrows -> T {
-      try observationRegistrar.withMutation(of: subject, keyPath: keyPath, mutation)
-    }
   }
 #endif
 
