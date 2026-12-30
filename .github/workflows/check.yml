@@ -1,0 +1,43 @@
+name: Check
+on:
+  push:
+    branches: [check-tests]
+concurrency:
+  group: check
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v6
+        with:
+          path: .build
+          key: check-${{ matrix.os }}-${{ github.sha }}
+          restore-keys: |
+            check-${{ matrix.os }}-
+      - name: Compile
+        run: |
+          swift build --build-tests > build.log 2>&1 || { grep -E '(error|fatal)[: ]' build.log | sed "s#$PWD/##" | sort -u | head -80; tail -5 build.log; exit 1; }
+      - name: Each failing test, both ways
+        run: |
+          run() {
+            swift test --skip-build --disable-xctest --filter "$2" > t.log 2>&1 &
+            t=$!; for _ in {1..40}; do kill -0 $t 2>/dev/null || break; sleep 3; done
+            kill -0 $t 2>/dev/null && { echo HANGS; pkill -9 -P $t; }
+            echo "##### $1 TRIAL=$TRIAL"; grep -E '✘|✔|Fatal|Could not' t.log | cut -c1-400 || true
+          }
+          for force in 1 0; do export STABLEBAR_FORCE_PERCEPTION=$force
+            run "clicks force=$force" 'focusableControlsTakeClicks|aCancelledDragStops|filledSlidersDeliver'
+            run "keys force=$force" 'focusCommandAndVoiceOver|shiftReturnStarts|tabReachesTiles|sharingABarCarries|undoAfterPinning'
+            run "clicking force=$force" 'PopupClick|SettingsClick|AppMenuTrayClick|BarContextMenu|WidgetAddPopover|BarEditView|WidgetDragSession'
+          done
