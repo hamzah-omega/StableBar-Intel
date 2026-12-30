@@ -63,7 +63,7 @@
         guard let valueType = Value.self as? any Perceptible.Type else { fatalError() }
         return open(valueType)
       #else
-        $observer.object[dynamicMember: keyPath]
+        return $observer.object[dynamicMember: keyPath]
       #endif
     }
 
