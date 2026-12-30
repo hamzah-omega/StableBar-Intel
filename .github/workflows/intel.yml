@@ -4,7 +4,7 @@ name: Intel
 # official Apple silicon release never replaces it.
 on:
   push:
-    branches: [main]
+    branches: [main, ventura]
     paths-ignore: ['**.md', 'site/**']
   workflow_dispatch:
     inputs:
@@ -49,7 +49,17 @@ jobs:
             lipo "$app/$binary" -verify_arch x86_64
           done
           codesign --verify --deep --strict "$RUNNER_TEMP/StableBar.app"
-      - name: Start it
+      - name: List what it needs of macOS
+        run: |
+          app="$RUNNER_TEMP/StableBar.app/Contents"
+          for binary in MacOS/StableBar Frameworks/libStableBarNowPlaying.dylib; do
+            echo "IMPORTS $(basename $binary) $(nm -mu "$app/$binary" | gzip | base64 | tr -d '\n')"
+            otool -L "$app/$binary"
+            otool -l "$app/$binary" | grep -A4 LC_BUILD_VERSION
+          done
+      - name: Start it as on macOS 13
+        env:
+          STABLEBAR_FORCE_PERCEPTION: "1"
         run: |
           "$RUNNER_TEMP/StableBar.app/Contents/MacOS/StableBar" > "$RUNNER_TEMP/app.log" 2>&1 &
           pid=$!

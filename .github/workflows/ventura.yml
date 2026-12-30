@@ -1,0 +1,116 @@
+name: Ventura
+
+# Checks the macOS 13 build on newer Macs, since runners have no macOS 13. STABLEBAR_FORCE_PERCEPTION=1 makes the app use
+# what macOS 13 gets. The logs hold the results.
+on:
+  push:
+    branches: [ventura]
+    paths-ignore: ['**.md', 'site/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ventura
+  cancel-in-progress: true
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+
+jobs:
+  scenes:
+    name: Draw every scene both ways
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v6
+        with:
+          path: .build
+          key: scenes-${{ github.sha }}
+          restore-keys: scenes-
+      - name: Compile
+        run: |
+          if ! swift build --product StableBar > build.log 2>&1; then
+            grep -E '(error|fatal)[: ]' build.log | sed "s#$PWD/##" | sort -u | head -400
+            tail -5 build.log
+            exit 1
+          fi
+          tail -3 build.log
+      - name: Draw
+        run: |
+          bar=$PWD/.build/debug/StableBar
+          # Each way in two processes, so that a crash in one scene leaves the other half.
+          mkdir -p out/native out/ventura lists/a lists/b
+          i=0; for scene in scenes/*.json; do
+            i=$((i + 1)); if [ $((i % 2)) = 0 ]; then cp "$scene" lists/a; else cp "$scene" lists/b; fi
+          done
+          for file in scenes/*; do case "$file" in *.json) ;; *) cp -R "$file" lists/a; cp -R "$file" lists/b;; esac; done
+          for list in a b; do
+            "$bar" --render-scenes out/native lists/$list > native-$list.log 2>&1 &
+            STABLEBAR_FORCE_PERCEPTION=1 "$bar" --render-scenes out/ventura lists/$list > ventura-$list.log 2>&1 &
+          done
+          for _ in {1..150}; do [ -n "$(jobs -r)" ] || break; sleep 5; done
+          for pid in $(jobs -rp); do echo "HANGS"; sample "$pid" 3 2>/dev/null | head -60; kill -9 "$pid"; done
+          for log in native-a native-b ventura-a ventura-b; do echo "=== $log"; grep -v UNTRACKED $log.log | tail -15 | cut -c1-400; done
+          ls out/native | wc -l; ls out/ventura | wc -l
+          echo "=== UNTRACKED"
+          cat ventura-*.log | grep UNTRACKED | sort | uniq -c | sort -rn | head -120 | cut -c1-500
+      - name: Compare
+        run: |
+          python3 -m venv venv && venv/bin/pip -q install pillow
+          venv/bin/python scripts/ventura/compare.py out/native out/ventura
+      - name: List symbols newer than macOS 13
+        if: always()
+        run: |
+          years=/System/Library/CoreServices/CoreGlyphs.bundle/Contents/Resources/name_availability.plist
+          plutil -convert json -o years.json "$years"
+          python3 - <<'PY'
+          import json, re, pathlib
+          data = json.load(open("years.json"))
+          release = {y: tuple(map(int, r["macOS"].split("."))) for y, r in data["year_to_release"].items()}
+          new = {s: release[y] for s, y in data["symbols"].items() if release[y] >= (14, 0)}
+          for path in [*pathlib.Path("Sources").rglob("*.swift"), *pathlib.Path("Resources").rglob("*.js*")]:
+              for number, line in enumerate(path.read_text(errors="ignore").split("\n"), 1):
+                  for name in re.findall(r'"([a-z0-9][a-z0-9.]*)"', line):
+                      if name in new: print("SYMBOL", name, ".".join(map(str, new[name])), f"{path}:{number}")
+          PY
+  test:
+    name: Test (${{ matrix.half }})
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        half: [disable-swift-testing, disable-xctest]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v6
+        with:
+          path: .build
+          key: test-${{ matrix.half }}-${{ github.sha }}
+          restore-keys: test-${{ matrix.half }}-
+      - name: Compile
+        run: |
+          if ! swift build --build-tests > build.log 2>&1; then
+            grep -E '(error|fatal)[: ]' build.log | sed "s#$PWD/##" | sort -u | head -400
+            tail -5 build.log
+            exit 1
+          fi
+      - name: Test
+        run: |
+          swift test --skip-build --${{ matrix.half }} > test.log 2>&1 &
+          tests=$!
+          for _ in {1..240}; do kill -0 "$tests" 2>/dev/null || break; sleep 5; done
+          if kill -0 "$tests" 2>/dev/null; then
+            echo "HANGS"
+            for pid in $(pgrep -P "$tests"); do sample "$pid" 5 | head -120 || true; kill -9 "$pid" || true; done
+          fi
+          failed=0; wait "$tests" || failed=1
+          grep -E 'error:|✘|recorded an issue|Fatal|crash' test.log | cut -c1-400 | head -150 || true
+          tail -30 test.log | cut -c1-300
+          exit "$failed"
