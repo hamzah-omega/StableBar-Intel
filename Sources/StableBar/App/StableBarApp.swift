@@ -192,7 +192,7 @@ extension NSWindow.CollectionBehavior {
 }
 
 @MainActor
-class BarPanel: NSPanel, Perceptible {
+class BarPanel: NSPanel, Perceptible, Observable {
     var flow: FlowTooltip?
     var barGeometry: BarGeometry?
     var hover: BarHover? {
