@@ -30,4 +30,4 @@ jobs:
           commit=$(gh run view "$RUN" --json headSha --jq .headSha)
           # The token may not tag a commit whose workflows differ from main's, so main is tagged and the notes name the commit.
           gh release create "$TAG" --target "$GITHUB_SHA" --title "StableBar $TAG" \
-            --notes "Build tidak resmi untuk Mac Intel, macOS 14 atau lebih baru. Cara pasang ada di INTEL.md. Dibuat dari commit $commit." dist/*
+            --notes "Build tidak resmi untuk Mac Intel, macOS 13 (Ventura) atau lebih baru. Cara pasang ada di INTEL.md. Dibuat dari commit $commit." dist/*

@@ -2,7 +2,7 @@
 
 Versi Intel (x86_64) dari [StableBar](https://github.com/stablebox/StableBar) v0.25.0, dengan lisensi MIT yang sama. Ini build tidak resmi.
 
-Syarat: Mac Intel dengan macOS 14 (Sonoma) atau lebih baru.
+Syarat: Mac Intel dengan macOS 13 (Ventura) atau lebih baru.
 
 ## Yang berbeda dari versi asli
 
@@ -10,6 +10,17 @@ Syarat: Mac Intel dengan macOS 14 (Sonoma) atau lebih baru.
 - Pemakaian GPU juga dibaca dari kartu AMD yang hanya melaporkan `GPU Activity(%)`.
 - Tidak ada update otomatis, supaya rilis resmi untuk Apple silicon tidak menimpa versi ini.
 - Apple Intelligence di widget Later dan OmniWM tidak tersedia, karena keduanya butuh Apple silicon.
+
+### Di macOS 13 (Ventura)
+
+StableBar asli butuh macOS 14. Di sini Observation digantikan [swift-perception](Vendor/swift-perception/CHANGES.md), dan pengganti fungsi macOS 14 lainnya ada di `Sources/StableBar/Compatibility`. Akibatnya, di macOS 13:
+
+- Mixer suara per aplikasi tidak tersedia (butuh macOS 14.2).
+- Hapus background foto di Drop Zone tidak tersedia (butuh macOS 14).
+- Ikon yang baru ada di macOS 14 diganti ikon terdekat.
+- Beberapa animasi kecil lebih sederhana, dan halaman pengaturan widget selalu terbuka dari atas.
+
+`STABLEBAR_FORCE_PERCEPTION=1` membuat macOS yang lebih baru memakai jalur macOS 13, untuk pengujian.
 
 ## Pasang
 

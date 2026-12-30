@@ -1,4 +1,4 @@
-> **Versi Intel, tidak resmi.** Cara pasang dan perbedaannya ada di [INTEL.md](INTEL.md). Di bawah ini README asli StableBar.
+> **Versi Intel, tidak resmi, untuk macOS 13 (Ventura) atau lebih baru.** Cara pasang dan perbedaannya ada di [INTEL.md](INTEL.md). Di bawah ini README asli StableBar.
 
 <p align="center">
   <img src="docs/images/icon.png" width="128" height="128" alt="StableBar's lighthouse icon">
