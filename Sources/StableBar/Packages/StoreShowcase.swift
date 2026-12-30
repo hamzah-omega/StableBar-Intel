@@ -56,7 +56,7 @@ struct StoreShowcase<Status: View, Actions: View>: View {
             }
             .animation(reduceMotion ? .easeOut(duration: 0.15) : .snappy(duration: 0.3), value: entry.id)
         }
-        .focusable()
+        .focusableControl()
         .focused($focused)
         .hidesFocusEffect()
         .onKeyDown(.leftArrow) { step(-1); return .handled }

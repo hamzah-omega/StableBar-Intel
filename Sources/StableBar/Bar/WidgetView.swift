@@ -180,7 +180,7 @@ struct WidgetView: View {
         }
         if let barFocus {
             element
-                .focusable(focusesWidgets)
+                .focusableControl(when: focusesWidgets)
                 .focused(barFocus, equals: widget.id)
                 .onKeyDown(keys: [.return, .space]) { _ in
                     guard let click else { return .ignored }

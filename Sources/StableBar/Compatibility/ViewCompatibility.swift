@@ -46,8 +46,24 @@ extension View {
             }
         } else {
             // macOS 13 focuses controls whether or not Keyboard navigation is on, and the first as a window opens.
-            focusable(use == .edit || NSApp.isFullKeyboardAccessEnabled)
+            focusableBehind(use == .edit || NSApp.isFullKeyboardAccessEnabled)
         }
+    }
+
+    /// `focusable(_:)` for a view that takes clicks.
+    @ViewBuilder func focusableControl(when enabled: Bool = true) -> some View {
+        if #available(macOS 14, *), !Fallbacks.forced { focusable(enabled) } else { focusableBehind(enabled) }
+    }
+
+    /// `focusable(false)` for a view that takes clicks.
+    @ViewBuilder func leavesFocus() -> some View {
+        if #available(macOS 14, *), !Fallbacks.forced { focusable(false) } else { self }
+    }
+
+    /// Without interactions to choose from, `focusable` takes the clicks and drags of the view it's on, even when it's
+    /// off. Behind the view it takes only the keyboard, and a `focused` on the view still follows it.
+    private func focusableBehind(_ enabled: Bool) -> some View {
+        background { if enabled { Color.clear.focusable().allowsHitTesting(false).accessibilityHidden(true) } }
     }
 
     @ViewBuilder func keepsScrollTargets() -> some View {

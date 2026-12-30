@@ -1310,11 +1310,11 @@ struct SetupTile<Label: View>: View {
                 .contentShape(RoundedRectangle(cornerRadius: 16))
         }
         .buttonStyle(.plain)
-        .focusable(false)
+        .leavesFocus()
         .contentShape(RoundedRectangle(cornerRadius: 16))
         .contentShape(.focusEffect, RoundedRectangle(cornerRadius: 16))
         // Unrestricted focus includes Tab without macOS's Keyboard navigation setting, from macOS 14 on.
-        .focusable(isEnabled)
+        .focusableControl(when: isEnabled)
         .focused($focused)
         .hidesFocusEffect(false)
         .task { focused = false }

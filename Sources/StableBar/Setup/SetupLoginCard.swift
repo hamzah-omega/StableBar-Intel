@@ -129,7 +129,7 @@ struct SetupLoginCard: View {
             .opacity(dropped ? 0 : 1)
             .linkPointer()
             // Unrestricted focus includes Tab without macOS's Keyboard navigation setting, as on setup's tiles.
-            .focusable(!dropped && !move.isBusy)
+            .focusableControl(when: !dropped && !move.isBusy)
             .onKeyDown(keys: [.space, .return], phases: .down) { _ in
                 drop()
                 return .handled
