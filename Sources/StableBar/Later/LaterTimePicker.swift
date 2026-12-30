@@ -213,11 +213,11 @@ private struct LaterRuler: View {
 
     var body: some View { Tracked {
         // Read here, where it's tracked: a canvas draws later.
-        let offset = offset.value
+        let drawn = offset.value
         Canvas { context, size in
-            let middle = size.width / 2, reach = Int(middle / Self.spacing) + 4, center = Int(offset.rounded())
+            let middle = size.width / 2, reach = Int(middle / Self.spacing) + 4, center = Int(drawn.rounded())
             for tick in max(center - reach, 0)..<min(max(center + reach, 1), ticks) {
-                let x = middle + (Double(tick) - offset) * Self.spacing, text = label(tick)
+                let x = middle + (Double(tick) - drawn) * Self.spacing, text = label(tick)
                 let strength = max(1 - abs(x - middle) / middle, 0) * (tick < lowest ? 0.3 : 1)
                 context.fill(Path(roundedRect: CGRect(x: x - 0.5, y: 3, width: 1, height: text == nil ? 6 : 11), cornerRadius: 0.5),
                              with: .color(appearance.foreground.opacity((text == nil ? 0.4 : 0.75) * strength)))

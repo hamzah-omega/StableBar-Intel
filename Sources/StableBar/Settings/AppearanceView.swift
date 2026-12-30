@@ -76,7 +76,7 @@ struct AppearanceView: View {
             await gallery.refresh()
             await gallery.loadStore()
         }
-        .sheet(item: $advanced) { Tracked { ThemeAdvancedSheet(editor: editor, sheet: $0, screen: screen) } }
+        .sheet(item: $advanced) { sheet in Tracked { ThemeAdvancedSheet(editor: editor, sheet: sheet, screen: screen) } }
         // A group's page asks to edit the look of one kind of screen, such as a group only that screen's theme has.
         .onChanged(of: editor.appearanceScreen, initial: true) { _, requested in
             guard let requested else { return }
