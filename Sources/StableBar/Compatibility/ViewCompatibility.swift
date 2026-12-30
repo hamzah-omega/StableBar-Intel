@@ -45,7 +45,8 @@ extension View {
             case .edit: focusable(interactions: .edit)
             }
         } else {
-            focusable()
+            // macOS 13 focuses controls whether or not Keyboard navigation is on, and the first as a window opens.
+            focusable(use == .edit || NSApp.isFullKeyboardAccessEnabled)
         }
     }
 
