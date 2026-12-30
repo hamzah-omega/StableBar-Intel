@@ -81,9 +81,10 @@ jobs:
       - name: Draw
         run: |
           unset DEVELOPER_DIR
-          # It finds its themes in the checkout from here.
+          # As an app, since it finds its themes in its own resources.
           mkdir -p .build/debug && tar xzf debug/debug.tgz -C .build/debug
-          bar=$PWD/.build/debug/StableBar
+          STABLEBAR_PREBUILT_DIR=$PWD/.build/debug ./scripts/build.sh dist/StableBar.app
+          bar=$PWD/dist/StableBar.app/Contents/MacOS/StableBar
           mkdir -p out/native out/ventura
           # Each part takes every fourth scene; the others are moved away, so that files scenes share stay in place.
           mkdir aside; i=0
@@ -97,7 +98,7 @@ jobs:
             pid=$!
             for _ in {1..180}; do kill -0 $pid 2>/dev/null || break; sleep 5; done
             if kill -0 $pid 2>/dev/null; then
-              echo "HANGS"; for p in $(pgrep -P $pid); do sample $p 2 2>/dev/null | head -50; done; pkill -9 -f build/debug/StableBar || true
+              echo "HANGS"; for p in $(pgrep -P $pid); do sample $p 2 2>/dev/null | head -50; done; pkill -9 -f MacOS/StableBar || true
             fi
             echo "=== $way: $(ls out/$way/*.png | wc -l) images"
             grep -v UNTRACKED $way.log | grep -v 'scene(s) failed' | sort | uniq -c | sort -rn | head -20 | cut -c1-400
