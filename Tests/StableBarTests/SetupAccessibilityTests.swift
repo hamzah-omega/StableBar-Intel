@@ -61,7 +61,7 @@ import Testing
             let event = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
                 timestamp: 0, windowNumber: window.windowNumber, context: nil, characters: characters,
                 charactersIgnoringModifiers: characters, isARepeat: false, keyCode: code))
-            if !window.performKeyEquivalent(with: event) { window.sendEvent(event) }
+            if !window.performKeyEquivalent(with: event) { NSApp.sendEvent(event) }
         }
         try key(49, " ")
         #expect(await poll(host) { probe.activated == [1] })

@@ -190,7 +190,7 @@ private var presentationRepository: URL {
     #expect(!agenda.isAccessibilityExpanded())
 
     func press(_ keyCode: UInt16, _ characters: String) async throws {
-        bar.panel.sendEvent(try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+        NSApp.sendEvent(try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
             windowNumber: bar.panel.windowNumber, context: nil, characters: characters, charactersIgnoringModifiers: characters,
             isARepeat: false, keyCode: keyCode)))
         await bar.settle()
@@ -1562,7 +1562,7 @@ extension KeyWindowTests {
         try await awaitCondition { window.firstResponder is NSTextView }
         func type(_ characters: String, code: UInt16, flags: NSEvent.ModifierFlags = []) throws {
             for type in [NSEvent.EventType.keyDown, .keyUp] {
-                window.sendEvent(try #require(NSEvent.keyEvent(with: type, location: .zero, modifierFlags: flags, timestamp: 0,
+                NSApp.sendEvent(try #require(NSEvent.keyEvent(with: type, location: .zero, modifierFlags: flags, timestamp: 0,
                                                                windowNumber: window.windowNumber, context: nil, characters: characters,
                                                                charactersIgnoringModifiers: characters, isARepeat: false, keyCode: code)))
             }

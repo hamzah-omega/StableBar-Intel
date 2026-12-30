@@ -1388,7 +1388,7 @@ struct ThemeLinkCandidateTests {
             BarLink.Sharing.Widget(name: "Team", symbol: "textformat", leftOut: "Private source"),
             BarLink.Sharing.Widget(name: "clock", symbol: "clock"),
             BarLink.Sharing.Widget(name: "note", symbol: "terminal", leftOut: "Script widget"),
-            BarLink.Sharing.Widget(name: "volume", symbol: "gauge.with.dots.needle.33percent", leftOut: "Custom provider")
+            BarLink.Sharing.Widget(name: "volume", symbol: symbolName("gauge.with.dots.needle.33percent"), leftOut: "Custom provider")
         ])
         let page = "https://stablebar.app/bar.html#"
         #expect(shared.link.absoluteString.hasPrefix(page + "v=1&d="))
